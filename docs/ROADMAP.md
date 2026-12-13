@@ -1,8 +1,8 @@
 # Roadmap
 
-0.1.0: import the pinned upstream snapshot and audit licenses; reproduce a Windows/Linux build.
-0.2.0: validate loading original game packages and report unsupported formats.
-0.3.0: validate rendering and input against a legal local installation.
-Later: campaign compatibility, stability, and cross-platform research. Mobile availability depends on Godot .NET export support and device testing.
+0.3.0: vendored native engine baseline, verified synthetic tests, isolated Windows export preparation.
+0.3.1: verify export artifact and launch on Windows with a legal BioShock 2007 installation.
+0.4.0: game-data compatibility, campaign progression and rendering diagnostics.
+Later: stability, broader campaign support, platform research and deeper branding.
 
-Each milestone requires actual build or runtime evidence before it is declared complete.
+Do not declare a milestone complete without build and runtime evidence.
