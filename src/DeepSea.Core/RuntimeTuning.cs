@@ -1,0 +1,39 @@
+using System.Globalization;
+
+namespace DeepSea.Core;
+
+/// <summary>OpenBioShock opt-in rendering profiles and bounded input/animation tuning.</summary>
+public readonly record struct RenderBudget(int ShadowedLights, int ReflectionSteps, bool AmbientOcclusion, bool ScreenIndirect, bool Reflections, bool GlobalIllumination)
+{
+    public static RenderBudget FromName(string? name) => name?.Trim().ToLowerInvariant() switch
+    {
+        "performance" => new(6, 32, true, false, false, false),
+        "quality" => new(18, 96, true, true, true, true),
+        _ => new(12, 64, true, true, true, true)
+    };
+
+    public static RenderBudget Current => FromName(Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE"));
+}
+
+public static class RuntimeTuning
+{
+    public static float MouseScale(string? value) =>
+        float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float scale) && float.IsFinite(scale)
+            ? Math.Clamp(scale, 0.1f, 4f) : 1f;
+
+    public static float SmoothBlend(float progress)
+    {
+        if (!float.IsFinite(progress)) return 0f;
+        float t = Math.Clamp(progress, 0f, 1f);
+        return t * t * (3f - 2f * t);
+    }
+
+    public static float AdvanceLoop(float time, float delta, float rate, float duration)
+    {
+        if (!float.IsFinite(duration) || duration <= 0f) return 0f;
+        if (!float.IsFinite(time) || !float.IsFinite(delta) || !float.IsFinite(rate)) return 0f;
+        double next = ((double)time + (double)delta * rate) % duration;
+        if (next < 0d) next += duration;
+        return (float)next >= duration ? 0f : (float)next;
+    }
+}

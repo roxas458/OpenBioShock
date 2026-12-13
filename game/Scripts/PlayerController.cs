@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: runtime tuning and robustness.
 using DeepSea.Core;
 using Godot;
 
@@ -55,10 +56,12 @@ public partial class PlayerController : CharacterBody3D
     private bool _scriptedJump;
     private bool _scriptedCrouch;
     private const float MouseSensitivity = 0.0022f;
+    private float _mouseScale = 1f;
     private const float StepEyeRiseMetersPerSecond = 3.2f;
 
     public override void _Ready()
     {
+        _mouseScale = RuntimeTuning.MouseScale(System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_MOUSE_SCALE"));
         _capsule = new CapsuleShape3D
         {
             Radius = Profile.CapsuleRadiusMeters,
@@ -262,8 +265,10 @@ public partial class PlayerController : CharacterBody3D
 
         if (@event is InputEventMouseMotion mm && Input.MouseMode == Input.MouseModeEnum.Captured)
         {
-            _yaw -= mm.Relative.X * MouseSensitivity;
-            _pitch = Mathf.Clamp(_pitch - mm.Relative.Y * MouseSensitivity, -1.48f, 1.48f);
+            var motion = mm.ScreenRelative;
+            if (!float.IsFinite(motion.X) || !float.IsFinite(motion.Y)) return;
+            _yaw = (float)Math.IEEERemainder(_yaw - (double)motion.X * MouseSensitivity * _mouseScale, 2.0 * Math.PI);
+            _pitch = Mathf.Clamp(_pitch - motion.Y * MouseSensitivity * _mouseScale, -1.48f, 1.48f);
             ApplyLook();
         }
     }

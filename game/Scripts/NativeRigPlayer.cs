@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: runtime tuning and robustness.
 using DeepSea.Core;
 using DeepSea.Packages;
 using Godot;
@@ -317,13 +318,14 @@ internal sealed class NativeRigPlayer
             return;
         }
 
-        _time += dt * _rate;
         if (_loop)
         {
-            _time %= duration;
-            if (_time < 0f) _time += duration;
+            _time = RuntimeTuning.AdvanceLoop(_time, dt, _rate, duration);
+            ApplyPose();
+            return;
         }
-        else if (_rate >= 0f && _time >= duration)
+        _time += dt * _rate;
+        if (_rate >= 0f && _time >= duration)
         {
             _time = duration;
             _playing = false;
@@ -346,7 +348,10 @@ internal sealed class NativeRigPlayer
             : trimmed;
 
         if (_mountedSockets.TryGetValue(stripped, out var existing))
-            return existing;
+        {
+            if (GodotObject.IsInstanceValid(existing) && !existing.IsQueuedForDeletion()) return existing;
+            _mountedSockets.Remove(stripped);
+        }
 
         if (_socketDefs.TryGetValue(stripped, out var socket) || _socketDefs.TryGetValue(trimmed, out socket))
         {
@@ -449,6 +454,7 @@ internal sealed class NativeRigPlayer
             }
         }
 
+        _boneAttachments.RemoveAll(entry => !GodotObject.IsInstanceValid(entry.Attachment) || entry.Attachment.IsQueuedForDeletion());
         foreach (var (attachment, boneIdx) in _boneAttachments)
         {
             if (!GodotObject.IsInstanceValid(attachment)) continue;
@@ -668,6 +674,7 @@ internal sealed class NativeRigPlayer
         if (!GodotObject.IsInstanceValid(Skeleton)) return;
         if (_hasAppliedPose)
             WritePoseToSkeleton();
+        _boneAttachments.RemoveAll(entry => !GodotObject.IsInstanceValid(entry.Attachment) || entry.Attachment.IsQueuedForDeletion());
         foreach (var (attachment, boneIdx) in _boneAttachments)
         {
             if (!GodotObject.IsInstanceValid(attachment)) continue;
@@ -696,7 +703,7 @@ internal sealed class NativeRigPlayer
 
         if (_blendDuration > 0f && _blendElapsed < _blendDuration)
         {
-            float t = Math.Clamp(_blendElapsed / _blendDuration, 0f, 1f);
+            float t = RuntimeTuning.SmoothBlend(_blendElapsed / _blendDuration);
             for (int i = 0; i < _pose.Length; i++)
             {
                 var a = _blendFrom[i];
@@ -713,6 +720,7 @@ internal sealed class NativeRigPlayer
         }
 
         WritePoseToSkeleton();
+        _boneAttachments.RemoveAll(entry => !GodotObject.IsInstanceValid(entry.Attachment) || entry.Attachment.IsQueuedForDeletion());
         foreach (var (attachment, boneIdx) in _boneAttachments)
         {
             if (!GodotObject.IsInstanceValid(attachment)) continue;

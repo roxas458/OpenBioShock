@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: runtime tuning and robustness.
 using System.Numerics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -204,6 +205,7 @@ internal static class Program
         AnimationHandTests.Run(Check);
         ClassicHandSelectionTests.Run(Check);
         GamePathsTests.Run(Check);
+        RuntimeTuningTests.Run(Check);
         InstallPreflightTests.Run(Check);
         CutsceneScriptTests.RunUnit(Check);
         Wave2PlaythroughTests.RunUnit(Check);

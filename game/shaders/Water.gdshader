@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: edge-safe refraction and Fresnel arithmetic.
 shader_type spatial;
 render_mode cull_disabled, blend_mix, depth_draw_never, diffuse_burley, specular_schlick_ggx;
 
@@ -111,8 +112,10 @@ void fragment() {
         float ndotv = clamp(abs(dot(normalize(NORMAL), normalize(VIEW))), 0.0, 1.0);
         float snell = smoothstep(0.36, 0.85, ndotv);
 
-        vec2 refr_uv = clamp(SCREEN_UV + wave_d * 0.12, vec2(0.008), vec2(0.992));
-        vec2 refr_uv2 = clamp(SCREEN_UV - vec2(wave_d.y, -wave_d.x) * 0.075, vec2(0.008), vec2(0.992));
+        vec2 edge_dist = min(SCREEN_UV, vec2(1.0) - SCREEN_UV);
+        float edge_fade = smoothstep(0.008, 0.09, min(edge_dist.x, edge_dist.y));
+        vec2 refr_uv = clamp(SCREEN_UV + wave_d * (0.12 * edge_fade), vec2(0.008), vec2(0.992));
+        vec2 refr_uv2 = clamp(SCREEN_UV - vec2(wave_d.y, -wave_d.x) * (0.075 * edge_fade), vec2(0.008), vec2(0.992));
         float blur = 0.026;
         vec3 s0 = textureLod(screen_tex, refr_uv, 2.8).rgb;
         vec3 s1 = textureLod(screen_tex, clamp(refr_uv + vec2( blur,  blur * 0.8), vec2(0.008), vec2(0.992)), 3.6).rgb;
@@ -179,7 +182,9 @@ void fragment() {
         float cam_dist = length(VERTEX);
         float near_fade = has_opacity ? 1.0 : smoothstep(1.6, 3.8, cam_dist);
 
-        float fresnel = pow(1.0 - clamp(abs(dot(normalize(NORMAL), normalize(VIEW))), 0.0, 1.0), 5.0);
+        float grazing = 1.0 - clamp(abs(dot(normalize(NORMAL), normalize(VIEW))), 0.0, 1.0);
+        float grazing2 = grazing * grazing;
+        float fresnel = grazing2 * grazing2 * grazing;
         vec3 shallow_cap = is_ocean_surface ? vec3(0.006, 0.014, 0.018) : vec3(0.018, 0.046, 0.054);
         vec3 base_tint = clamp(water_color.rgb * 0.24, deep_color.rgb, shallow_cap);
         vec3 col = mix(deep_color.rgb, base_tint, clamp(fresnel * 0.85 + 0.10, 0.0, 1.0));

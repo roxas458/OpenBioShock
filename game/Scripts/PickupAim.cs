@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: runtime tuning and robustness.
 using DeepSea.Packages;
 using Godot;
 
@@ -29,9 +30,10 @@ internal sealed class PickupAim
         {
             var offset = anchor - eye;
             float distance = offset.Length();
-            if (distance > ReachMeters) return false;
-            float dot = forward.Dot(offset.Normalized());
-            if (dot < 0.76f) return false;
+            if (!float.IsFinite(distance) || distance > ReachMeters) return false;
+            // A collectible at the eye position must not disappear due to a zero direction.
+            float dot = distance < 1e-4f ? 1f : forward.Dot(offset / distance);
+            if (!float.IsFinite(dot) || dot < 0.76f) return false;
             score = Score(distance, dot);
             return true;
         }

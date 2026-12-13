@@ -224,7 +224,7 @@
     {
       "upstream": "game/Scripts/DeepSeaApp.cs",
       "destination": "game/Scripts/DeepSeaApp.cs",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "game/Scripts/DeepSeaApp.cs.uid",
@@ -344,7 +344,7 @@
     {
       "upstream": "game/Scripts/GodotLevelBuilder.cs",
       "destination": "game/Scripts/GodotLevelBuilder.cs",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "game/Scripts/GodotLevelBuilder.cs.uid",
@@ -394,7 +394,7 @@
     {
       "upstream": "game/Scripts/NativeRigPlayer.cs",
       "destination": "game/Scripts/NativeRigPlayer.cs",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "game/Scripts/NativeRigPlayer.cs.uid",
@@ -454,7 +454,7 @@
     {
       "upstream": "game/Scripts/PickupAim.cs",
       "destination": "game/Scripts/PickupAim.cs",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "game/Scripts/PickupAim.cs.uid",
@@ -504,7 +504,7 @@
     {
       "upstream": "game/Scripts/PlayerController.cs",
       "destination": "game/Scripts/PlayerController.cs",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "game/Scripts/PlayerController.cs.uid",
@@ -934,7 +934,7 @@
     {
       "upstream": "game/shaders/Water.gdshader",
       "destination": "game/shaders/Water.gdshader",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "game/shaders/Water.gdshader.uid",
@@ -1504,7 +1504,7 @@
     {
       "upstream": "tests/DeepSea.Tests/Program.cs",
       "destination": "tests/DeepSea.Tests/Program.cs",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "tests/DeepSea.Tests/RaptureRevealVisualsTests.cs",

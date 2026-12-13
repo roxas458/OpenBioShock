@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: runtime tuning and robustness.
 using System.Text.Json;
 using DeepSea.Core;
 using DeepSea.Packages;
@@ -316,6 +317,19 @@ public partial class DeepSeaApp : Node3D
 
     private void LoadMap(string mapFile, PlayerSaveState? pendingRestore = null)
     {
+        string mapPath = Path.IsPathRooted(mapFile)
+            ? mapFile
+            : Path.Combine(_originalRoot, "Content", "Maps", mapFile);
+        if (!File.Exists(mapPath) && !Path.IsPathRooted(mapFile))
+        {
+            string? matchedMap = _availableMaps.FirstOrDefault(m =>
+                string.Equals(m, mapFile, StringComparison.OrdinalIgnoreCase));
+            if (matchedMap is not null)
+                mapPath = Path.Combine(_originalRoot, "Content", "Maps", matchedMap);
+        }
+
+        if (!File.Exists(mapPath)) throw new FileNotFoundException("Campaign map is missing.", Path.GetFileName(mapPath));
+        long managedBefore = GC.GetTotalMemory(false);
         _playtestAdapter?.Detach();
         _playtestAdapter = null;
         _pendingLevelChange = null;
@@ -334,18 +348,7 @@ public partial class DeepSeaApp : Node3D
             _enemyManager = null;
         }
 
-        string mapPath = Path.IsPathRooted(mapFile)
-            ? mapFile
-            : Path.Combine(_originalRoot, "Content", "Maps", mapFile);
-        if (!File.Exists(mapPath) && !Path.IsPathRooted(mapFile))
-        {
-            string? matchedMap = _availableMaps.FirstOrDefault(m =>
-                string.Equals(m, mapFile, StringComparison.OrdinalIgnoreCase));
-            if (matchedMap is not null)
-                mapPath = Path.Combine(_originalRoot, "Content", "Maps", matchedMap);
-        }
-
-        GD.Print($"[Deep Sea Runtime] Loading {Path.GetFileName(mapPath)}...");
+        GD.Print($"[OpenBioShock] Loading {Path.GetFileName(mapPath)}...");
         var data = BsmLevelLoader.LoadMap(mapPath, _origBulk, _remBulk, decodeTextures: true);
         _currentLevelData = data;
         _currentStats = data.Stats;
@@ -654,7 +657,7 @@ public partial class DeepSeaApp : Node3D
                     runner, _player, _playerState, _handProfile, _worldRuntime, _enemyManager,
                     PerformInteract, PerformPrimaryAttack, RequestElectroBolt,
                     TrySelectPlayerWeapon, SkipActiveCutsceneAndLocks);
-                GD.Print($"[Deep Sea Runtime] Playtest script loaded: {Path.GetFileName(_playtestScriptPath)} ({runner.Definition.Steps.Count} steps)");
+                GD.Print($"[OpenBioShock] Playtest script loaded: {Path.GetFileName(_playtestScriptPath)} ({runner.Definition.Steps.Count} steps)");
             }
             catch (Exception ex)
             {
@@ -684,13 +687,14 @@ public partial class DeepSeaApp : Node3D
             _player.SetLookAngles(yawRad, pitchRad);
         }
 
-        GD.Print($"[Deep Sea Runtime] Loaded {_currentStats.MapName} in {_currentStats.LoadMilliseconds:F0} ms (Scene/VRAM build {_lastBuildMs:F0} ms) | " +
+        GD.Print($"[OpenBioShock] Loaded {_currentStats.MapName} in {_currentStats.LoadMilliseconds:F0} ms (Scene/VRAM build {_lastBuildMs:F0} ms) | " +
                  $"Meshes={_builtLevel.RenderedMeshInstances} | Lights={_builtLevel.PlacedLights} (shadows={_builtLevel.ShadowedLights}) | " +
                  $"Doors={_worldRuntime.DoorCount} (Anim={_worldRuntime.AnimatedDoorCount}, Att={_worldRuntime.DoorAttachmentCount}) Setpieces={_worldRuntime.AnimatedSetpieceCount} (Att={_worldRuntime.SetpieceAttachmentCount}, Alive={_worldRuntime.AliveSpawnCount}) Movers={_worldRuntime.MoverCount} Inter={_worldRuntime.InteractableCount} " +
                  $"Enemies={_enemyManager.TotalCount} (Anim={_enemyManager.AnimatedCount}, Att={_enemyManager.MountedAttachmentCount}) RootMotion={_worldRuntime.RootMotionLibrary.Clips.Count} " +
                  $"FX={_worldRuntime.EffectsCatalog.SoundEffects.Count}/{_worldRuntime.EffectsCatalog.VisualEffects.Count}/{_worldRuntime.EffectsCatalog.ModEffects.Count} Scripts={data.ScriptGraph.Scripts.Count} (Fired={_worldRuntime.FiredScriptActions}) | " +
                  $"Textures={_currentStats.TextureCount} (Remastered HiRes={_currentStats.RemasteredTextureCount}) | " +
                  $"Remastered scenery: static={_builtLevel.RemasteredSceneryStaticCount}, skeletal={_builtLevel.RemasteredScenerySkeletalCount}");
+        GD.Print($"[OpenBioShock] Managed heap (not VRAM): before={managedBefore / 1048576.0:F1} MiB, after={GC.GetTotalMemory(false) / 1048576.0:F1} MiB");
         UpdateHud();
         if (_capture is not null)
             _ = CaptureViewportAsync(_capture, data.SelectPrimaryPlayerStart(), data.Stats);
@@ -715,7 +719,7 @@ public partial class DeepSeaApp : Node3D
                 _worldRuntime.MarkOneShotSwitchTriggered(ev.SenderLabel);
             _worldRuntime.ScriptRuntime.PublishMessage(ev.MessageClass, ev.SenderLabel, null);
             _worldRuntime.ScriptRuntime.Advance(0);
-            GD.Print($"[Deep Sea Runtime] Injected event @ {now:F2}s: {ev.MessageClass}({ev.SenderLabel})");
+            GD.Print($"[OpenBioShock] Injected event @ {now:F2}s: {ev.MessageClass}({ev.SenderLabel})");
         }
     }
 
@@ -912,7 +916,7 @@ public partial class DeepSeaApp : Node3D
     {
         _toastLabel.Text = message;
         _toastTimer = 3.5f;
-        GD.Print($"[Deep Sea Runtime] {message}");
+        GD.Print($"[OpenBioShock] {message}");
     }
 
     private void ApplyGameplayHudVisibility(bool visible)
@@ -1631,7 +1635,7 @@ public partial class DeepSeaApp : Node3D
             UpdateHud();
             _playtestAdapter.WriteTelemetry(_playtestTelemetryPath);
             var report = _playtestAdapter.Runner.BuildTelemetryReport();
-            GD.Print($"[Deep Sea Runtime] Playtest finished: Succeeded={report.Succeeded} Steps={report.StepResults.Count} " +
+            GD.Print($"[OpenBioShock] Playtest finished: Succeeded={report.Succeeded} Steps={report.StepResults.Count} " +
                      $"Duration={report.TotalDurationSeconds:F2}s Stuck={_playtestAdapter.Runner.StuckSeconds:F2}s Failure={report.FailureReason ?? "none"}");
             int exitCode = _playtestAdapter.Succeeded ? 0 : 1;
             _playtestAdapter.Detach();
@@ -1662,7 +1666,7 @@ public partial class DeepSeaApp : Node3D
                 img.SavePng(abs);
                 double steadyFps = _steadyFrameCount > 0 ? _steadyFrameCount / _steadyDeltaSum : Engine.GetFramesPerSecond();
                 double drawCalls = Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame);
-                GD.Print($"[Deep Sea Runtime] Saved screenshot: {Path.GetFileName(abs)} ({img.GetWidth()}x{img.GetHeight()}) | SteadyFPS={steadyFps:F1} (EngineFPS={Engine.GetFramesPerSecond():F0}) | DrawCalls={drawCalls:F0}");
+                GD.Print($"[OpenBioShock] Saved screenshot: {Path.GetFileName(abs)} ({img.GetWidth()}x{img.GetHeight()}) | SteadyFPS={steadyFps:F1} (EngineFPS={Engine.GetFramesPerSecond():F0}) | DrawCalls={drawCalls:F0}");
             }
             _ = QuitAsync();
         }
@@ -1686,7 +1690,7 @@ public partial class DeepSeaApp : Node3D
             if (!result.Success) throw new IOException(result.ErrorMessage ?? "The report bundle could not be written.");
             string?[] reportPaths = [result.MarkdownPath, result.ScreenshotPath, result.DiagnosticsJsonPath, result.SaveSnapshotPath];
             foreach (string? path in reportPaths)
-                if (path is not null) GD.Print($"[Deep Sea Runtime] Bug report written: {path}");
+                if (path is not null) GD.Print($"[OpenBioShock] Bug report written: {path}");
 
             if (!string.IsNullOrEmpty(_screenshotPath))
             {
@@ -1704,7 +1708,7 @@ public partial class DeepSeaApp : Node3D
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 using var popupScreenshot = GetViewport().GetTexture().GetImage();
                 if (popupScreenshot.SavePng(path) != Error.Ok) throw new IOException("Could not save the popup screenshot.");
-                GD.Print($"[Deep Sea Runtime] Bug report popup screenshot written: {path}");
+                GD.Print($"[OpenBioShock] Bug report popup screenshot written: {path}");
             }
         }
         catch (Exception ex)
@@ -1904,7 +1908,7 @@ public partial class DeepSeaApp : Node3D
             ? $"Diary: {_audio.CurrentVoiceName}"
             : $"Music: {_audio.CurrentMusicName}";
         _telemetryLabel.Text =
-            $"Deep Sea Runtime (Forward+ {driverName}) | Map: {_currentStats.MapName} | FPS: {displayFps:F0} (Load {_currentStats.LoadMilliseconds:F0}ms + GPU {_lastBuildMs:F0}ms)\n" +
+            $"OpenBioShock (Forward+ {driverName}) | Map: {_currentStats.MapName} | FPS: {displayFps:F0} (Load {_currentStats.LoadMilliseconds:F0}ms + GPU {_lastBuildMs:F0}ms)\n" +
             $"Mode: {modeLabel} | Enemies: {_enemyManager?.AliveCount ?? 0}/{_enemyManager?.TotalCount ?? 0} (Anim {_enemyManager?.AnimatedCount ?? 0}) | Doors: {_worldRuntime?.DoorCount ?? 0} ({_worldRuntime?.AuthenticMeshDoorCount ?? 0} real) | Scripts: {_worldRuntime?.FiredScriptActions ?? 0}\n" +
             $"Meshes: {_builtLevel.RenderedMeshInstances} | Lights: {_builtLevel.PlacedLights} | Setpieces: {_worldRuntime?.AnimatedSetpieceCount ?? 0} | VFX: {_worldRuntime?.EffectsRenderer.ActiveVisualCount ?? 0}\n" +
             $"Pos: ({p.X:F1}, {p.Y:F1}, {p.Z:F1}) | Light: {LightingModeLabel} | {mouseHint}  [F7] Debug Menu  [F8/F9] Save  [F10] Bug  [F11] Intro  [N] Noclip\n" +

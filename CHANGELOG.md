@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0-alpha
+- Verified the previous Windows export and 568 passing tests.
+- Added optional lighting/reflection budgets and screen-relative mouse input with bounded sensitivity.
+- Smoothed native animation blending, improved looping and stale socket cleanup.
+- Reduced water refraction distortion at screen edges and simplified Fresnel arithmetic.
+- Hardened pickup aim and missing-map handling; added managed heap diagnostics.
+- Added synthetic regression tests; rendering performance and retail playtesting remain unverified.
+
 ## 0.4.0-alpha
 - Corrected the package audit to compare every source shader, including all 23 currently present.
 - Added shader inventory regression tests and case-insensitive campaign map discovery.

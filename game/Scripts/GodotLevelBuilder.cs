@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: runtime tuning and robustness.
 using DeepSea.Core;
 using DeepSea.Packages;
 using Godot;
@@ -692,7 +693,7 @@ public static class GodotLevelBuilder
 
         int placedLights = 0, shadowedLights = 0;
         const int MaxLights = 1200;
-        const int MaxShadowedLights = 12;
+        int MaxShadowedLights = RenderBudget.Current.ShadowedLights;
         var heroBeaconLights = new List<Light3D>();
         var rotatingLights = new List<RotatingLightNode>();
 
@@ -1432,6 +1433,8 @@ public static class GodotLevelBuilder
 
     public static Godot.Environment CreateRemasteredEnvironment(bool enableSdfgi, LevelAtmosphere? atmosphere = null)
     {
+        var budget = RenderBudget.Current;
+        enableSdfgi &= budget.GlobalIllumination;
         Color ambColor = atmosphere is not null
             ? ClampAmbientColor(atmosphere.AmbientColor)
             : new Color(0.09f, 0.14f, 0.16f);
@@ -1476,16 +1479,16 @@ public static class GodotLevelBuilder
             GlowHdrScale = 2.0f,
             GlowBlendMode = Godot.Environment.GlowBlendModeEnum.Screen,
 
-            SsaoEnabled = true,
+            SsaoEnabled = budget.AmbientOcclusion,
             SsaoRadius = 1.0f,
             SsaoIntensity = 1.55f,
 
-            SsilEnabled = !enableSdfgi,
+            SsilEnabled = budget.ScreenIndirect && !enableSdfgi,
             SsilRadius = 4.0f,
             SsilIntensity = 0.45f,
 
-            SsrEnabled = true,
-            SsrMaxSteps = 64,
+            SsrEnabled = budget.Reflections,
+            SsrMaxSteps = budget.ReflectionSteps,
             SsrFadeIn = 0.12f,
             SsrFadeOut = 2.0f,
             SsrDepthTolerance = 0.35f,

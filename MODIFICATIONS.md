@@ -30,3 +30,19 @@ Additional downstream changes in upstream-derived files:
 - tools/DeepSea.Inspector/Program.cs
 
 Shader inventory validation, campaign map discovery, branded installation paths, audit CLI, launcher status and versioned packaging. Original notices and internal assembly identities retained.
+
+## 0.5.0-alpha — 2026-12-14
+
+Changed upstream-derived files:
+- game/Scripts/DeepSeaApp.cs
+- game/Scripts/GodotLevelBuilder.cs
+- game/Scripts/NativeRigPlayer.cs
+- game/Scripts/PickupAim.cs
+- game/Scripts/PlayerController.cs
+- game/Scripts/PlayerLauncher.cs
+- game/shaders/Water.gdshader
+- packaging/windows/README-RELEASE.txt
+- scripts/package-windows.ps1
+- tests/DeepSea.Tests/Program.cs
+
+Rendering budgets, screen-relative look, animation timing, stale attachments, water shader, pickup targeting, map diagnostics and version branding. Upstream attribution and licenses retained.
