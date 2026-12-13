@@ -1,0 +1,2030 @@
+{
+  "repository": "FrostySL/deep-sea-runtime",
+  "revision": "46f6b0f4dda7e93ba24b7661c801ba22e675e71c",
+  "tree": "b53b423aa0cd1c64c2205046b7c5be4fc16400de",
+  "license": "GPL-3.0-only",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "sha": "6313b56c57848efce05faa7aa7e901ccfc2886ea",
+      "size": 19,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
+      "sha": "362da5eed0cc4cadfda148955e64a45a5b6ff96c",
+      "size": 2602,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "sha": "f5dc254f6aad102985486b3a9748f512c9e3ba15",
+      "size": 532,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/feature_proposal.yml",
+      "sha": "430bbacd984df8e4fe1eb34f6a6bfc82b462288a",
+      "size": 2564,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "sha": "c9536232baf5f98b5889f33f5e531bcf9b31c7f9",
+      "size": 6342,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/scripts/files.cjs",
+      "sha": "de117174c2dff13912039dacdcc50d039a436487",
+      "size": 3353,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/scripts/policy-fixture.cjs",
+      "sha": "2ca709aa12586b3fba24fa9705a2dce0da1223b7",
+      "size": 2127,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/scripts/policy.cjs",
+      "sha": "ac227e548ce218f8f4a4fd18d9e2609970a5a5d9",
+      "size": 11895,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/scripts/policy.test.cjs",
+      "sha": "9c8a1793a1dc0f29b28c2f714e6cfbc97d9e4bd7",
+      "size": 12186,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/scripts/run-pr-guard.cjs",
+      "sha": "471ba041f040bd5e2adc72da55f3937b68a8c119",
+      "size": 9950,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/scripts/run-pr-guard.test.cjs",
+      "sha": "4d7c75059688b8a18c46cf20f56fb2f9c99c7c14",
+      "size": 8377,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha": "795f1cb702de7d7bbe3cf2e154be24dc0931d368",
+      "size": 4351,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/pr-guard.yml",
+      "sha": "22b65de7a0823170bf05805e9cde7416bec9c49e",
+      "size": 1121,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/windows-preview.yml",
+      "sha": "33271ac6769710e491c84fe8a75aabb994a597ce",
+      "size": 1420,
+      "mode": "100644"
+    },
+    {
+      "path": ".gitignore",
+      "sha": "0a5d96b562b03582fdbaa671d58a72db0dd05d00",
+      "size": 1133,
+      "mode": "100644"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha": "293190d0252ff63e1858093921422dbb0e90943b",
+      "size": 3565,
+      "mode": "100644"
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "sha": "3a80fc99f99e6fb4c0c30097e11eb38f22192497",
+      "size": 865,
+      "mode": "100644"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "sha": "b4ccda990adf33e2ae0bc3f2c4f6b961427cc419",
+      "size": 7132,
+      "mode": "100644"
+    },
+    {
+      "path": "DeepSea.sln",
+      "sha": "643328dc0ecd1ed8d62f3024c0b96eda6110987b",
+      "size": 2870,
+      "mode": "100644"
+    },
+    {
+      "path": "Directory.Build.props",
+      "sha": "6bf6ae31d8d858fd35b92058aeaa15eb563aaf1f",
+      "size": 301,
+      "mode": "100644"
+    },
+    {
+      "path": "LICENSE",
+      "sha": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+      "size": 35149,
+      "mode": "100644"
+    },
+    {
+      "path": "NuGet.Config",
+      "sha": "95e879eff2bbb5c0b79f8a234cd569d400c450bd",
+      "size": 183,
+      "mode": "100644"
+    },
+    {
+      "path": "README.md",
+      "sha": "64d3d6dc8c41e851921a0bccfc0750358cd8e4cc",
+      "size": 16310,
+      "mode": "100644"
+    },
+    {
+      "path": "SECURITY.md",
+      "sha": "bd833565a86a86607f73a46afbfd3086ea12538d",
+      "size": 1104,
+      "mode": "100644"
+    },
+    {
+      "path": "game/DeepSea.Game.csproj",
+      "sha": "0d2234a47ef2692169555521cbee849a599f22bd",
+      "size": 372,
+      "mode": "100644"
+    },
+    {
+      "path": "game/DeepSea.Game.sln",
+      "sha": "055dce95a8e57a0364589f67041101d14ac741df",
+      "size": 1143,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/ActorNodeLookup.cs",
+      "sha": "a1e8510cd581d8a7b83978590ed9c4315c1f5e8c",
+      "size": 3935,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/ActorNodeLookup.cs.uid",
+      "sha": "c9460719e0e14c71f83f1306d68972db1789476c",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/AliveSetpieceSpawner.cs",
+      "sha": "90636b4fd26d473944be8950f599b2196e92f316",
+      "size": 16790,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/AliveSetpieceSpawner.cs.uid",
+      "sha": "2a25c9e3e071c830297d09d2fe5aedda66c069ee",
+      "size": 19,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/AnimatedLightRuntime.cs",
+      "sha": "ac7e74733a3372841e159b237d2a372e8e2db110",
+      "size": 30004,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/AnimatedLightRuntime.cs.uid",
+      "sha": "04e0a826af7fba77e035ef90d7b310e7e17576f2",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/AudioDiaryPlayback.cs",
+      "sha": "197c0f47a8ad8263b7e941a97b4a4220fab29689",
+      "size": 1010,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/AudioDiaryPlayback.cs.uid",
+      "sha": "b27d258a0a74f763b418b2be2fadf4a0f562cc4f",
+      "size": 19,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/AudioManager.cs",
+      "sha": "7fa96446c26f1ec6af2046e767306972eb9f95f8",
+      "size": 52535,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/AudioManager.cs.uid",
+      "sha": "8a63a316027a606c902b1c5816c23a2d913ba95f",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/BinkVideoOverlay.cs",
+      "sha": "8679e88a6cebb5e9eab315520ca2cace309a7c3d",
+      "size": 26350,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/BinkVideoOverlay.cs.uid",
+      "sha": "bc45cc4c422519710015c3c1addcd81ae83e8fe3",
+      "size": 19,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/BugReportCollector.cs",
+      "sha": "dd59cd1adee7c9a95ec326c762389decbb0b8ee1",
+      "size": 24525,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/BugReportCollector.cs.uid",
+      "sha": "33c2f43c77220ba1883b633c08635ea071a6fa89",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/BugReportPopup.cs",
+      "sha": "dad45b973967b27bdbd1edd6c8ce67b34ffd9604",
+      "size": 26241,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/BugReportPopup.cs.uid",
+      "sha": "27870e882a6037fcdd42ae445b32719f7b03d216",
+      "size": 19,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/DebugMenu.cs",
+      "sha": "5f12d6fdfc9d7bf6f7ac89fdc123056ec908624a",
+      "size": 2830,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/DebugMenu.cs.uid",
+      "sha": "62f2518b6d53c370dadc6fe697ea584ac4e94369",
+      "size": 19,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/DeepSeaApp.cs",
+      "sha": "520b0c80e93ded6194bda46e62c63fb3f9c66bba",
+      "size": 93073,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/DeepSeaApp.cs.uid",
+      "sha": "8bce6a022272c91548a38daa9d5cd52d71a28ce5",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/DepthOfFieldPresentation.cs",
+      "sha": "35b4b1d4e3d5f8d31069925ee84bcabd77a8c7f6",
+      "size": 1373,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/DepthOfFieldPresentation.cs.uid",
+      "sha": "6f8f1062904e12110d476e1f93b714293e4ac1fa",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/DoorSceneBuilder.cs",
+      "sha": "ac2e22928a5976f263e00d73120c1c002570d1ab",
+      "size": 12960,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/DoorSceneBuilder.cs.uid",
+      "sha": "765985e0de4b13e255f23d86a92a9c066d1cf69b",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/DoorState.cs",
+      "sha": "2f45a629a64fb018f777529ab9d6e24f58a9a098",
+      "size": 5173,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/DoorState.cs.uid",
+      "sha": "d9add46cc94547a77c3c6ed277de575b419450dc",
+      "size": 19,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/EnemyManager.cs",
+      "sha": "208437cc5e122aabe097e9926b63526e8f50da2f",
+      "size": 54512,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/EnemyManager.cs.uid",
+      "sha": "d87029e0770701c6964d8c77d9345efe77793d12",
+      "size": 19,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/EnemyRagdoll.cs",
+      "sha": "a77a39ee1ab0924cb6bd97087990cb5cf0bfae9e",
+      "size": 7907,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/EnemyRagdoll.cs.uid",
+      "sha": "96c86274d63ea8f033344f4905fab81bac850061",
+      "size": 19,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/EquippedElectroBoltEffect.cs",
+      "sha": "c4c014b5f87bedba6e85f40aa06d883a7a4da079",
+      "size": 3007,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/EquippedElectroBoltEffect.cs.uid",
+      "sha": "b76a5fc09458f96fdbba04b96f7b5ebf4f383193",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/EquippedElectroBoltIdle.cs",
+      "sha": "2f2596648d2d1c9bead7d164e716381613d3a89e",
+      "size": 2114,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/EquippedElectroBoltIdle.cs.uid",
+      "sha": "16e89001091fcc48850f07b9df187dd5a79c203d",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/EquippedElectroBoltImpact.cs",
+      "sha": "7c937ca84c4bbb439f8cfb973cb694704e2823e3",
+      "size": 3233,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/EquippedElectroBoltImpact.cs.uid",
+      "sha": "f40358ac824e41b4c38eb50bea6ae6a6bede9ca8",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/FacingEmissionEffectRenderer.cs",
+      "sha": "278305193818ace07442f2d6013dddb97dfa4769",
+      "size": 6596,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/FacingEmissionEffectRenderer.cs.uid",
+      "sha": "6c99bb4ee72d546f62f7d31b214777112b6fab92",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/FirstPersonEmitterPlayback.cs",
+      "sha": "75c36bb78076354d6a660e3b4b3a1ec5d2e1144d",
+      "size": 9577,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/FirstPersonEmitterPlayback.cs.uid",
+      "sha": "647a076d3a536613c286c85201ae910179863edc",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/GameplayHud.cs",
+      "sha": "d42fc8828e0aa900f1e603aa1680ce12a1297a61",
+      "size": 9363,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/GameplayHud.cs.uid",
+      "sha": "0a1a5948e3bdfec83c2b383999ae986f3567884f",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/GodotLevelBuilder.cs",
+      "sha": "34d1435003475261f275754c86c37e07c9ad1224",
+      "size": 80822,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/GodotLevelBuilder.cs.uid",
+      "sha": "c31e9cffb5c794988466be02b6358aa13fae1374",
+      "size": 19,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/GodotMaterialFactory.cs",
+      "sha": "2f2d0c4241affaffc7d726b53a5c09569ef8f8ee",
+      "size": 47982,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/GodotMaterialFactory.cs.uid",
+      "sha": "a7faaf7460a7e0ec0ea4d66c0e9ca7860a25383d",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/MoverRuntimeHost.cs",
+      "sha": "d74f409751a73320ceb68e444edf5b1c7c613a94",
+      "size": 11383,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/MoverRuntimeHost.cs.uid",
+      "sha": "8f61c2d17be97acd7611a85aac8af804b6b42345",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/NativeHandEffects.cs",
+      "sha": "dceef4a14c4dea9cf65311077705a3d47988d2db",
+      "size": 5474,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/NativeHandEffects.cs.uid",
+      "sha": "011f5395312543eab9563a29466ec7767fa1d46f",
+      "size": 19,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/NativeRagdollSkin.cs",
+      "sha": "dc0b46057978776c292d425c1e31b2f262cd3a39",
+      "size": 3066,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/NativeRagdollSkin.cs.uid",
+      "sha": "b1cc363d8df3e9093742daa36ecaafb28e1fcb69",
+      "size": 19,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/NativeRigPlayer.cs",
+      "sha": "3a7c465fa2f7502a52d8fb040412e0303250a881",
+      "size": 27501,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/NativeRigPlayer.cs.uid",
+      "sha": "25af9fdfb3a77d93a71db53de2f34742f322f69d",
+      "size": 19,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/NativeScriptedHands.cs",
+      "sha": "255736107bae1363fc585169e2edc02a291b1392",
+      "size": 7560,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/NativeScriptedHands.cs.uid",
+      "sha": "54d166be6b0f6a0a5f3fc5dd9a615b6d14f6f777",
+      "size": 19,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/NativeSetpieceAnimation.cs",
+      "sha": "860b1e801d1f91a44a468af45555de525f1a0fc1",
+      "size": 6070,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/NativeSetpieceAnimation.cs.uid",
+      "sha": "8bda2f28184237766cc95809e7dbbedb9d6b7d30",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/PackageCameraAnimation.cs",
+      "sha": "3c0714f616c44f66652ff262c45104ada1f432d5",
+      "size": 2075,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/PackageCameraAnimation.cs.uid",
+      "sha": "c4fe29a86f1e7ab49fc30ae37eef133c2a72e206",
+      "size": 19,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/PackageEmitterPlayer.cs",
+      "sha": "10a8438426c9620dc37a4096625f29939a38af9c",
+      "size": 53044,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/PackageEmitterPlayer.cs.uid",
+      "sha": "c7cbdff488f7104bf5675fee8704b9afbc1a1731",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/PauseMenu.cs",
+      "sha": "1181a089fc6e427fb8ffda334c73ca9940db33d2",
+      "size": 2269,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/PauseMenu.cs.uid",
+      "sha": "467d51a8a1bf86c7cbaf46041b5de3f20b566844",
+      "size": 18,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/PickupAim.cs",
+      "sha": "25a972e3bcb247b173261325e3b8f5c2d6bf4f79",
+      "size": 2293,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/PickupAim.cs.uid",
+      "sha": "ac4c0aa0d00afbcaa1be9a9f04fc7abe863f78bb",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/PickupInteraction.cs",
+      "sha": "61c27c61b145bc8cf352cbef27b43f88b0bda8e3",
+      "size": 5932,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/PickupInteraction.cs.uid",
+      "sha": "fc43ac54338618b3c2f9f127259c3fe3dfba54f5",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/PickupSceneBuilder.cs",
+      "sha": "d30fcb56779394da846888e02f7bcab81cd82cd5",
+      "size": 7029,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/PickupSceneBuilder.cs.uid",
+      "sha": "7fc02174fa8dd89d589339e0463f9d3f181366a2",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/PickupState.cs",
+      "sha": "f62c6ea7dcd4d03a431ab318d4daa8066867240a",
+      "size": 1069,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/PickupState.cs.uid",
+      "sha": "752c23b0cf8e1d6b0af45a8cda9c21c8ab30fa26",
+      "size": 19,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/PlayerController.CutsceneMotion.cs",
+      "sha": "61dc3b57d1dd7651986a159da3237ee2cbb78fcf",
+      "size": 6172,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/PlayerController.CutsceneMotion.cs.uid",
+      "sha": "7ede94211d20ca75c1f766c44d1a90e17e6a0801",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/PlayerController.cs",
+      "sha": "ffa0da29d5834af6a7382094c39e718e69b51eb9",
+      "size": 20947,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/PlayerController.cs.uid",
+      "sha": "0bee2fd30ed696eb6097829c9039ad3151a229ab",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/PlayerLauncher.cs",
+      "sha": "5ae8b6fcadb30a3466ece35aaa9316171944ddda",
+      "size": 10029,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/PlayerLauncher.cs.uid",
+      "sha": "81e50e2e9f878b633c57331a4ace47f68405d585",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/PlaytestHostAdapter.cs",
+      "sha": "d366823e6c60ac3f57ada2de436a2548c75e5a8b",
+      "size": 9742,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/PlaytestHostAdapter.cs.uid",
+      "sha": "24947d056e0ec105bd9f7723448d064e3b9abef2",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/RadioLogPlayback.cs",
+      "sha": "b4a72be457b8e06f9f7518f26c252f29e029caa6",
+      "size": 4048,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/RadioLogPlayback.cs.uid",
+      "sha": "ef6c79e7ffee93397b88806f432606b36660d715",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/RagdollPoseBinding.cs",
+      "sha": "51b21e026e50cca76f1daf063f0240082f6fb656",
+      "size": 9232,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/RagdollPoseBinding.cs.uid",
+      "sha": "d968f0bc2fa48b20dce5cf722bf0c8eb0d46a314",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/RemasteredSceneryOverlayBuilder.cs",
+      "sha": "ec572306761c7bae6143338c3e75b1348f1bc311",
+      "size": 6896,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/RemasteredSceneryOverlayBuilder.cs.uid",
+      "sha": "0a18e01ab54b5f285841350bbceb812b5b4e7e66",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/SceneLocationLookup.cs",
+      "sha": "54f024f5cf7bfbbcad09f7905d814a39303b7164",
+      "size": 5761,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/SceneLocationLookup.cs.uid",
+      "sha": "bff566c336987ffed7c5a33e47454dde18779b1c",
+      "size": 19,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/ScriptedDoorPlayback.cs",
+      "sha": "69eef698a7221ccb89901065b5f37c429e2e6c5a",
+      "size": 4192,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/ScriptedDoorPlayback.cs.uid",
+      "sha": "4bd08fe36ccf5377425b4686cffedfc0ddf5bb83",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/ScriptedHandMesh.cs",
+      "sha": "ba94b2806b37d8b25f854ef4c7f8ba1bf148610c",
+      "size": 1993,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/ScriptedHandMesh.cs.uid",
+      "sha": "8e0f4fc005822f6f44e9e2f9eb37e63aff4b7d10",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/ScriptedPropDynamics.cs",
+      "sha": "5847784eaea113ea59dffda92f8bdd743bb370e1",
+      "size": 7083,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/ScriptedPropDynamics.cs.uid",
+      "sha": "f188362db96fad3587f996895324f456a941ded3",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/ScriptedPropSurfaces.cs",
+      "sha": "1aa3bb494a1983f1c97bcd83537cf32351816dcd",
+      "size": 4055,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/ScriptedPropSurfaces.cs.uid",
+      "sha": "df31cba5a5e5bec6899c0696bcae7438cc78ce71",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/SecurityBotGunAudio.cs",
+      "sha": "e099f27607a60ec11ff7dd0b77946bb7898e39f5",
+      "size": 3551,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/SecurityBotGunAudio.cs.uid",
+      "sha": "17633aa0dce0649f8293dfecf823832f5e010e21",
+      "size": 19,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/SecurityBotMuzzlePlayback.cs",
+      "sha": "96feb0c834d9ff372845250173aee95f478be5da",
+      "size": 7939,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/SecurityBotMuzzlePlayback.cs.uid",
+      "sha": "e067e31e401b6566bc3b151f2a442408e5ca4908",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/SecurityBotTracerPlayback.cs",
+      "sha": "f19b78a9532155d6a0b5519c2356a0cf0984b6aa",
+      "size": 11354,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/SecurityBotTracerPlayback.cs.uid",
+      "sha": "29cddcc3b144b7d0ea45fbaf0c83bd1dafcebc0b",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/SecurityCameraRig.cs",
+      "sha": "76dc46957cbfa49e6171ebca9905e2f038b607d6",
+      "size": 8860,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/SecurityCameraRig.cs.uid",
+      "sha": "3905c1e85197ef82acc35d365cdf6243aad7d308",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/SetpiecePlayback.cs",
+      "sha": "c80c88fcb2597d4937b35908141f311e80596769",
+      "size": 15250,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/SetpiecePlayback.cs.uid",
+      "sha": "27411d18565fe98a10b712c7df68f36c89c0ba8d",
+      "size": 19,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/SetpieceRigState.cs",
+      "sha": "e2d2976727997610cd681b081eb895c27eae159a",
+      "size": 5773,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/SetpieceRigState.cs.uid",
+      "sha": "31ceb32e88335e2495707557841ec2c2552ec636",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/SetpieceSceneBuilder.cs",
+      "sha": "e5e1c5f85d8896d503f8fc337f0b9fe6e1bfbccb",
+      "size": 16877,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/SetpieceSceneBuilder.cs.uid",
+      "sha": "734f8cd7f5ca5bee690503814a922134425de7a9",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/SkyZoneRenderer.cs",
+      "sha": "e3a1c23154278c6b5c47d6e226954afc173c4c4a",
+      "size": 19357,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/SkyZoneRenderer.cs.uid",
+      "sha": "ca58873d158e2a4773d3f71ab7a2954b477cbeb3",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/SoundZoneRuntime.cs",
+      "sha": "d7f0364b790f6a6a8e89e2fcf98efd831bab4510",
+      "size": 1179,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/SoundZoneRuntime.cs.uid",
+      "sha": "2d32f9941504ab69ea8fe7b6d7c36aa10d219ecc",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/WaterPostFxOverlay.cs",
+      "sha": "2fddcef22772383e19aa153ab6f732a7f875af19",
+      "size": 9055,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/WaterPostFxOverlay.cs.uid",
+      "sha": "7a07a9626a103728cc9c90370e8d9f8fa271a5b1",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/WeaponViewModel.cs",
+      "sha": "6d599269a6e1fb02e353cc222b08d9d6d22f3c15",
+      "size": 41531,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/WeaponViewModel.cs.uid",
+      "sha": "f0d0a044155dbbe7b4adeb611adf3b4671118bbd",
+      "size": 18,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/WeatherEffectRuntime.cs",
+      "sha": "05245d7abef810e64033de27b1bf922f68b2adb1",
+      "size": 13606,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/WorldEffectsRenderer.cs",
+      "sha": "1bb696502b48f48c7af8c7998e0ac8053c1c9596",
+      "size": 15543,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/WorldEffectsRenderer.cs.uid",
+      "sha": "e498f99ffedddea8705d274e1f462a1b3cdd24d3",
+      "size": 19,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/WorldRuntimeController.cs",
+      "sha": "5feee2c4be0d77f33982f42b548fd852a73e884f",
+      "size": 117606,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/WorldRuntimeController.cs.uid",
+      "sha": "4cc43e8e083e51fae1b14123e7e728438e4e5d08",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/WorldSoundChannel.cs",
+      "sha": "ec54368c67d1dddd88bf959a3b95fa6ff1c4bbd9",
+      "size": 7015,
+      "mode": "100644"
+    },
+    {
+      "path": "game/Scripts/WorldSoundChannel.cs.uid",
+      "sha": "7417e5f0b4d272e1c73af83d6f199d78e14f7a5f",
+      "size": 19,
+      "mode": "100644"
+    },
+    {
+      "path": "game/export_presets.cfg",
+      "sha": "a71ef0c1f63ef2454cd671cc6695a375abed6f38",
+      "size": 411,
+      "mode": "100644"
+    },
+    {
+      "path": "game/project.godot",
+      "sha": "ff800f0afbaf25a0aece61bf54e707212b10f5db",
+      "size": 999,
+      "mode": "100644"
+    },
+    {
+      "path": "game/scenes/Main.tscn",
+      "sha": "5c27ad4665a1c5e0b5f9d52b956fc0d613701736",
+      "size": 152,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/HighlightOutline.gdshader",
+      "sha": "9b1b7d7de5b14dc68e4e94d80e1addb03248d961",
+      "size": 654,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/HighlightOutline.gdshader.uid",
+      "sha": "5baa6f679bf57c67a4a702cec697cdacfd2a9b05",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/LensDroplets.gdshader",
+      "sha": "7c97bc9572b6f3737ba6cbdbf2f8863172a2c21d",
+      "size": 3205,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/LensDroplets.gdshader.uid",
+      "sha": "046164a870d77f5998467f60a15059968648559a",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/LightBeam.gdshader",
+      "sha": "dc62721161e6e8a719268be79874f766561a97b9",
+      "size": 4110,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/LightBeam.gdshader.uid",
+      "sha": "e527e8badf8d3974e7442cff6dc25e710c16b33e",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/Modulate.gdshader",
+      "sha": "b98d09cdc5f7bee5451b232b1517f61b1b100bd8",
+      "size": 622,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/Modulate.gdshader.uid",
+      "sha": "abe7f94987c7266b330f5f65075a9b60a8f8220f",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/OceanSurface.gdshader",
+      "sha": "efd5282cd0c0a169016a8a9b807528a54d28da81",
+      "size": 3574,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/ParticleAdd.gdshader",
+      "sha": "1b2aa12248c56074d68a80d90fc8aa1f765233da",
+      "size": 5190,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/ParticleAddLit.gdshader",
+      "sha": "fcea850e64d786be6465e3413a3a1caf5ea7e785",
+      "size": 5444,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/ParticleAlpha.gdshader",
+      "sha": "cd02c5f6c8324d8117af99f662ac708fe032cde1",
+      "size": 4235,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/ParticleAlphaLit.gdshader",
+      "sha": "3bd7f9effece2054aa1ee09f2e894ee00dae5869",
+      "size": 8013,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/ParticleDistortion.gdshader",
+      "sha": "a88bb02f260477c2aa6a1fe095d9c7a8f074c6f8",
+      "size": 2934,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/PbrAdditive.gdshader",
+      "sha": "3f005f29a5505fe26d8c68ac902051aa058df7e5",
+      "size": 2802,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/PbrAdditive.gdshader.uid",
+      "sha": "d05035bdc8c861b26a2011efacc87fcdf1d355a1",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/PbrCutout.gdshader",
+      "sha": "2e39237109545d76d29f4502616d78da7598fea2",
+      "size": 7983,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/PbrCutout.gdshader.uid",
+      "sha": "188e6c5c85dc96dd28eacf673881cfbb8f05f413",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/PbrOpaque.gdshader",
+      "sha": "cfe05408d07edfb33b88d79605d43f5eef583118",
+      "size": 15857,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/PbrOpaque.gdshader.uid",
+      "sha": "00406287bc8980fd7a1c3ee4ba6815e68cdcdc75",
+      "size": 19,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/PbrOpaque2S.gdshader",
+      "sha": "828802be71ee6cf1249be50df5b06bf01f119dbf",
+      "size": 14298,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/PbrOpaque2S.gdshader.uid",
+      "sha": "88e609b4f2ac9b752cf38ef3d7864f6246c5ef1e",
+      "size": 19,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/PbrTransparent.gdshader",
+      "sha": "5c514a79221dab8ec9e6ee579e28261376374f07",
+      "size": 10472,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/PbrTransparent.gdshader.uid",
+      "sha": "7b327f6645f4a1635511c397bbda416bcf6be088",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/PbrTransparent2S.gdshader",
+      "sha": "cb8666d474a3497d2580bdb71df6d9e73be0ae6c",
+      "size": 9428,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/Projector35mm.gdshader",
+      "sha": "0e2700e44c29110b576611860cbaddb4b0366da3",
+      "size": 3475,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/Projector35mm.gdshader.uid",
+      "sha": "6ec5cc6f1cca7b10b2703fea35c60e8293859cec",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/Refraction.gdshader",
+      "sha": "5fe60931849a9add4eced9a5b3f6ac41d02f2f6e",
+      "size": 1413,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/Refraction.gdshader.uid",
+      "sha": "96a16d768bb04a2382f98db9b2af32dc0255479a",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/ScreenDepthOfField.gdshader",
+      "sha": "f1450fbecad1d2a99082bb351386db5e87184a82",
+      "size": 1390,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/ScreenDepthOfField.gdshader.uid",
+      "sha": "47c7c9735728d3fbbe915e700f08c18a677eb014",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/UnderwaterPostFx.gdshader",
+      "sha": "606bbabbd02d6e9f897f638e1404486842afdffd",
+      "size": 2130,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/Water.gdshader",
+      "sha": "a914edeb1bc103115366c577c73620220d5cadaa",
+      "size": 9926,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/Water.gdshader.uid",
+      "sha": "136cf1a99dbae440a5551b451cb7b0293faddb75",
+      "size": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/WaveRefraction.gdshader",
+      "sha": "7860582ebbb4ce274f97d3a052c6ff21c66b29de",
+      "size": 1583,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/WaveRefraction.gdshader.uid",
+      "sha": "dbd1d3aeeb6668b5ac8b091fc41f2c6f14d88863",
+      "size": 19,
+      "mode": "100644"
+    },
+    {
+      "path": "game/shaders/WeatherParticle.gdshader",
+      "sha": "af86e4c0d4344e57e17f80946760ffa8809d62c9",
+      "size": 3932,
+      "mode": "100644"
+    },
+    {
+      "path": "global.json",
+      "sha": "d46d21e50b3f3284ca3589173cac1e0af1076810",
+      "size": 111,
+      "mode": "100644"
+    },
+    {
+      "path": "packaging/windows/README-RELEASE.txt",
+      "sha": "b86a28eddfd8f9eb90c999346bea2b9c3f945817",
+      "size": 1919,
+      "mode": "100644"
+    },
+    {
+      "path": "packaging/windows/write-godot-notices.gd",
+      "sha": "acd2637d686668686917093a0de49d1a108ae1b3",
+      "size": 1296,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/bootstrap.ps1",
+      "sha": "6c67c5a3c6828f2aa7815353fce98c794b795ed4",
+      "size": 2988,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/build.ps1",
+      "sha": "a63cce9e2870cc47605dd01fb85e882849767117",
+      "size": 436,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/capture-pr.ps1",
+      "sha": "5783ea49fc632b2651db3e46f629ca363705c258",
+      "size": 13164,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/common.ps1",
+      "sha": "ebbcbba61f7036bc95e6841f6ac7f5926e5866a4",
+      "size": 3439,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/inspect.ps1",
+      "sha": "cc70393178dcd4294ee63847a1537717c0cbc678",
+      "size": 304,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/package-windows.ps1",
+      "sha": "0daf0d2fa9546c4cec43a4ebfc47a357487ef691",
+      "size": 5437,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/play.cmd",
+      "sha": "031694052505d47f67c039ca562690358b82490f",
+      "size": 208,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/play.ps1",
+      "sha": "fe100dacec49b15757d8f5dabcc995f271d28b82",
+      "size": 1557,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/test.ps1",
+      "sha": "b6fd7d1df876e01b0ef70c6b44387b63b173e97f",
+      "size": 1104,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/verify-window.ps1",
+      "sha": "998ce1d47c8678bbbbdb9824d4a7f9de60391197",
+      "size": 6335,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/verify-windows-package.py",
+      "sha": "adf128674e64336db7f50220c89ee48dbcf8ac8e",
+      "size": 7977,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/ActorStateDirector.cs",
+      "sha": "51fffaa97c5c7b7ea0a4bd9ccb6784d071b093a7",
+      "size": 18289,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/AnimationIntents.cs",
+      "sha": "daab0b7767435637446c627f8149bc3c469b4b75",
+      "size": 233,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/AtmosphereDirector.cs",
+      "sha": "d783c2171ae7a626ebba838aff5aaa971469d6f6",
+      "size": 12468,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/AudioDirector.cs",
+      "sha": "cc5aadafe9f28281943e5400d566aa3af3e29746",
+      "size": 11537,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/BlockingVolumeTraceRules.cs",
+      "sha": "08832a1265760c0cb63c76160ebadb4a52acd1c5",
+      "size": 558,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/BugReportDiagnostics.cs",
+      "sha": "05158d81fb20294f10ea3216944bc9f8c1b74ba6",
+      "size": 46850,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/CampaignFlowAudit.cs",
+      "sha": "64d4d320db91569a721482431c4d169d0d880573",
+      "size": 33804,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/CutsceneDirector.cs",
+      "sha": "4af55e0e4eeb287f1a25d1f8d014a057be9907ee",
+      "size": 29519,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/DeepSea.Core.csproj",
+      "sha": "a0da4018b8de65643e50e9e8787854a72bf4127a",
+      "size": 237,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/DestructiblePropRuntime.cs",
+      "sha": "74a692b113a61925a6c4aa9b54745d8dccc51e66",
+      "size": 3607,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/EffectPlaybackStart.cs",
+      "sha": "1cfdd94d2f6a28a7264fbc36cfd6dfebf3791eac",
+      "size": 2534,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/EnemyAiCore.cs",
+      "sha": "cd13b90c9303158e7506cbe83f4fbf0f4b33e22f",
+      "size": 17125,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/GameplayState.cs",
+      "sha": "bebc9195f32b9eff0a82a29146f083cba42d378d",
+      "size": 26248,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/HandControlProfile.cs",
+      "sha": "9d3ab7f544745e04703325248ab42296ff26fd0e",
+      "size": 5544,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/LevelScriptQuestLogWaitSnapshot.cs",
+      "sha": "c18d32c271037bcb8c0423dd6dd37ddd09e5f0bf",
+      "size": 4478,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/LevelScriptRuntime.cs",
+      "sha": "93b21e87b3ccee01a2ecd06e19cad186d23ddcc5",
+      "size": 74420,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/MaterialRuntimeDirector.cs",
+      "sha": "d6c5e6092bdae9e3ae9835b419671f0cb4912f8f",
+      "size": 17306,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/MovementProfile.cs",
+      "sha": "d34ac851ad26d42d6c53bd4949d9c514d9e17e89",
+      "size": 1694,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/MoverControllerCore.cs",
+      "sha": "7b4a4bc9f32ac09df36dd3c608b29c33d645c79f",
+      "size": 18258,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/NativeAnimationResolver.cs",
+      "sha": "6ed4efc392fcbf9ec2948b7639b7aec64a064bc6",
+      "size": 20171,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/PlayerInventoryDirector.cs",
+      "sha": "ed3bfff7db6b3d48d90ea6a53a7260d16f5a8260",
+      "size": 4792,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/PlaytestScriptRunner.cs",
+      "sha": "524b0d51629fc00040fd9f972ca6f78d88c8bd9e",
+      "size": 30807,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/RadioLogAndViewTriggerDirector.cs",
+      "sha": "52cca22dd32f51e52705a85f373bbed1dbce8e98",
+      "size": 13246,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/RootMotionPlayer.cs",
+      "sha": "7795617b709f9085fea0cc45054c1c6165f3d3f0",
+      "size": 7537,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/RootMotionTrackLookup.cs",
+      "sha": "f5d0511f052117bab3c06658baeb98d398244350",
+      "size": 2154,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/SceneChoreographyDirector.cs",
+      "sha": "122a39316d5f43b4d724b396fefb10473c33b3ed",
+      "size": 15672,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/ScriptActionWaits.cs",
+      "sha": "ed94509a55aaf2c8ffd97afa9b4064b4195ccbf9",
+      "size": 4824,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/SecurityBotAttack.cs",
+      "sha": "6a559cc5bb9128ada7f17d0454b129f4ff7f4667",
+      "size": 2489,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/SecurityBotFlight.cs",
+      "sha": "c4005ef6cad9408f3abe82ea9cefd1673e0e1f15",
+      "size": 573,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/SecurityCameraSight.cs",
+      "sha": "c5414900eb535bfb6976284f7287ead5ec789f71",
+      "size": 1276,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/SoundEffectRange.cs",
+      "sha": "5c4beb5a59f8a0af639c9382a64938774e7758a9",
+      "size": 696,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/TriggerVolumeRuntime.cs",
+      "sha": "a6fbc9c75b578af2bc80b5644270fe8c762633f3",
+      "size": 4180,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/Ue2PbrMaterialRules.cs",
+      "sha": "467a11b0c2d3fb588e5a5718959d00a285ab701c",
+      "size": 28572,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/VehicleAttachmentDirector.cs",
+      "sha": "50bf146ecabd417e3e5fb46d9010831e7550434d",
+      "size": 8370,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/VolumeStateDirector.cs",
+      "sha": "114028fbc58fc43005282559c0e604ba6afbfae5",
+      "size": 24469,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Core/WorldEffectsDirector.cs",
+      "sha": "25ae58aeedaf346e3c5185ac95e2d842baf15e63",
+      "size": 37024,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/AiRagdollBinding.cs",
+      "sha": "10078b0814c936676c9a2d21e0ffe7b6aef20574",
+      "size": 3308,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/AnimationEffectNotifyReader.cs",
+      "sha": "013f074db76ae69437ed81e9c7e7d16854b6bb31",
+      "size": 5136,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/BinkHeaderReader.cs",
+      "sha": "7619b14b6fe3d844905769b5f0aa5fd3e3135522",
+      "size": 3319,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/BsmLevel.cs",
+      "sha": "4c280e138644fa71a72f28f027bb20117c94f78f",
+      "size": 129901,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/BspModelReader.cs",
+      "sha": "21490d0a387c7f8510769eba0c3b7c30c704d734",
+      "size": 18355,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/BulkTextureCatalog.cs",
+      "sha": "f4ffdbd511f06ce4b38ac45f55078f81888da859",
+      "size": 44692,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/ClassDefaultsReader.cs",
+      "sha": "64c30e5abf3d776ffde6abc2f413d9c978a21a55",
+      "size": 18852,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/ConfigIniArchive.cs",
+      "sha": "94e642592150c1922ad31c0e59d50918ae87c62c",
+      "size": 9261,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/DeepSea.Packages.csproj",
+      "sha": "025df33cbae920f83e1381b76b4d81e2df1012a7",
+      "size": 258,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/DepthOfFieldEffectReader.cs",
+      "sha": "5330e8ae94d4c5bccaa5276f5c86bcc4e40d54a4",
+      "size": 1736,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/EffectsCatalogReader.cs",
+      "sha": "aa743e5ffbeb65ce75ecbc87f81405f8cb477afd",
+      "size": 47344,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/EmbeddedSoundReader.cs",
+      "sha": "c39877be2d799a5d3a1c74870b31b5dd89b5d2e2",
+      "size": 21693,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/EmitterReader.cs",
+      "sha": "87b84245d780d6bd8af52363dab155f87ad3a760",
+      "size": 34253,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/EquippedElectroBoltImpactReader.cs",
+      "sha": "882c36d3a8a7a86abe79a5b720660077f2255b84",
+      "size": 3580,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/FacingEmissionEffectReader.cs",
+      "sha": "3c05415786a728aab5edc2687d78ea9d866d5746",
+      "size": 2175,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/FirstPersonEffectsReader.cs",
+      "sha": "32f8e9400a619b0b59c4c72caf2cbde973b89e9f",
+      "size": 10920,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/FsbAudioReader.cs",
+      "sha": "09438a91d46331ff62b7095b1e1b140c7c1abfdd",
+      "size": 14008,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/GamePaths.cs",
+      "sha": "1232cb9b898723092eda0f3d35a27c0b547bd258",
+      "size": 4522,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/HavokCameraClipReader.cs",
+      "sha": "087e9550a3d9a989305bb88d51152cc932ff9219",
+      "size": 4148,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/HavokConstantPoseReader.cs",
+      "sha": "b025a76596130a6b4d422869e655bc58457e3089",
+      "size": 6497,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/HavokInterleavedPoseReader.cs",
+      "sha": "235797a15839c54bbea0c97a9d2afa2881c8a74f",
+      "size": 3519,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/HavokLocalPoseReader.cs",
+      "sha": "950e28855c1351338f0b4bdad4914ab468fa674f",
+      "size": 14923,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/HavokRagdollReader.cs",
+      "sha": "14dc30afffa2e7f9a7498afd0cf685ff43f034e7",
+      "size": 20731,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/HavokRootMotionReader.cs",
+      "sha": "22a7ee23d5a0d6db831a397fbf76ec3603bb9614",
+      "size": 26099,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/HavokWaveletReader.cs",
+      "sha": "80c07f365f88892c6364a0d39789e4cc06637701",
+      "size": 11477,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/InstallPreflight.cs",
+      "sha": "28c3976804dd36e719f7635a9a597cb9d496702d",
+      "size": 6380,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/InteractableMetadataReader.cs",
+      "sha": "35f5d319d1fde39b5c147f30a5846ad1217441fe",
+      "size": 10555,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/LocalizationReader.cs",
+      "sha": "63621776d55151095e843b819591a902f29fdba2",
+      "size": 10261,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/MaterialReader.cs",
+      "sha": "49b4d8474865491d3754e9f59dfd88036beb4855",
+      "size": 33522,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/MeshVertexLayout.cs",
+      "sha": "f0369729961525335ca8307f348b06bf95405269",
+      "size": 1067,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/NativeFirstPersonRig.cs",
+      "sha": "390b31010352b46a73b99cbe38f1cd23ae26378e",
+      "size": 1920,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/PropDynamicsReader.cs",
+      "sha": "bd23bbaf1837d81bbb34a22115e841c6dd3146fa",
+      "size": 6002,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/PropertyReader.cs",
+      "sha": "16f1a2d559b701d425065b539ce8a54b06fdc13a",
+      "size": 14572,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/RemasteredSceneryOverlayReader.cs",
+      "sha": "d6ba08b36559e685a763b1c408bfe590f495bf12",
+      "size": 14574,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/ScriptGraphReader.cs",
+      "sha": "e33ad942379d31b8fa55115ba3035dc573859336",
+      "size": 4340,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/ScriptableMoverReader.cs",
+      "sha": "7e51d499e7f85837bf3f017f62c287e1c123b9ea",
+      "size": 7533,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/ScriptedSequenceReader.cs",
+      "sha": "1f7a6c802df97c5d5f9e70d278b9b4697198d6f5",
+      "size": 6462,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/SecurityBotGun.cs",
+      "sha": "9104dc678c764f30da6c5e8de0786c3eef6d4f68",
+      "size": 5224,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/SecurityBotLamp.cs",
+      "sha": "1c3340d0d8eeec6c7e927281470dd90c2c3fea55",
+      "size": 4328,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/SecurityBotMuzzle.cs",
+      "sha": "83d5305a8a64b54165349451280f3c5b4eb7ba2b",
+      "size": 17933,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/SecurityBotSocket.cs",
+      "sha": "913c656a4a55280e3b80f325df2d03eed9006391",
+      "size": 4246,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/SecurityCameraBot.cs",
+      "sha": "59dd6128ca00485038b2cb5a4a02014663c0c88c",
+      "size": 4100,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/SkeletalMeshReader.cs",
+      "sha": "78e9a63eed1663a1287efd709b6cf81f4fd5b8ee",
+      "size": 13369,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/StaticMeshReader.cs",
+      "sha": "1ccea50273075345911f3f1ad9620c4fb84769f5",
+      "size": 7752,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/StoryTriggerAndLogReader.cs",
+      "sha": "2d5c4571b9b1ee6da57d29eb2f1f8f9438e662f2",
+      "size": 6989,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/UnrealPackage.cs",
+      "sha": "c2f190f28f9ec33367f5cd25236d384c56c9514e",
+      "size": 11140,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/UnrealReader.cs",
+      "sha": "f6e5009284616b79867b10e46e31d03829ad2974",
+      "size": 4205,
+      "mode": "100644"
+    },
+    {
+      "path": "src/DeepSea.Packages/VolumeReader.cs",
+      "sha": "79fad97b3ebb6e5e41978d986c2e11d46a265811",
+      "size": 17850,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/AnimationHandTests.cs",
+      "sha": "ba0560e586c0f2d3a1fa987217b6e3fd7ac8872f",
+      "size": 2125,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/BlockingVolumeTraceTests.cs",
+      "sha": "845cca438bf8c297bf6c46331bc4265dd99e1a2b",
+      "size": 10505,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/ClassicHandSelectionTests.cs",
+      "sha": "d868d618808e73d05d3387f9abf35df4cd11f618",
+      "size": 6263,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/CutsceneScriptTests.cs",
+      "sha": "61139aaf6e7232d082119eadae7b7999540465b2",
+      "size": 36376,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/DeepSea.Tests.csproj",
+      "sha": "2cdf3c2d526ec654ac1784650b89545631cf2d91",
+      "size": 355,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/GamePathsTests.cs",
+      "sha": "56c4e850b1490ea676feae01672a990bc42ff618",
+      "size": 2357,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/InlineTextureMipTests.cs",
+      "sha": "4fa8a4a977745f3922f96ef9858aebeb95df6d2c",
+      "size": 14220,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/InstallPreflightTests.cs",
+      "sha": "4dcf3e6266734db2f3d6f23334b1807095601e2e",
+      "size": 6376,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/LighthousePolishTests.cs",
+      "sha": "c9cb1275464c16df70e5ab43b9d563d0f99417b4",
+      "size": 141832,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/NativeAnimationDecoderTests.cs",
+      "sha": "17c60abec145881390c5f69f1b3b87f98bf4029c",
+      "size": 29163,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/NativeConstantPoseTests.cs",
+      "sha": "cf7a56a597e77dc99f4ba1deaaa15c20c2d705e9",
+      "size": 20957,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/Program.cs",
+      "sha": "6dfed4d5f0212acf4c381431b6df64914fd01cd9",
+      "size": 17485,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/RaptureRevealVisualsTests.cs",
+      "sha": "df13f340c924be94d7fb05f875675f5a2d1ee446",
+      "size": 33950,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/RemasteredSceneryMapTests.cs",
+      "sha": "b5561d6ac4254e9df13f7cc9ac5f333ffef789be",
+      "size": 2834,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/RemasteredSceneryOverlayTests.cs",
+      "sha": "96f77dca173d12eea726d0b165c2cd7f3db8f983",
+      "size": 16942,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/ScriptedSecurityBotTests.cs",
+      "sha": "d88691c0b91c4fd886907acc45825ca18870f8eb",
+      "size": 5753,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/SecurityCameraSightTests.cs",
+      "sha": "609b87f95742515f31d5292512edb1892cdd4b4c",
+      "size": 2393,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/SingleExportPackageFixture.cs",
+      "sha": "7c8c45766313dbbde48cd81411e8fefbd2e6ed3e",
+      "size": 2575,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/SkeletalMeshSkinTests.cs",
+      "sha": "f84b3bb315f1f280a378fedea73c5bca2ded819c",
+      "size": 10331,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/TestGameData.cs",
+      "sha": "704381e838afa88a627024bb20a65768ba7185bb",
+      "size": 3763,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/Wave10FoundationTests.cs",
+      "sha": "589782fa5be004098a8deda3cfee8a81c4c38fb3",
+      "size": 37517,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/Wave11EmitterAndWaterTests.cs",
+      "sha": "e640adc9f1a725b8121188f1262d1e043334b041",
+      "size": 25040,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/Wave12InteriorAudioRelayTests.cs",
+      "sha": "234836255365060e28f581811a29be5984448aa4",
+      "size": 23161,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/Wave13BathysphereProjectorTests.cs",
+      "sha": "ebd1da8b10fdc1b757cbd7fdf74a5ecd63d6c11e",
+      "size": 22101,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/Wave14RaptureRevealTests.cs",
+      "sha": "895dca19734156ae0609e40f29fadc2d80960be7",
+      "size": 10942,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/Wave2DoorsShadersTests.cs",
+      "sha": "903c1655a1cc66471e433c3bf5ec4035cb217f07",
+      "size": 23084,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/Wave2PlaythroughTests.cs",
+      "sha": "f8b8892d8ece4f4670fe7ce096dcb039d3a70eaa",
+      "size": 29991,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/Wave3EffectsEventsTests.cs",
+      "sha": "729da2816a63b32e0d96a274cfb0262e331ecc63",
+      "size": 38042,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/Wave3EmbeddedSoundTests.cs",
+      "sha": "23fa877b8c37b2876e97c73ad793be8d2e46dcd5",
+      "size": 19153,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/Wave4ChoreographyCoreTests.cs",
+      "sha": "c07dd4e9896525403e5a643325c20a8697778e3f",
+      "size": 26779,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/Wave4SceneDataTests.cs",
+      "sha": "ffb66e8654a5f9cd86dc876c392b43e7c33d9a13",
+      "size": 21079,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/Wave4TimelineTests.cs",
+      "sha": "3772218754d99287a1aff69f1e0f02a1514eb81e",
+      "size": 18619,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/Wave5ActorStateTests.cs",
+      "sha": "41a1ca9ffbffc6c07b9f1221bce2f387e6972db6",
+      "size": 28768,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/Wave5AliveSpawnsTests.cs",
+      "sha": "c59f155ad982263047e9c3da06a9d0b9fcb716e0",
+      "size": 28868,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/Wave5EncounterTimelineTests.cs",
+      "sha": "f5dcbd0fbb502e969eee8815daea676690aa58fb",
+      "size": 15113,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/Wave5HavokRootMotionTests.cs",
+      "sha": "6899cc18d5e03ae281df7ef0486bfb82ee78985a",
+      "size": 20648,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/Wave5RadioLogsAndTriggersTests.cs",
+      "sha": "05c803c4c2379566a30d3bf3f18a4d98225201f9",
+      "size": 27619,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/Wave6InventoryTests.cs",
+      "sha": "165897f74b862bec520c382d7b5dae034a7ad504",
+      "size": 18331,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/Wave6PackageMetadataTests.cs",
+      "sha": "aa173c2cdb17b13ca9fd8fcd990507bc16ec5e18",
+      "size": 25739,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/Wave6PlaytestRunnerTests.cs",
+      "sha": "153d82432e45b6f16eea7a60376b68703d1d6316",
+      "size": 18534,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/Wave6ProgressionTimelineTests.cs",
+      "sha": "44b0adcc7cc01531de209e6f48963c3584979fe2",
+      "size": 27110,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/Wave7BugReportTests.cs",
+      "sha": "ee9fd36865aa08b15ea51dd3ed5dffc48cdacad6",
+      "size": 25440,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/Wave9PropImpulseTests.cs",
+      "sha": "e1851a3e91937d18867a9db7bb95c35b9b4b56e7",
+      "size": 9392,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/DeepSea.Tests/WorldDoorsTests.cs",
+      "sha": "b19b8f7841b3cf78617cb0fbab90a78aff585f30",
+      "size": 7596,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/godot/remastered_scenery_smoke.gd",
+      "sha": "38df36d37cd803b36934fc3993ec7d9aa9b6d773",
+      "size": 3005,
+      "mode": "100644"
+    },
+    {
+      "path": "toolchain.json",
+      "sha": "0031210e416bbd5ddb94f91b7f1a6774873086ad",
+      "size": 953,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/DeepSea.Inspector/DeepSea.Inspector.csproj",
+      "sha": "2cdf3c2d526ec654ac1784650b89545631cf2d91",
+      "size": 355,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/DeepSea.Inspector/Program.cs",
+      "sha": "74f8ad54b3ce0df91d054e2fc5a11be73acb2bc2",
+      "size": 32540,
+      "mode": "100644"
+    }
+  ]
+}
