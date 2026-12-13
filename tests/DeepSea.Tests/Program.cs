@@ -210,6 +210,7 @@ internal static class Program
         RuntimeTuningTests.Run(Check);
         InterfaceSaveTests.Run(Check);
         CampaignReliabilityTests.Run(Check);
+        ResourceCacheTests.Run(Check);
         InstallPreflightTests.Run(Check);
         CutsceneScriptTests.RunUnit(Check);
         Wave2PlaythroughTests.RunUnit(Check);

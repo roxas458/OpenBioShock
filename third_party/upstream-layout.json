@@ -174,7 +174,7 @@
     {
       "upstream": "game/Scripts/AudioManager.cs",
       "destination": "game/Scripts/AudioManager.cs",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "game/Scripts/AudioManager.cs.uid",
@@ -759,7 +759,7 @@
     {
       "upstream": "game/export_presets.cfg",
       "destination": "game/export_presets.cfg",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "game/project.godot",
@@ -974,7 +974,7 @@
     {
       "upstream": "scripts/bootstrap.ps1",
       "destination": "scripts/bootstrap.ps1",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "scripts/build.ps1",
@@ -1434,7 +1434,7 @@
     {
       "upstream": "src/DeepSea.Packages/UnrealPackage.cs",
       "destination": "src/DeepSea.Packages/UnrealPackage.cs",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "src/DeepSea.Packages/UnrealReader.cs",

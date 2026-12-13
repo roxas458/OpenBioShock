@@ -76,3 +76,18 @@ Changed upstream-derived files:
 - tools/DeepSea.Inspector/Program.cs
 
 Transition lifecycle, NPC path queue, floor matching, sound channels, cutscene callback generation and version branding. Upstream attribution and licenses retained.
+
+## 0.8.0-alpha — 2026-12-14
+
+Changed upstream-derived files:
+- game/Scripts/AudioManager.cs
+- game/Scripts/DeepSeaApp.cs
+- game/Scripts/PlayerLauncher.cs
+- game/export_presets.cfg
+- packaging/windows/README-RELEASE.txt
+- scripts/bootstrap.ps1
+- scripts/package-windows.ps1
+- src/DeepSea.Packages/UnrealPackage.cs
+- tests/DeepSea.Tests/Program.cs
+
+Linux export, package resource caching, bounded audio concurrency, memory diagnostics and version branding. Upstream attribution and licenses retained.

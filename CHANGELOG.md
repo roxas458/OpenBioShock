@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0-alpha
+- Added Linux native export preset, isolated packaging, validation and CI.
+- Added bounded thread-safe LRU package chunk caching and bounded decompression.
+- Limited background audio decode concurrency and logged renderer memory estimates.
+- Added resource cache regression tests and mobile feasibility documentation.
+- Linux export, mobile builds, retail playtests and measured performance remain unverified.
+
 ## 0.7.0-alpha
 - Added generation-aware, single-dispatch map transitions and installed-map validation.
 - Guarded NPC updates and discarded stale path queue entries.

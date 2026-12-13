@@ -39,9 +39,14 @@ try {
         Add-Type -AssemblyName System.IO.Compression.FileSystem
         $archive = [System.IO.Compression.ZipFile]::OpenRead($templateArchive)
         try {
-            foreach ($name in @('version.txt', 'icudt_godot.dat',
-                'windows_debug_x86_64.exe', 'windows_debug_x86_64_console.exe',
-                'windows_release_x86_64.exe', 'windows_release_x86_64_console.exe')) {
+            # Extract only the selected host's pinned export templates.
+            $platformTemplates = if ($IsLinuxHost) {
+                @('linux_debug.x86_64', 'linux_release.x86_64')
+            } else {
+                @('windows_debug_x86_64.exe', 'windows_debug_x86_64_console.exe',
+                  'windows_release_x86_64.exe', 'windows_release_x86_64_console.exe')
+            }
+            foreach ($name in (@('version.txt', 'icudt_godot.dat') + $platformTemplates)) {
                 $entry = $archive.GetEntry("templates/$name")
                 if ($null -eq $entry) { throw "Export template missing: $name" }
                 [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, (Join-Path $templateDir $name), $true)

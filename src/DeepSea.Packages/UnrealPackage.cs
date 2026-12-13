@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: cross-platform optimization.
 using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Text;
@@ -36,8 +37,8 @@ public sealed class UnrealPackage
     private readonly int[]? _chunkOffsets;
     private readonly int _virtualStart;
     private readonly int _virtualLimit;
-    private readonly Dictionary<int, byte[]> _chunkCache = new();
-    private readonly object _chunkLock = new();
+    // At most 256 decoded chunks (8 MiB payload) retained per package.
+    private readonly BoundedChunkCache _chunkCache = new(256);
 
     public string FilePath { get; }
     public string PackageName { get; }
@@ -78,18 +79,23 @@ public sealed class UnrealPackage
 
         // Skip GUID (16 bytes at 36..52), read generation count at 52..56
         int genCount = BinaryPrimitives.ReadInt32LittleEndian(hdr[52..56]);
+        if (genCount < 0 || genCount > (_fileBytes.Length - 56) / 8)
+            throw new InvalidDataException("Invalid package generation count.");
         _virtualStart = 56 + genCount * 8;
 
         if ((PackageFlags & FlagCompressed) != 0)
         {
+            if (_virtualStart > _fileBytes.Length - 4) throw new InvalidDataException("Missing chunk table.");
             int chunkCount = BinaryPrimitives.ReadInt32LittleEndian(hdr.Slice(_virtualStart, 4));
-            if (chunkCount <= 0 || _virtualStart + 4 + chunkCount * 4 > _fileBytes.Length)
+            if (chunkCount <= 0 || chunkCount > (_fileBytes.Length - _virtualStart - 4) / 4)
                 throw new InvalidDataException($"Invalid compressed chunk table ({chunkCount}) in {FilePath}");
             _chunkOffsets = new int[chunkCount];
             for (int i = 0; i < chunkCount; i++)
                 _chunkOffsets[i] = BinaryPrimitives.ReadInt32LittleEndian(hdr.Slice(_virtualStart + 4 + i * 4, 4));
             var lastChunk = GetDecompressedChunk(chunkCount - 1);
-            _virtualLimit = _virtualStart + (chunkCount - 1) * ChunkSize + lastChunk.Length;
+            long virtualLimit = (long)_virtualStart + (long)(chunkCount - 1) * ChunkSize + lastChunk.Length;
+            if (virtualLimit > int.MaxValue) throw new InvalidDataException("Package virtual size exceeds reader limit.");
+            _virtualLimit = (int)virtualLimit;
         }
         else
         {
@@ -150,7 +156,7 @@ public sealed class UnrealPackage
     public byte[] ReadVirtual(int offset, int count)
     {
         if (count == 0) return Array.Empty<byte>();
-        if (offset < 0 || count < 0 || offset + count > _virtualLimit)
+        if (offset < 0 || count < 0 || offset > _virtualLimit || count > _virtualLimit - offset)
             throw new InvalidDataException($"Virtual read out of range: off={offset}, count={count}, limit={_virtualLimit}");
 
         if (_chunkOffsets is null)
@@ -187,26 +193,32 @@ public sealed class UnrealPackage
         return result;
     }
 
-    private byte[] GetDecompressedChunk(int chunkIdx)
-    {
-        lock (_chunkLock)
-        {
-            if (_chunkCache.TryGetValue(chunkIdx, out var cached))
-                return cached;
-        }
+    private byte[] GetDecompressedChunk(int chunkIdx) => _chunkCache.GetOrAdd(chunkIdx, DecodeChunk);
 
-        int physical = _chunkOffsets![chunkIdx];
+    private byte[] DecodeChunk(int chunkIdx)
+    {
+        if (_chunkOffsets is null || (uint)chunkIdx >= (uint)_chunkOffsets.Length)
+            throw new InvalidDataException("Invalid compressed chunk index.");
+        int physical = _chunkOffsets[chunkIdx];
+        if (physical < 0 || physical > _fileBytes.Length - 4)
+            throw new InvalidDataException("Invalid compressed chunk offset.");
         int compressedSize = BinaryPrimitives.ReadInt32LittleEndian(_fileBytes.AsSpan(physical, 4));
+        if (compressedSize <= 0 || compressedSize > _fileBytes.Length - physical - 4)
+            throw new InvalidDataException("Invalid compressed chunk size.");
         using var ms = new MemoryStream(_fileBytes, physical + 4, compressedSize, writable: false);
         using var zlib = new ZLibStream(ms, CompressionMode.Decompress);
-        using var output = new MemoryStream(ChunkSize);
-        zlib.CopyTo(output);
-        var decoded = output.ToArray();
-
-        lock (_chunkLock)
+        byte[] decoded = new byte[ChunkSize];
+        int length = 0;
+        while (length < decoded.Length)
         {
-            _chunkCache[chunkIdx] = decoded;
+            int read = zlib.Read(decoded.AsSpan(length));
+            if (read == 0) break;
+            length += read;
         }
+        if (zlib.ReadByte() != -1 || length == 0 ||
+            (chunkIdx != _chunkOffsets.Length - 1 && length != ChunkSize))
+            throw new InvalidDataException("Invalid decompressed chunk length.");
+        if (length != decoded.Length) Array.Resize(ref decoded, length);
         return decoded;
     }
 

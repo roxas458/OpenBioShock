@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: cross-platform optimization.
 using System.Buffers.Binary;
 using DeepSea.Core;
 using DeepSea.Packages;
@@ -53,6 +54,7 @@ public partial class AudioManager : Node
     private bool _muted;
     private bool _recordingMovie;
     private readonly List<Task> _pendingDecodes = new();
+    private readonly System.Threading.SemaphoreSlim _decodeSlots = new(2, 2);
     private bool _exiting;
     private bool _busesInitialized;
     private bool _acousticsUpdatedThisFrame;
@@ -1135,7 +1137,12 @@ public partial class AudioManager : Node
         try
         {
             // Only PCM decoding runs on the worker. The continuation uses Godot's main-thread context.
-            var decoded = await Task.Run(() => FsbAudioCatalog.Decode(sample, maxSeconds));
+            await _decodeSlots.WaitAsync();
+            if (_exiting) { _decodeSlots.Release(); return; }
+            var decodeTask = Task.Run(() => FsbAudioCatalog.Decode(sample, maxSeconds));
+            try { await decodeTask; }
+            finally { _decodeSlots.Release(); }
+            var decoded = decodeTask.GetAwaiter().GetResult();
             // A worker can finish after the scene has paused, before the next audio request is submitted.
             while (!_exiting && GetTree().Paused)
             {

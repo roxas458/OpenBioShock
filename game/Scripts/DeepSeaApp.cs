@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: cross-platform optimization.
 // Modified by OpenBioShock, 2026-12-14: campaign runtime reliability.
 // Modified by OpenBioShock, 2026-12-14: interface and campaign reliability.
 // Modified by OpenBioShock, 2026-12-14: runtime tuning and robustness.
@@ -706,7 +707,7 @@ public partial class DeepSeaApp : Node3D
                  $"FX={_worldRuntime.EffectsCatalog.SoundEffects.Count}/{_worldRuntime.EffectsCatalog.VisualEffects.Count}/{_worldRuntime.EffectsCatalog.ModEffects.Count} Scripts={data.ScriptGraph.Scripts.Count} (Fired={_worldRuntime.FiredScriptActions}) | " +
                  $"Textures={_currentStats.TextureCount} (Remastered HiRes={_currentStats.RemasteredTextureCount}) | " +
                  $"Remastered scenery: static={_builtLevel.RemasteredSceneryStaticCount}, skeletal={_builtLevel.RemasteredScenerySkeletalCount}");
-        GD.Print($"[OpenBioShock] Managed heap (not VRAM): before={managedBefore / 1048576.0:F1} MiB, after={GC.GetTotalMemory(false) / 1048576.0:F1} MiB");
+        GD.Print($"[OpenBioShock] Managed heap: before={managedBefore / 1048576.0:F1} MiB, after={GC.GetTotalMemory(false) / 1048576.0:F1} MiB; renderer video memory={Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) / 1048576.0:F1} MiB (estimate)");
         UpdateHud();
         if (_capture is not null)
             _ = CaptureViewportAsync(_capture, data.SelectPrimaryPlayerStart(), data.Stats);
