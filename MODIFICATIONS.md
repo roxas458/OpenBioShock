@@ -1,10 +1,17 @@
 # Downstream modifications
 
-2026-12-14 — OpenBioShock 0.3.0-alpha, maintained by roxas458.
+2026-12-14 — OpenBioShock 0.3.2-alpha, maintained by roxas458.
 
-The Deep Sea Runtime source snapshot is unmodified. At packaging time, scripts/package-windows.ps1 creates a temporary copy and makes three narrowly scoped changes:
-- Godot project display name: OpenBioShock.
-- Release README heading: OpenBioShock experimental preview, based on Deep Sea Runtime.
-- Upstream packaging script source-reference string: the exact public OpenBioShock commit containing the pristine source and this wrapper.
+The original snapshot was moved to the root, with the original solution renamed OpenBioShock.sln (content unchanged). Upstream administrative files and workflows are retained as inactive reference material in third_party/deep-sea-runtime-metadata. The complete original snapshot remains available at commit dc8480a9d4b32630108c1d16db24f6d8257959ad.
 
-The temporary build copy has a local Git commit solely because the original packaging script requires a clean Git checkout. It is not pushed or incorporated in OpenBioShock history. Original code attribution, licensing and dependency notices remain unchanged. Internal assembly and executable names remain upstream names for compatibility.
+Modified upstream files:
+- .gitignore
+- game/project.godot
+- game/Scripts/PlayerLauncher.cs
+- scripts/build.ps1
+- scripts/verify-window.ps1
+- scripts/package-windows.ps1
+- scripts/verify-windows-package.py
+- packaging/windows/README-RELEASE.txt
+
+Changes are limited to branding, build/verification paths, package and executable names, and additional ignore patterns. The original engine code, internal assembly names, namespaces and license notices are preserved apart from the launcher display string. Every changed source file is marked with a dated modification notice. The prior 0.3.0 temporary packaging wrapper is replaced by the root native export script.

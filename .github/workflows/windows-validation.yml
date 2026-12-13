@@ -1,4 +1,4 @@
-name: Windows source integration validation
+name: Windows native engine validation
 on:
   push:
     branches: [main]
@@ -15,7 +15,11 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         with:
-          dotnet-version: '10.0.x'
-      - name: Fetch and verify source, compile adapter and run unit tests
+          global-json-file: global.json
+      - name: Verify relocated source
+        run: python scripts/verify_upstream.py
+      - name: Compile all five projects
+        run: dotnet build OpenBioShock.sln -c Release
+      - name: Run unit tests
         shell: pwsh
-        run: ./scripts/validate-windows.ps1
+        run: ./scripts/test.ps1 -Mode UnitOnly -Configuration Release

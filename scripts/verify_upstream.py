@@ -1,44 +1,38 @@
 #!/usr/bin/env python3
-"""Verify a clean upstream snapshot against pinned Git blob IDs and sizes."""
+"""Check all relocated upstream files and explicitly identified downstream edits."""
 import hashlib
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SNAPSHOT = ROOT / "third_party" / "deep-sea-runtime"
-LOCK = ROOT / "third_party" / "upstream-lock.json"
-
-def git_blob_id(data):
+def load(name):
+    return json.loads((ROOT / "third_party" / name).read_text(encoding="utf-8"))
+def blob(data):
     return hashlib.sha1(f"blob {len(data)}\0".encode("ascii") + data).hexdigest()
-
-def verify(root, manifest):
-    expected = {entry["path"]: entry for entry in manifest["files"]}
-    actual = {}
-    for path in root.rglob("*"):
-        if path.is_symlink():
-            raise ValueError(f"Unexpected symlink: {path}")
-        if path.is_file():
-            actual[path.relative_to(root).as_posix()] = path
-    missing = sorted(expected.keys() - actual.keys())
-    extra = sorted(actual.keys() - expected.keys())
-    changed = []
-    for name in sorted(expected.keys() & actual.keys()):
-        data = actual[name].read_bytes()
-        if len(data) != expected[name]["size"] or git_blob_id(data) != expected[name]["sha"]:
-            changed.append(name)
-    if missing or extra or changed:
-        raise ValueError(f"Snapshot mismatch: missing={missing}, extra={extra}, changed={changed}")
-    return len(expected)
-
 def main():
-    if not SNAPSHOT.is_dir():
-        raise SystemExit("Source snapshot is absent. Run scripts/import_upstream.py first.")
-    manifest = json.loads(LOCK.read_text(encoding="utf-8"))
-    try:
-        count = verify(SNAPSHOT, manifest)
-    except ValueError as exc:
-        raise SystemExit(str(exc))
-    print(f"Verified {count} source files at {manifest['revision']}")
-
+    lock, layout = load("upstream-lock.json"), load("upstream-layout.json")
+    expected = {f["path"]: f for f in lock["files"]}
+    entries = layout["files"]
+    if lock["revision"] != layout["revision"] or set(expected) != {f["upstream"] for f in entries} or len(entries) != len(expected):
+        raise SystemExit("Layout does not match pinned source manifest.")
+    if len({f["destination"] for f in entries}) != len(entries):
+        raise SystemExit("Duplicate destination.")
+    failures, changed = [], []
+    for entry in entries:
+        path = ROOT / entry["destination"]
+        if not path.is_file() or path.is_symlink():
+            failures.append(entry["destination"])
+            continue
+        data = path.read_bytes()
+        same = blob(data) == expected[entry["upstream"]]["sha"]
+        if entry["modified"]:
+            if same:
+                failures.append(entry["destination"] + " (expected documented modification)")
+            changed.append(entry["destination"])
+        elif not same:
+            failures.append(entry["destination"])
+    if failures:
+        raise SystemExit("Upstream audit failed: " + ", ".join(failures))
+    print(f"Verified {len(entries)-len(changed)} exact upstream blobs; {len(changed)} documented modified paths (presence checked, contents not hash-verified).")
 if __name__ == "__main__":
     main()

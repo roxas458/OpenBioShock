@@ -1,3 +1,4 @@
+# Modified by OpenBioShock, 2026-12-14: Windows export names.
 """Verify the player ZIP against the inputs used by the Windows build. Requires Python 3.10+."""
 
 import argparse
@@ -112,7 +113,7 @@ def verify(archive, game, templates, nuget):
             and re.fullmatch(r"10\.0\.\d+", framework["version"]), "Expected self-contained .NET 10")
     runtime_pack = nuget / "microsoft.netcore.app.runtime.win-x64" / framework["version"]
     sources = {
-        "DeepSeaRuntime.exe": templates / "windows_release_x86_64.exe",
+        "OpenBioShock.exe": templates / "windows_release_x86_64.exe",
         "LICENSE": ROOT / "LICENSE",
         "notices/DOTNET-LICENSE.txt": runtime_pack / "LICENSE.TXT",
         "notices/DOTNET-THIRD-PARTY-NOTICES.txt": runtime_pack / "THIRD-PARTY-NOTICES.TXT",
@@ -122,7 +123,7 @@ def verify(archive, game, templates, nuget):
         source = runtime_pack / entry.attrib["Path"]
         sources[DATA + source.name] = source
 
-    generated = {"DeepSeaRuntime.pck", "notices/GODOT.txt", "README-RELEASE.txt"}
+    generated = {"OpenBioShock.pck", "notices/GODOT.txt", "README-RELEASE.txt"}
     for name in ("DeepSea.Game.dll", "DeepSea.Packages.dll", "DeepSea.Core.dll",
                  "DeepSea.Game.runtimeconfig.json", "DeepSea.Game.deps.json"):
         sources[DATA + name] = game / ".godot/mono/temp/bin/ExportRelease/win-x64" / name

@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: launcher branding.
 using DeepSea.Packages;
 using Godot;
 
@@ -89,7 +90,7 @@ public partial class PlayerLauncher : CenterContainer
         var column = new VBoxContainer { CustomMaximumSize = new Vector2(676, -1), PropagateMaximumSize = true };
         column.AddThemeConstantOverride("separation", 10);
         panel.AddChild(column);
-        AddHeading(column, "Deep Sea Runtime", 32);
+        AddHeading(column, "OpenBioShock", 32);
         var browseOriginal = AddFolder(column, "BioShock (2007) PC installation", false, _originalFolder, _originalStatus);
         column.AddChild(new HSeparator());
         AddFolder(column, "BioShock Remastered  ·  Optional visuals", true, _overlayFolder, _overlayStatus);

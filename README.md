@@ -1,27 +1,38 @@
 # OpenBioShock
 
-An independent open-source engine reimplementation project for the original BioShock (2007), maintained by [roxas458](https://github.com/roxas458).
+An independent open-source BioShock (2007) engine project, maintained by [roxas458](https://github.com/roxas458), based on the GPL-3.0-only [Deep Sea Runtime](https://github.com/FrostySL/deep-sea-runtime).
 
-**0.3.0-alpha — native engine integration and experimental Windows build preparation.**
+**0.3.2-alpha — Repository Restructuring & Engine Rebranding.** This is an experimental engine, not a complete recreation of the campaign.
 
-OpenBioShock builds on [Deep Sea Runtime](https://github.com/FrostySL/deep-sea-runtime), GPL-3.0-only. The complete pinned upstream source is now vendored under `third_party/deep-sea-runtime/`, preserving its original license and notices, without importing upstream Git history. See [AUTHORS.md](AUTHORS.md), [THIRD_PARTY.md](THIRD_PARTY.md) and [architecture](docs/ARCHITECTURE.md).
+## Source layout
 
-## Windows x64
+- `src/`: C# engine core and original game resource readers.
+- `game/`: Godot .NET project and player.
+- `tests/`: upstream synthetic and local-game-data tests.
+- `tools/`: package inspector.
+- `scripts/`: native builds, launch and Windows packaging.
+- `packaging/`: release instructions and dependency notices.
+- `third_party/`: upstream provenance, original documentation and source manifest.
+- `licenses/`: licensing references.
 
-Requirements: Python 3, .NET 10 SDK, PowerShell 7.2+, Git.
+The source is integrated at the repository root; the original copyright and license remain in force. See [AUTHORS.md](AUTHORS.md), [THIRD_PARTY.md](THIRD_PARTY.md) and [MODIFICATIONS.md](MODIFICATIONS.md).
+
+## Build and test
+
+Install .NET 10 SDK, Python 3, PowerShell 7.2+, and Git.
 
 ```powershell
 python scripts/verify_upstream.py
-pwsh -File scripts/validate-windows.ps1
-pwsh -File scripts/package-windows.ps1
+dotnet build OpenBioShock.sln -c Release
+pwsh -File scripts/test.ps1 -Mode UnitOnly -Configuration Release
+pwsh -File scripts/bootstrap.ps1
+pwsh -File scripts/build.ps1
 ```
 
-The packaging wrapper uses a separate temporary source tree so the pristine upstream snapshot remains unchanged. It applies the OpenBioShock project name and release-document branding, retains upstream copyright, and runs upstream's native Godot Windows export and package audit. Internal assembly names and the executable name remain DeepSeaRuntime for compatibility. The package is unsigned and experimental; the first export is not yet confirmed.
+On Windows x64, create the experimental player with `pwsh -File scripts/package-windows.ps1`. The output is `artifacts/preview/OpenBioShock-0.3.2-alpha-windows-x64.zip` plus its SHA-256. Extract the entire archive and run OpenBioShock.exe. A successful export of this revision is not yet confirmed.
 
-The earlier Windows integration run [49140124955](https://github.com/roxas458/OpenBioShock/actions/runs/49140124955) compiled the inspector, core, package readers, Godot adapter and tests; 564 synthetic tests passed. This does not establish full gameplay compatibility.
+Use your own legally acquired original BioShock (2007) installation; game files are not included. With the local installation configured via `DEEPSEA_ORIGINAL_ROOT`, run `pwsh -File scripts/test.ps1 -Mode WithGameData -Configuration Release`.
 
-Original BioShock (2007) data must be provided separately from a legal local installation. No proprietary game data or source is distributed here. OpenBioShock is an unofficial project, not affiliated with the game rights holders.
+The earlier 0.3.0 Windows compile/test workflow succeeded; the 0.2.0 baseline recorded 564 synthetic tests passing. New revision results are tracked in Actions. Internal DeepSea assembly and namespace identities are intentionally retained in this stage for Godot and save compatibility.
 
-## License
-
-GPL-3.0. See [LICENSE](LICENSE). Upstream copyright and licenses remain in force.
+Unofficial project; no affiliation with 2K or Take-Two. Licensed under GPL-3.0-only; see [LICENSE](LICENSE).

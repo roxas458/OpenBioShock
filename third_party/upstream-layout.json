@@ -1,0 +1,1690 @@
+{
+  "revision": "46f6b0f4dda7e93ba24b7661c801ba22e675e71c",
+  "files": [
+    {
+      "upstream": ".gitattributes",
+      "destination": ".gitattributes",
+      "modified": false
+    },
+    {
+      "upstream": ".github/ISSUE_TEMPLATE/bug_report.yml",
+      "destination": "third_party/deep-sea-runtime-metadata/.github/ISSUE_TEMPLATE/bug_report.yml",
+      "modified": false
+    },
+    {
+      "upstream": ".github/ISSUE_TEMPLATE/config.yml",
+      "destination": "third_party/deep-sea-runtime-metadata/.github/ISSUE_TEMPLATE/config.yml",
+      "modified": false
+    },
+    {
+      "upstream": ".github/ISSUE_TEMPLATE/feature_proposal.yml",
+      "destination": "third_party/deep-sea-runtime-metadata/.github/ISSUE_TEMPLATE/feature_proposal.yml",
+      "modified": false
+    },
+    {
+      "upstream": ".github/PULL_REQUEST_TEMPLATE.md",
+      "destination": "third_party/deep-sea-runtime-metadata/.github/PULL_REQUEST_TEMPLATE.md",
+      "modified": false
+    },
+    {
+      "upstream": ".github/scripts/files.cjs",
+      "destination": "third_party/deep-sea-runtime-metadata/.github/scripts/files.cjs",
+      "modified": false
+    },
+    {
+      "upstream": ".github/scripts/policy-fixture.cjs",
+      "destination": "third_party/deep-sea-runtime-metadata/.github/scripts/policy-fixture.cjs",
+      "modified": false
+    },
+    {
+      "upstream": ".github/scripts/policy.cjs",
+      "destination": "third_party/deep-sea-runtime-metadata/.github/scripts/policy.cjs",
+      "modified": false
+    },
+    {
+      "upstream": ".github/scripts/policy.test.cjs",
+      "destination": "third_party/deep-sea-runtime-metadata/.github/scripts/policy.test.cjs",
+      "modified": false
+    },
+    {
+      "upstream": ".github/scripts/run-pr-guard.cjs",
+      "destination": "third_party/deep-sea-runtime-metadata/.github/scripts/run-pr-guard.cjs",
+      "modified": false
+    },
+    {
+      "upstream": ".github/scripts/run-pr-guard.test.cjs",
+      "destination": "third_party/deep-sea-runtime-metadata/.github/scripts/run-pr-guard.test.cjs",
+      "modified": false
+    },
+    {
+      "upstream": ".github/workflows/ci.yml",
+      "destination": "third_party/deep-sea-runtime-metadata/.github/workflows/ci.yml",
+      "modified": false
+    },
+    {
+      "upstream": ".github/workflows/pr-guard.yml",
+      "destination": "third_party/deep-sea-runtime-metadata/.github/workflows/pr-guard.yml",
+      "modified": false
+    },
+    {
+      "upstream": ".github/workflows/windows-preview.yml",
+      "destination": "third_party/deep-sea-runtime-metadata/.github/workflows/windows-preview.yml",
+      "modified": false
+    },
+    {
+      "upstream": ".gitignore",
+      "destination": ".gitignore",
+      "modified": true
+    },
+    {
+      "upstream": "AGENTS.md",
+      "destination": "third_party/deep-sea-runtime-metadata/AGENTS.md",
+      "modified": false
+    },
+    {
+      "upstream": "CODE_OF_CONDUCT.md",
+      "destination": "third_party/deep-sea-runtime-metadata/CODE_OF_CONDUCT.md",
+      "modified": false
+    },
+    {
+      "upstream": "CONTRIBUTING.md",
+      "destination": "third_party/deep-sea-runtime-metadata/CONTRIBUTING.md",
+      "modified": false
+    },
+    {
+      "upstream": "DeepSea.sln",
+      "destination": "OpenBioShock.sln",
+      "modified": false
+    },
+    {
+      "upstream": "Directory.Build.props",
+      "destination": "Directory.Build.props",
+      "modified": false
+    },
+    {
+      "upstream": "LICENSE",
+      "destination": "LICENSE",
+      "modified": false
+    },
+    {
+      "upstream": "NuGet.Config",
+      "destination": "NuGet.Config",
+      "modified": false
+    },
+    {
+      "upstream": "README.md",
+      "destination": "third_party/deep-sea-runtime-metadata/README.md",
+      "modified": false
+    },
+    {
+      "upstream": "SECURITY.md",
+      "destination": "third_party/deep-sea-runtime-metadata/SECURITY.md",
+      "modified": false
+    },
+    {
+      "upstream": "game/DeepSea.Game.csproj",
+      "destination": "game/DeepSea.Game.csproj",
+      "modified": false
+    },
+    {
+      "upstream": "game/DeepSea.Game.sln",
+      "destination": "game/DeepSea.Game.sln",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/ActorNodeLookup.cs",
+      "destination": "game/Scripts/ActorNodeLookup.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/ActorNodeLookup.cs.uid",
+      "destination": "game/Scripts/ActorNodeLookup.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/AliveSetpieceSpawner.cs",
+      "destination": "game/Scripts/AliveSetpieceSpawner.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/AliveSetpieceSpawner.cs.uid",
+      "destination": "game/Scripts/AliveSetpieceSpawner.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/AnimatedLightRuntime.cs",
+      "destination": "game/Scripts/AnimatedLightRuntime.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/AnimatedLightRuntime.cs.uid",
+      "destination": "game/Scripts/AnimatedLightRuntime.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/AudioDiaryPlayback.cs",
+      "destination": "game/Scripts/AudioDiaryPlayback.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/AudioDiaryPlayback.cs.uid",
+      "destination": "game/Scripts/AudioDiaryPlayback.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/AudioManager.cs",
+      "destination": "game/Scripts/AudioManager.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/AudioManager.cs.uid",
+      "destination": "game/Scripts/AudioManager.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/BinkVideoOverlay.cs",
+      "destination": "game/Scripts/BinkVideoOverlay.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/BinkVideoOverlay.cs.uid",
+      "destination": "game/Scripts/BinkVideoOverlay.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/BugReportCollector.cs",
+      "destination": "game/Scripts/BugReportCollector.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/BugReportCollector.cs.uid",
+      "destination": "game/Scripts/BugReportCollector.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/BugReportPopup.cs",
+      "destination": "game/Scripts/BugReportPopup.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/BugReportPopup.cs.uid",
+      "destination": "game/Scripts/BugReportPopup.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/DebugMenu.cs",
+      "destination": "game/Scripts/DebugMenu.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/DebugMenu.cs.uid",
+      "destination": "game/Scripts/DebugMenu.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/DeepSeaApp.cs",
+      "destination": "game/Scripts/DeepSeaApp.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/DeepSeaApp.cs.uid",
+      "destination": "game/Scripts/DeepSeaApp.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/DepthOfFieldPresentation.cs",
+      "destination": "game/Scripts/DepthOfFieldPresentation.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/DepthOfFieldPresentation.cs.uid",
+      "destination": "game/Scripts/DepthOfFieldPresentation.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/DoorSceneBuilder.cs",
+      "destination": "game/Scripts/DoorSceneBuilder.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/DoorSceneBuilder.cs.uid",
+      "destination": "game/Scripts/DoorSceneBuilder.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/DoorState.cs",
+      "destination": "game/Scripts/DoorState.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/DoorState.cs.uid",
+      "destination": "game/Scripts/DoorState.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/EnemyManager.cs",
+      "destination": "game/Scripts/EnemyManager.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/EnemyManager.cs.uid",
+      "destination": "game/Scripts/EnemyManager.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/EnemyRagdoll.cs",
+      "destination": "game/Scripts/EnemyRagdoll.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/EnemyRagdoll.cs.uid",
+      "destination": "game/Scripts/EnemyRagdoll.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/EquippedElectroBoltEffect.cs",
+      "destination": "game/Scripts/EquippedElectroBoltEffect.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/EquippedElectroBoltEffect.cs.uid",
+      "destination": "game/Scripts/EquippedElectroBoltEffect.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/EquippedElectroBoltIdle.cs",
+      "destination": "game/Scripts/EquippedElectroBoltIdle.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/EquippedElectroBoltIdle.cs.uid",
+      "destination": "game/Scripts/EquippedElectroBoltIdle.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/EquippedElectroBoltImpact.cs",
+      "destination": "game/Scripts/EquippedElectroBoltImpact.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/EquippedElectroBoltImpact.cs.uid",
+      "destination": "game/Scripts/EquippedElectroBoltImpact.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/FacingEmissionEffectRenderer.cs",
+      "destination": "game/Scripts/FacingEmissionEffectRenderer.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/FacingEmissionEffectRenderer.cs.uid",
+      "destination": "game/Scripts/FacingEmissionEffectRenderer.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/FirstPersonEmitterPlayback.cs",
+      "destination": "game/Scripts/FirstPersonEmitterPlayback.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/FirstPersonEmitterPlayback.cs.uid",
+      "destination": "game/Scripts/FirstPersonEmitterPlayback.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/GameplayHud.cs",
+      "destination": "game/Scripts/GameplayHud.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/GameplayHud.cs.uid",
+      "destination": "game/Scripts/GameplayHud.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/GodotLevelBuilder.cs",
+      "destination": "game/Scripts/GodotLevelBuilder.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/GodotLevelBuilder.cs.uid",
+      "destination": "game/Scripts/GodotLevelBuilder.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/GodotMaterialFactory.cs",
+      "destination": "game/Scripts/GodotMaterialFactory.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/GodotMaterialFactory.cs.uid",
+      "destination": "game/Scripts/GodotMaterialFactory.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/MoverRuntimeHost.cs",
+      "destination": "game/Scripts/MoverRuntimeHost.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/MoverRuntimeHost.cs.uid",
+      "destination": "game/Scripts/MoverRuntimeHost.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/NativeHandEffects.cs",
+      "destination": "game/Scripts/NativeHandEffects.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/NativeHandEffects.cs.uid",
+      "destination": "game/Scripts/NativeHandEffects.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/NativeRagdollSkin.cs",
+      "destination": "game/Scripts/NativeRagdollSkin.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/NativeRagdollSkin.cs.uid",
+      "destination": "game/Scripts/NativeRagdollSkin.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/NativeRigPlayer.cs",
+      "destination": "game/Scripts/NativeRigPlayer.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/NativeRigPlayer.cs.uid",
+      "destination": "game/Scripts/NativeRigPlayer.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/NativeScriptedHands.cs",
+      "destination": "game/Scripts/NativeScriptedHands.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/NativeScriptedHands.cs.uid",
+      "destination": "game/Scripts/NativeScriptedHands.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/NativeSetpieceAnimation.cs",
+      "destination": "game/Scripts/NativeSetpieceAnimation.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/NativeSetpieceAnimation.cs.uid",
+      "destination": "game/Scripts/NativeSetpieceAnimation.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/PackageCameraAnimation.cs",
+      "destination": "game/Scripts/PackageCameraAnimation.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/PackageCameraAnimation.cs.uid",
+      "destination": "game/Scripts/PackageCameraAnimation.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/PackageEmitterPlayer.cs",
+      "destination": "game/Scripts/PackageEmitterPlayer.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/PackageEmitterPlayer.cs.uid",
+      "destination": "game/Scripts/PackageEmitterPlayer.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/PauseMenu.cs",
+      "destination": "game/Scripts/PauseMenu.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/PauseMenu.cs.uid",
+      "destination": "game/Scripts/PauseMenu.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/PickupAim.cs",
+      "destination": "game/Scripts/PickupAim.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/PickupAim.cs.uid",
+      "destination": "game/Scripts/PickupAim.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/PickupInteraction.cs",
+      "destination": "game/Scripts/PickupInteraction.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/PickupInteraction.cs.uid",
+      "destination": "game/Scripts/PickupInteraction.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/PickupSceneBuilder.cs",
+      "destination": "game/Scripts/PickupSceneBuilder.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/PickupSceneBuilder.cs.uid",
+      "destination": "game/Scripts/PickupSceneBuilder.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/PickupState.cs",
+      "destination": "game/Scripts/PickupState.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/PickupState.cs.uid",
+      "destination": "game/Scripts/PickupState.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/PlayerController.CutsceneMotion.cs",
+      "destination": "game/Scripts/PlayerController.CutsceneMotion.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/PlayerController.CutsceneMotion.cs.uid",
+      "destination": "game/Scripts/PlayerController.CutsceneMotion.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/PlayerController.cs",
+      "destination": "game/Scripts/PlayerController.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/PlayerController.cs.uid",
+      "destination": "game/Scripts/PlayerController.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/PlayerLauncher.cs",
+      "destination": "game/Scripts/PlayerLauncher.cs",
+      "modified": true
+    },
+    {
+      "upstream": "game/Scripts/PlayerLauncher.cs.uid",
+      "destination": "game/Scripts/PlayerLauncher.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/PlaytestHostAdapter.cs",
+      "destination": "game/Scripts/PlaytestHostAdapter.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/PlaytestHostAdapter.cs.uid",
+      "destination": "game/Scripts/PlaytestHostAdapter.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/RadioLogPlayback.cs",
+      "destination": "game/Scripts/RadioLogPlayback.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/RadioLogPlayback.cs.uid",
+      "destination": "game/Scripts/RadioLogPlayback.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/RagdollPoseBinding.cs",
+      "destination": "game/Scripts/RagdollPoseBinding.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/RagdollPoseBinding.cs.uid",
+      "destination": "game/Scripts/RagdollPoseBinding.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/RemasteredSceneryOverlayBuilder.cs",
+      "destination": "game/Scripts/RemasteredSceneryOverlayBuilder.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/RemasteredSceneryOverlayBuilder.cs.uid",
+      "destination": "game/Scripts/RemasteredSceneryOverlayBuilder.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/SceneLocationLookup.cs",
+      "destination": "game/Scripts/SceneLocationLookup.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/SceneLocationLookup.cs.uid",
+      "destination": "game/Scripts/SceneLocationLookup.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/ScriptedDoorPlayback.cs",
+      "destination": "game/Scripts/ScriptedDoorPlayback.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/ScriptedDoorPlayback.cs.uid",
+      "destination": "game/Scripts/ScriptedDoorPlayback.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/ScriptedHandMesh.cs",
+      "destination": "game/Scripts/ScriptedHandMesh.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/ScriptedHandMesh.cs.uid",
+      "destination": "game/Scripts/ScriptedHandMesh.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/ScriptedPropDynamics.cs",
+      "destination": "game/Scripts/ScriptedPropDynamics.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/ScriptedPropDynamics.cs.uid",
+      "destination": "game/Scripts/ScriptedPropDynamics.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/ScriptedPropSurfaces.cs",
+      "destination": "game/Scripts/ScriptedPropSurfaces.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/ScriptedPropSurfaces.cs.uid",
+      "destination": "game/Scripts/ScriptedPropSurfaces.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/SecurityBotGunAudio.cs",
+      "destination": "game/Scripts/SecurityBotGunAudio.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/SecurityBotGunAudio.cs.uid",
+      "destination": "game/Scripts/SecurityBotGunAudio.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/SecurityBotMuzzlePlayback.cs",
+      "destination": "game/Scripts/SecurityBotMuzzlePlayback.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/SecurityBotMuzzlePlayback.cs.uid",
+      "destination": "game/Scripts/SecurityBotMuzzlePlayback.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/SecurityBotTracerPlayback.cs",
+      "destination": "game/Scripts/SecurityBotTracerPlayback.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/SecurityBotTracerPlayback.cs.uid",
+      "destination": "game/Scripts/SecurityBotTracerPlayback.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/SecurityCameraRig.cs",
+      "destination": "game/Scripts/SecurityCameraRig.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/SecurityCameraRig.cs.uid",
+      "destination": "game/Scripts/SecurityCameraRig.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/SetpiecePlayback.cs",
+      "destination": "game/Scripts/SetpiecePlayback.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/SetpiecePlayback.cs.uid",
+      "destination": "game/Scripts/SetpiecePlayback.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/SetpieceRigState.cs",
+      "destination": "game/Scripts/SetpieceRigState.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/SetpieceRigState.cs.uid",
+      "destination": "game/Scripts/SetpieceRigState.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/SetpieceSceneBuilder.cs",
+      "destination": "game/Scripts/SetpieceSceneBuilder.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/SetpieceSceneBuilder.cs.uid",
+      "destination": "game/Scripts/SetpieceSceneBuilder.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/SkyZoneRenderer.cs",
+      "destination": "game/Scripts/SkyZoneRenderer.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/SkyZoneRenderer.cs.uid",
+      "destination": "game/Scripts/SkyZoneRenderer.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/SoundZoneRuntime.cs",
+      "destination": "game/Scripts/SoundZoneRuntime.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/SoundZoneRuntime.cs.uid",
+      "destination": "game/Scripts/SoundZoneRuntime.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/WaterPostFxOverlay.cs",
+      "destination": "game/Scripts/WaterPostFxOverlay.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/WaterPostFxOverlay.cs.uid",
+      "destination": "game/Scripts/WaterPostFxOverlay.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/WeaponViewModel.cs",
+      "destination": "game/Scripts/WeaponViewModel.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/WeaponViewModel.cs.uid",
+      "destination": "game/Scripts/WeaponViewModel.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/WeatherEffectRuntime.cs",
+      "destination": "game/Scripts/WeatherEffectRuntime.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/WorldEffectsRenderer.cs",
+      "destination": "game/Scripts/WorldEffectsRenderer.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/WorldEffectsRenderer.cs.uid",
+      "destination": "game/Scripts/WorldEffectsRenderer.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/WorldRuntimeController.cs",
+      "destination": "game/Scripts/WorldRuntimeController.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/WorldRuntimeController.cs.uid",
+      "destination": "game/Scripts/WorldRuntimeController.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/WorldSoundChannel.cs",
+      "destination": "game/Scripts/WorldSoundChannel.cs",
+      "modified": false
+    },
+    {
+      "upstream": "game/Scripts/WorldSoundChannel.cs.uid",
+      "destination": "game/Scripts/WorldSoundChannel.cs.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/export_presets.cfg",
+      "destination": "game/export_presets.cfg",
+      "modified": false
+    },
+    {
+      "upstream": "game/project.godot",
+      "destination": "game/project.godot",
+      "modified": true
+    },
+    {
+      "upstream": "game/scenes/Main.tscn",
+      "destination": "game/scenes/Main.tscn",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/HighlightOutline.gdshader",
+      "destination": "game/shaders/HighlightOutline.gdshader",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/HighlightOutline.gdshader.uid",
+      "destination": "game/shaders/HighlightOutline.gdshader.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/LensDroplets.gdshader",
+      "destination": "game/shaders/LensDroplets.gdshader",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/LensDroplets.gdshader.uid",
+      "destination": "game/shaders/LensDroplets.gdshader.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/LightBeam.gdshader",
+      "destination": "game/shaders/LightBeam.gdshader",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/LightBeam.gdshader.uid",
+      "destination": "game/shaders/LightBeam.gdshader.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/Modulate.gdshader",
+      "destination": "game/shaders/Modulate.gdshader",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/Modulate.gdshader.uid",
+      "destination": "game/shaders/Modulate.gdshader.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/OceanSurface.gdshader",
+      "destination": "game/shaders/OceanSurface.gdshader",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/ParticleAdd.gdshader",
+      "destination": "game/shaders/ParticleAdd.gdshader",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/ParticleAddLit.gdshader",
+      "destination": "game/shaders/ParticleAddLit.gdshader",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/ParticleAlpha.gdshader",
+      "destination": "game/shaders/ParticleAlpha.gdshader",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/ParticleAlphaLit.gdshader",
+      "destination": "game/shaders/ParticleAlphaLit.gdshader",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/ParticleDistortion.gdshader",
+      "destination": "game/shaders/ParticleDistortion.gdshader",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/PbrAdditive.gdshader",
+      "destination": "game/shaders/PbrAdditive.gdshader",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/PbrAdditive.gdshader.uid",
+      "destination": "game/shaders/PbrAdditive.gdshader.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/PbrCutout.gdshader",
+      "destination": "game/shaders/PbrCutout.gdshader",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/PbrCutout.gdshader.uid",
+      "destination": "game/shaders/PbrCutout.gdshader.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/PbrOpaque.gdshader",
+      "destination": "game/shaders/PbrOpaque.gdshader",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/PbrOpaque.gdshader.uid",
+      "destination": "game/shaders/PbrOpaque.gdshader.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/PbrOpaque2S.gdshader",
+      "destination": "game/shaders/PbrOpaque2S.gdshader",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/PbrOpaque2S.gdshader.uid",
+      "destination": "game/shaders/PbrOpaque2S.gdshader.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/PbrTransparent.gdshader",
+      "destination": "game/shaders/PbrTransparent.gdshader",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/PbrTransparent.gdshader.uid",
+      "destination": "game/shaders/PbrTransparent.gdshader.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/PbrTransparent2S.gdshader",
+      "destination": "game/shaders/PbrTransparent2S.gdshader",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/Projector35mm.gdshader",
+      "destination": "game/shaders/Projector35mm.gdshader",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/Projector35mm.gdshader.uid",
+      "destination": "game/shaders/Projector35mm.gdshader.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/Refraction.gdshader",
+      "destination": "game/shaders/Refraction.gdshader",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/Refraction.gdshader.uid",
+      "destination": "game/shaders/Refraction.gdshader.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/ScreenDepthOfField.gdshader",
+      "destination": "game/shaders/ScreenDepthOfField.gdshader",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/ScreenDepthOfField.gdshader.uid",
+      "destination": "game/shaders/ScreenDepthOfField.gdshader.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/UnderwaterPostFx.gdshader",
+      "destination": "game/shaders/UnderwaterPostFx.gdshader",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/Water.gdshader",
+      "destination": "game/shaders/Water.gdshader",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/Water.gdshader.uid",
+      "destination": "game/shaders/Water.gdshader.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/WaveRefraction.gdshader",
+      "destination": "game/shaders/WaveRefraction.gdshader",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/WaveRefraction.gdshader.uid",
+      "destination": "game/shaders/WaveRefraction.gdshader.uid",
+      "modified": false
+    },
+    {
+      "upstream": "game/shaders/WeatherParticle.gdshader",
+      "destination": "game/shaders/WeatherParticle.gdshader",
+      "modified": false
+    },
+    {
+      "upstream": "global.json",
+      "destination": "global.json",
+      "modified": false
+    },
+    {
+      "upstream": "packaging/windows/README-RELEASE.txt",
+      "destination": "packaging/windows/README-RELEASE.txt",
+      "modified": true
+    },
+    {
+      "upstream": "packaging/windows/write-godot-notices.gd",
+      "destination": "packaging/windows/write-godot-notices.gd",
+      "modified": false
+    },
+    {
+      "upstream": "scripts/bootstrap.ps1",
+      "destination": "scripts/bootstrap.ps1",
+      "modified": false
+    },
+    {
+      "upstream": "scripts/build.ps1",
+      "destination": "scripts/build.ps1",
+      "modified": true
+    },
+    {
+      "upstream": "scripts/capture-pr.ps1",
+      "destination": "scripts/capture-pr.ps1",
+      "modified": false
+    },
+    {
+      "upstream": "scripts/common.ps1",
+      "destination": "scripts/common.ps1",
+      "modified": false
+    },
+    {
+      "upstream": "scripts/inspect.ps1",
+      "destination": "scripts/inspect.ps1",
+      "modified": false
+    },
+    {
+      "upstream": "scripts/package-windows.ps1",
+      "destination": "scripts/package-windows.ps1",
+      "modified": true
+    },
+    {
+      "upstream": "scripts/play.cmd",
+      "destination": "scripts/play.cmd",
+      "modified": false
+    },
+    {
+      "upstream": "scripts/play.ps1",
+      "destination": "scripts/play.ps1",
+      "modified": false
+    },
+    {
+      "upstream": "scripts/test.ps1",
+      "destination": "scripts/test.ps1",
+      "modified": false
+    },
+    {
+      "upstream": "scripts/verify-window.ps1",
+      "destination": "scripts/verify-window.ps1",
+      "modified": true
+    },
+    {
+      "upstream": "scripts/verify-windows-package.py",
+      "destination": "scripts/verify-windows-package.py",
+      "modified": true
+    },
+    {
+      "upstream": "src/DeepSea.Core/ActorStateDirector.cs",
+      "destination": "src/DeepSea.Core/ActorStateDirector.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/AnimationIntents.cs",
+      "destination": "src/DeepSea.Core/AnimationIntents.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/AtmosphereDirector.cs",
+      "destination": "src/DeepSea.Core/AtmosphereDirector.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/AudioDirector.cs",
+      "destination": "src/DeepSea.Core/AudioDirector.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/BlockingVolumeTraceRules.cs",
+      "destination": "src/DeepSea.Core/BlockingVolumeTraceRules.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/BugReportDiagnostics.cs",
+      "destination": "src/DeepSea.Core/BugReportDiagnostics.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/CampaignFlowAudit.cs",
+      "destination": "src/DeepSea.Core/CampaignFlowAudit.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/CutsceneDirector.cs",
+      "destination": "src/DeepSea.Core/CutsceneDirector.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/DeepSea.Core.csproj",
+      "destination": "src/DeepSea.Core/DeepSea.Core.csproj",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/DestructiblePropRuntime.cs",
+      "destination": "src/DeepSea.Core/DestructiblePropRuntime.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/EffectPlaybackStart.cs",
+      "destination": "src/DeepSea.Core/EffectPlaybackStart.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/EnemyAiCore.cs",
+      "destination": "src/DeepSea.Core/EnemyAiCore.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/GameplayState.cs",
+      "destination": "src/DeepSea.Core/GameplayState.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/HandControlProfile.cs",
+      "destination": "src/DeepSea.Core/HandControlProfile.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/LevelScriptQuestLogWaitSnapshot.cs",
+      "destination": "src/DeepSea.Core/LevelScriptQuestLogWaitSnapshot.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/LevelScriptRuntime.cs",
+      "destination": "src/DeepSea.Core/LevelScriptRuntime.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/MaterialRuntimeDirector.cs",
+      "destination": "src/DeepSea.Core/MaterialRuntimeDirector.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/MovementProfile.cs",
+      "destination": "src/DeepSea.Core/MovementProfile.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/MoverControllerCore.cs",
+      "destination": "src/DeepSea.Core/MoverControllerCore.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/NativeAnimationResolver.cs",
+      "destination": "src/DeepSea.Core/NativeAnimationResolver.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/PlayerInventoryDirector.cs",
+      "destination": "src/DeepSea.Core/PlayerInventoryDirector.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/PlaytestScriptRunner.cs",
+      "destination": "src/DeepSea.Core/PlaytestScriptRunner.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/RadioLogAndViewTriggerDirector.cs",
+      "destination": "src/DeepSea.Core/RadioLogAndViewTriggerDirector.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/RootMotionPlayer.cs",
+      "destination": "src/DeepSea.Core/RootMotionPlayer.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/RootMotionTrackLookup.cs",
+      "destination": "src/DeepSea.Core/RootMotionTrackLookup.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/SceneChoreographyDirector.cs",
+      "destination": "src/DeepSea.Core/SceneChoreographyDirector.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/ScriptActionWaits.cs",
+      "destination": "src/DeepSea.Core/ScriptActionWaits.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/SecurityBotAttack.cs",
+      "destination": "src/DeepSea.Core/SecurityBotAttack.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/SecurityBotFlight.cs",
+      "destination": "src/DeepSea.Core/SecurityBotFlight.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/SecurityCameraSight.cs",
+      "destination": "src/DeepSea.Core/SecurityCameraSight.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/SoundEffectRange.cs",
+      "destination": "src/DeepSea.Core/SoundEffectRange.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/TriggerVolumeRuntime.cs",
+      "destination": "src/DeepSea.Core/TriggerVolumeRuntime.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/Ue2PbrMaterialRules.cs",
+      "destination": "src/DeepSea.Core/Ue2PbrMaterialRules.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/VehicleAttachmentDirector.cs",
+      "destination": "src/DeepSea.Core/VehicleAttachmentDirector.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/VolumeStateDirector.cs",
+      "destination": "src/DeepSea.Core/VolumeStateDirector.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Core/WorldEffectsDirector.cs",
+      "destination": "src/DeepSea.Core/WorldEffectsDirector.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/AiRagdollBinding.cs",
+      "destination": "src/DeepSea.Packages/AiRagdollBinding.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/AnimationEffectNotifyReader.cs",
+      "destination": "src/DeepSea.Packages/AnimationEffectNotifyReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/BinkHeaderReader.cs",
+      "destination": "src/DeepSea.Packages/BinkHeaderReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/BsmLevel.cs",
+      "destination": "src/DeepSea.Packages/BsmLevel.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/BspModelReader.cs",
+      "destination": "src/DeepSea.Packages/BspModelReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/BulkTextureCatalog.cs",
+      "destination": "src/DeepSea.Packages/BulkTextureCatalog.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/ClassDefaultsReader.cs",
+      "destination": "src/DeepSea.Packages/ClassDefaultsReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/ConfigIniArchive.cs",
+      "destination": "src/DeepSea.Packages/ConfigIniArchive.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/DeepSea.Packages.csproj",
+      "destination": "src/DeepSea.Packages/DeepSea.Packages.csproj",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/DepthOfFieldEffectReader.cs",
+      "destination": "src/DeepSea.Packages/DepthOfFieldEffectReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/EffectsCatalogReader.cs",
+      "destination": "src/DeepSea.Packages/EffectsCatalogReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/EmbeddedSoundReader.cs",
+      "destination": "src/DeepSea.Packages/EmbeddedSoundReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/EmitterReader.cs",
+      "destination": "src/DeepSea.Packages/EmitterReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/EquippedElectroBoltImpactReader.cs",
+      "destination": "src/DeepSea.Packages/EquippedElectroBoltImpactReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/FacingEmissionEffectReader.cs",
+      "destination": "src/DeepSea.Packages/FacingEmissionEffectReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/FirstPersonEffectsReader.cs",
+      "destination": "src/DeepSea.Packages/FirstPersonEffectsReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/FsbAudioReader.cs",
+      "destination": "src/DeepSea.Packages/FsbAudioReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/GamePaths.cs",
+      "destination": "src/DeepSea.Packages/GamePaths.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/HavokCameraClipReader.cs",
+      "destination": "src/DeepSea.Packages/HavokCameraClipReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/HavokConstantPoseReader.cs",
+      "destination": "src/DeepSea.Packages/HavokConstantPoseReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/HavokInterleavedPoseReader.cs",
+      "destination": "src/DeepSea.Packages/HavokInterleavedPoseReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/HavokLocalPoseReader.cs",
+      "destination": "src/DeepSea.Packages/HavokLocalPoseReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/HavokRagdollReader.cs",
+      "destination": "src/DeepSea.Packages/HavokRagdollReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/HavokRootMotionReader.cs",
+      "destination": "src/DeepSea.Packages/HavokRootMotionReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/HavokWaveletReader.cs",
+      "destination": "src/DeepSea.Packages/HavokWaveletReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/InstallPreflight.cs",
+      "destination": "src/DeepSea.Packages/InstallPreflight.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/InteractableMetadataReader.cs",
+      "destination": "src/DeepSea.Packages/InteractableMetadataReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/LocalizationReader.cs",
+      "destination": "src/DeepSea.Packages/LocalizationReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/MaterialReader.cs",
+      "destination": "src/DeepSea.Packages/MaterialReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/MeshVertexLayout.cs",
+      "destination": "src/DeepSea.Packages/MeshVertexLayout.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/NativeFirstPersonRig.cs",
+      "destination": "src/DeepSea.Packages/NativeFirstPersonRig.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/PropDynamicsReader.cs",
+      "destination": "src/DeepSea.Packages/PropDynamicsReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/PropertyReader.cs",
+      "destination": "src/DeepSea.Packages/PropertyReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/RemasteredSceneryOverlayReader.cs",
+      "destination": "src/DeepSea.Packages/RemasteredSceneryOverlayReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/ScriptGraphReader.cs",
+      "destination": "src/DeepSea.Packages/ScriptGraphReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/ScriptableMoverReader.cs",
+      "destination": "src/DeepSea.Packages/ScriptableMoverReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/ScriptedSequenceReader.cs",
+      "destination": "src/DeepSea.Packages/ScriptedSequenceReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/SecurityBotGun.cs",
+      "destination": "src/DeepSea.Packages/SecurityBotGun.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/SecurityBotLamp.cs",
+      "destination": "src/DeepSea.Packages/SecurityBotLamp.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/SecurityBotMuzzle.cs",
+      "destination": "src/DeepSea.Packages/SecurityBotMuzzle.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/SecurityBotSocket.cs",
+      "destination": "src/DeepSea.Packages/SecurityBotSocket.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/SecurityCameraBot.cs",
+      "destination": "src/DeepSea.Packages/SecurityCameraBot.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/SkeletalMeshReader.cs",
+      "destination": "src/DeepSea.Packages/SkeletalMeshReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/StaticMeshReader.cs",
+      "destination": "src/DeepSea.Packages/StaticMeshReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/StoryTriggerAndLogReader.cs",
+      "destination": "src/DeepSea.Packages/StoryTriggerAndLogReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/UnrealPackage.cs",
+      "destination": "src/DeepSea.Packages/UnrealPackage.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/UnrealReader.cs",
+      "destination": "src/DeepSea.Packages/UnrealReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "src/DeepSea.Packages/VolumeReader.cs",
+      "destination": "src/DeepSea.Packages/VolumeReader.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/AnimationHandTests.cs",
+      "destination": "tests/DeepSea.Tests/AnimationHandTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/BlockingVolumeTraceTests.cs",
+      "destination": "tests/DeepSea.Tests/BlockingVolumeTraceTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/ClassicHandSelectionTests.cs",
+      "destination": "tests/DeepSea.Tests/ClassicHandSelectionTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/CutsceneScriptTests.cs",
+      "destination": "tests/DeepSea.Tests/CutsceneScriptTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/DeepSea.Tests.csproj",
+      "destination": "tests/DeepSea.Tests/DeepSea.Tests.csproj",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/GamePathsTests.cs",
+      "destination": "tests/DeepSea.Tests/GamePathsTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/InlineTextureMipTests.cs",
+      "destination": "tests/DeepSea.Tests/InlineTextureMipTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/InstallPreflightTests.cs",
+      "destination": "tests/DeepSea.Tests/InstallPreflightTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/LighthousePolishTests.cs",
+      "destination": "tests/DeepSea.Tests/LighthousePolishTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/NativeAnimationDecoderTests.cs",
+      "destination": "tests/DeepSea.Tests/NativeAnimationDecoderTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/NativeConstantPoseTests.cs",
+      "destination": "tests/DeepSea.Tests/NativeConstantPoseTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/Program.cs",
+      "destination": "tests/DeepSea.Tests/Program.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/RaptureRevealVisualsTests.cs",
+      "destination": "tests/DeepSea.Tests/RaptureRevealVisualsTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/RemasteredSceneryMapTests.cs",
+      "destination": "tests/DeepSea.Tests/RemasteredSceneryMapTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/RemasteredSceneryOverlayTests.cs",
+      "destination": "tests/DeepSea.Tests/RemasteredSceneryOverlayTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/ScriptedSecurityBotTests.cs",
+      "destination": "tests/DeepSea.Tests/ScriptedSecurityBotTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/SecurityCameraSightTests.cs",
+      "destination": "tests/DeepSea.Tests/SecurityCameraSightTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/SingleExportPackageFixture.cs",
+      "destination": "tests/DeepSea.Tests/SingleExportPackageFixture.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/SkeletalMeshSkinTests.cs",
+      "destination": "tests/DeepSea.Tests/SkeletalMeshSkinTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/TestGameData.cs",
+      "destination": "tests/DeepSea.Tests/TestGameData.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/Wave10FoundationTests.cs",
+      "destination": "tests/DeepSea.Tests/Wave10FoundationTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/Wave11EmitterAndWaterTests.cs",
+      "destination": "tests/DeepSea.Tests/Wave11EmitterAndWaterTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/Wave12InteriorAudioRelayTests.cs",
+      "destination": "tests/DeepSea.Tests/Wave12InteriorAudioRelayTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/Wave13BathysphereProjectorTests.cs",
+      "destination": "tests/DeepSea.Tests/Wave13BathysphereProjectorTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/Wave14RaptureRevealTests.cs",
+      "destination": "tests/DeepSea.Tests/Wave14RaptureRevealTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/Wave2DoorsShadersTests.cs",
+      "destination": "tests/DeepSea.Tests/Wave2DoorsShadersTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/Wave2PlaythroughTests.cs",
+      "destination": "tests/DeepSea.Tests/Wave2PlaythroughTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/Wave3EffectsEventsTests.cs",
+      "destination": "tests/DeepSea.Tests/Wave3EffectsEventsTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/Wave3EmbeddedSoundTests.cs",
+      "destination": "tests/DeepSea.Tests/Wave3EmbeddedSoundTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/Wave4ChoreographyCoreTests.cs",
+      "destination": "tests/DeepSea.Tests/Wave4ChoreographyCoreTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/Wave4SceneDataTests.cs",
+      "destination": "tests/DeepSea.Tests/Wave4SceneDataTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/Wave4TimelineTests.cs",
+      "destination": "tests/DeepSea.Tests/Wave4TimelineTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/Wave5ActorStateTests.cs",
+      "destination": "tests/DeepSea.Tests/Wave5ActorStateTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/Wave5AliveSpawnsTests.cs",
+      "destination": "tests/DeepSea.Tests/Wave5AliveSpawnsTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/Wave5EncounterTimelineTests.cs",
+      "destination": "tests/DeepSea.Tests/Wave5EncounterTimelineTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/Wave5HavokRootMotionTests.cs",
+      "destination": "tests/DeepSea.Tests/Wave5HavokRootMotionTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/Wave5RadioLogsAndTriggersTests.cs",
+      "destination": "tests/DeepSea.Tests/Wave5RadioLogsAndTriggersTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/Wave6InventoryTests.cs",
+      "destination": "tests/DeepSea.Tests/Wave6InventoryTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/Wave6PackageMetadataTests.cs",
+      "destination": "tests/DeepSea.Tests/Wave6PackageMetadataTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/Wave6PlaytestRunnerTests.cs",
+      "destination": "tests/DeepSea.Tests/Wave6PlaytestRunnerTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/Wave6ProgressionTimelineTests.cs",
+      "destination": "tests/DeepSea.Tests/Wave6ProgressionTimelineTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/Wave7BugReportTests.cs",
+      "destination": "tests/DeepSea.Tests/Wave7BugReportTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/Wave9PropImpulseTests.cs",
+      "destination": "tests/DeepSea.Tests/Wave9PropImpulseTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/DeepSea.Tests/WorldDoorsTests.cs",
+      "destination": "tests/DeepSea.Tests/WorldDoorsTests.cs",
+      "modified": false
+    },
+    {
+      "upstream": "tests/godot/remastered_scenery_smoke.gd",
+      "destination": "tests/godot/remastered_scenery_smoke.gd",
+      "modified": false
+    },
+    {
+      "upstream": "toolchain.json",
+      "destination": "toolchain.json",
+      "modified": false
+    },
+    {
+      "upstream": "tools/DeepSea.Inspector/DeepSea.Inspector.csproj",
+      "destination": "tools/DeepSea.Inspector/DeepSea.Inspector.csproj",
+      "modified": false
+    },
+    {
+      "upstream": "tools/DeepSea.Inspector/Program.cs",
+      "destination": "tools/DeepSea.Inspector/Program.cs",
+      "modified": false
+    }
+  ]
+}

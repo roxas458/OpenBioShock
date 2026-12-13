@@ -1,3 +1,4 @@
+# Modified by OpenBioShock, 2026-12-14: window title.
 param(
     [string]$Map = '1-Welcome.bsm',
     [ValidateSet('d3d12', 'vulkan')][string]$Driver = 'd3d12',
@@ -60,7 +61,7 @@ public static class DesktopCaptureHelper {
             GetWindowText(h, sb, 256);
             string title = sb.ToString();
             uint pid; GetWindowThreadProcessId(h, out pid);
-            if (pid == playerPid && title.Contains("Deep Sea Runtime")) {
+            if (pid == playerPid && title.Contains("OpenBioShock")) {
                 RECT r; GetWindowRect(h, out r);
                 int cloaked = 0; DwmGetWindowAttribute(h, 14, out cloaked, 4);
                 FoundHwnd = h;
@@ -83,7 +84,7 @@ public static class DesktopCaptureHelper {
         }
 
         if (-not [DesktopCaptureHelper]::FindDeepSeaWindow($proc.Id)) {
-            throw "No visible Deep Sea Runtime window found after ${WaitSeconds}s (driver=$Driver)."
+            throw "No visible OpenBioShock window found after ${WaitSeconds}s (driver=$Driver)."
         }
         Write-Host "[verify-window] $([DesktopCaptureHelper]::FoundInfo)"
 

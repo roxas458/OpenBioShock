@@ -1,7 +1,8 @@
-Deep Sea Runtime | Windows x64 player preview
+OpenBioShock 0.3.2 Alpha | Windows x64 player preview
+Based on Deep Sea Runtime; downstream branding changes dated 2026-12-14.
 
 Extract the entire ZIP into a folder of its own. Double-click
-DeepSeaRuntime.exe. Use your own installation of the original BioShock
+OpenBioShock.exe. Use your own installation of the original BioShock
 (2007) PC game. If the launcher opens, select the folder containing
 Content\Maps if needed, then choose Play.
 Keep the files from the ZIP together. You need a Direct3D 12-capable GPU
@@ -16,7 +17,7 @@ To open Welcome directly with original textures, open Command Prompt in the
 extracted folder. Enter your original installation folder at the prompt.
 
     set /p "DEEPSEA_ORIGINAL_ROOT=Original BioShock (2007) folder: "
-    DeepSeaRuntime.exe -- --map 1-Welcome.bsm --texture-mode original
+    OpenBioShock.exe -- --map 1-Welcome.bsm --texture-mode original
 
 Click in the window, then use WASD and the mouse to move and look. Press E
 to interact. If something differs from the original, press F10, describe
@@ -27,7 +28,7 @@ This unsigned preview may trigger a Windows SmartScreen warning. To check a
 download, run the following in Command Prompt beside the ZIP and compare the
 result with the SHA-256 supplied by the distributor.
 
-    certutil -hashfile DeepSeaRuntime-windows-x64.zip SHA256
+    certutil -hashfile OpenBioShock-0.3.2-alpha-windows-x64.zip SHA256
 
 Source for this build: @SOURCE@
 Copyright (c) 2026 FrostySL. Deep Sea Runtime is an independent open-source

@@ -1,20 +1,7 @@
-# Integration architecture
+# Architecture
 
-OpenBioShock owns orchestration, validation, branding and future adapters at repository root.
-Deep Sea Runtime is the upstream engine dependency. All 337 files are vendored unmodified at third_party/deep-sea-runtime/ without Git history.
+The root now holds the integrated C# engine (src/DeepSea.Core), package parsers (src/DeepSea.Packages), Godot player (game/), inspector (tools/) and validation suite (tests/). OpenBioShock.sln is the entry point.
 
-| Layer | Upstream project | Role |
-| --- | --- | --- |
-| Resources | src/DeepSea.Packages | Package, map, model, texture, animation and audio readers |
-| Runtime | src/DeepSea.Core | Core runtime, script and gameplay foundations |
-| Presentation | game/DeepSea.Game.csproj | Godot .NET adapter |
-| Diagnostics | tools/DeepSea.Inspector | Package inspection |
-| Validation | tests/DeepSea.Tests | Synthetic and local-game-data tests |
+The engine is derived from Deep Sea Runtime; original notices and copyright are retained. The downstream project owns integration and changes, not upstream authorship. The existing assembly and namespace names remain stable until a dedicated migration can verify Godot resource bindings and save compatibility.
 
-The baseline Windows validation completed compilation and 564 synthetic tests. Real game data and campaign parity remain unverified.
-
-## Build boundary
-
-The root packaging script exports a temporary copy of the exact committed upstream tree, applies documented branding and source-reference changes, and delegates to the upstream native Windows export and package verifier. It never pushes a commit. Keep new code outside the pristine snapshot until a deliberate, documented upstream modification is needed.
-
-Windows preview artifacts retain original notices and a public corresponding-source reference. Mobile remains a research target.
+Windows x64 and Linux x64 are baseline targets; mobile remains research. Game-data and campaign runtime testing require an original retail installation.
