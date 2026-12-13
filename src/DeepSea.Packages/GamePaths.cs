@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: branded environment variables with legacy fallback.
 using Microsoft.Win32;
 
 namespace DeepSea.Packages;
@@ -12,15 +13,17 @@ public static class GamePaths
     public static string? RemasteredRoot => FindRemasteredRoot();
 
     public static string? FindOriginalRoot(string? explicitRoot = null) =>
-        ConfiguredRoot(explicitRoot, "DEEPSEA_ORIGINAL_ROOT") ?? SteamOriginal.Value;
+        ConfiguredRoot(explicitRoot, "OPENBIOSHOCK_ORIGINAL_ROOT", "DEEPSEA_ORIGINAL_ROOT") ?? SteamOriginal.Value;
 
     public static string? FindRemasteredRoot(string? explicitRoot = null, bool originalTexturesOnly = false) =>
-        originalTexturesOnly ? null : ConfiguredRoot(explicitRoot, "DEEPSEA_REMASTERED_ROOT") ?? SteamRemastered.Value;
+        originalTexturesOnly ? null : ConfiguredRoot(explicitRoot, "OPENBIOSHOCK_REMASTERED_ROOT", "DEEPSEA_REMASTERED_ROOT") ?? SteamRemastered.Value;
 
     // An explicit but missing root must be reported by the caller rather than silently replaced.
-    private static string? ConfiguredRoot(string? explicitRoot, string variable)
+    private static string? ConfiguredRoot(string? explicitRoot, string variable, string legacyVariable)
     {
-        string? root = string.IsNullOrWhiteSpace(explicitRoot) ? Environment.GetEnvironmentVariable(variable) : explicitRoot;
+        string? root = explicitRoot;
+        if (string.IsNullOrWhiteSpace(root)) root = Environment.GetEnvironmentVariable(variable);
+        if (string.IsNullOrWhiteSpace(root)) root = Environment.GetEnvironmentVariable(legacyVariable);
         return string.IsNullOrWhiteSpace(root) ? null : Path.GetFullPath(root);
     }
 

@@ -91,6 +91,7 @@ public partial class PlayerLauncher : CenterContainer
         column.AddThemeConstantOverride("separation", 10);
         panel.AddChild(column);
         AddHeading(column, "OpenBioShock", 32);
+        column.AddChild(new Label { Text = "0.4.0 Alpha | Experimental campaign preview", Modulate = Brass });
         var browseOriginal = AddFolder(column, "BioShock (2007) PC installation", false, _originalFolder, _originalStatus);
         column.AddChild(new HSeparator());
         AddFolder(column, "BioShock Remastered  ·  Optional visuals", true, _overlayFolder, _overlayStatus);
@@ -111,7 +112,7 @@ public partial class PlayerLauncher : CenterContainer
         var help = new Label
         {
             Text = "Press F10 in game to report a problem. Skeletal animations decode directly from " +
-                "your BioShock (2007) installation without an external cache.",
+                "your BioShock (2007) installation without an external cache. Full campaign compatibility is not yet verified.",
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
         };
         column.AddChild(help);

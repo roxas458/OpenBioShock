@@ -1,4 +1,4 @@
-# Modified by OpenBioShock, 2026-12-14: Windows export names.
+# Modified by OpenBioShock, 2026-12-14: Windows export names and source-derived shader verification.
 """Verify the player ZIP against the inputs used by the Windows build. Requires Python 3.10+."""
 
 import argparse
@@ -15,8 +15,6 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = "data_DeepSea.Game_windows_x86_64/"
-SHADERS = ("LightBeam Modulate PbrAdditive PbrCutout PbrOpaque PbrOpaque2S "
-           "PbrTransparent Refraction ScreenDepthOfField Water").split()
 PRIVATE_PATH_PATTERN = re.compile(r":[/\\]+users[/\\]+|(?<![a-z0-9._-])\.[a-z][a-z0-9]*(?:-[a-z][a-z0-9]*)+[/\\]",
                                   re.ASCII | re.IGNORECASE)
 
@@ -29,6 +27,15 @@ def require(condition, message):
 def compare_inventory(actual, expected, label):
     missing, extra = sorted(expected - actual), sorted(actual - expected)
     require(not missing and not extra, f"{label}: missing {missing}, unexpected {extra}")
+
+
+def verify_shaders(packed, game):
+    shaders = {p.relative_to(game).as_posix(): p for p in (game / "shaders").glob("*.gdshader")}
+    require(bool(shaders), "No project shaders found")
+    compare_inventory({n for n in packed if n.endswith(".gdshader")}, set(shaders), "Shader resources")
+    for name, path in shaders.items():
+        require(packed[name] == path.read_bytes(), f"Shader mismatch: {name}")
+    return set(shaders)
 
 
 def check_pck(data, game, version):
@@ -68,19 +75,17 @@ def check_pck(data, game, version):
         name = path.relative_to(game).as_posix()
         require(packed.get(name) == b"\n", f"Missing export stub or bundled C# source: {name}")
         expected.add(name)
-    for shader in SHADERS:
-        name = f"shaders/{shader}.gdshader"
-        require(packed.get(name) == (game / name).read_bytes(), f"Shader mismatch: {name}")
-        expected.add(name)
+    shaders = verify_shaders(packed, game)
+    expected.update(shaders)
     compare_inventory(set(packed), expected, "PCK resources")
     require(packed[scene_path] == (game / scene_path).read_bytes() and packed["project.binary"].startswith(b"ECFG"),
             "Missing Godot scene or project settings")
-    print(f"PCK: verified {count} project resources, including {len(SHADERS)} shaders.")
+    print(f"PCK: verified {count} project resources, including {len(shaders)} shaders.")
 
 
 def private_markers():
     paths = [str(ROOT), str(Path.home())]
-    for key in ("DEEPSEA_ORIGINAL_ROOT", "DEEPSEA_REMASTERED_ROOT",
+    for key in ("OPENBIOSHOCK_ORIGINAL_ROOT", "OPENBIOSHOCK_REMASTERED_ROOT", "DEEPSEA_ORIGINAL_ROOT", "DEEPSEA_REMASTERED_ROOT",
                 "APPDATA", "LOCALAPPDATA", "GITHUB_WORKSPACE", "NUGET_PACKAGES"):
         if os.environ.get(key):
             paths.append(os.path.abspath(os.environ[key]))

@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: branded test data paths.
 using DeepSea.Packages;
 
 namespace DeepSea.Tests;
@@ -28,9 +29,9 @@ internal sealed record TestGameData(string OriginalRoot, string? RemasteredRoot)
         }
 
         string? original = roots.GetValueOrDefault("--original-root") ??
-            Environment.GetEnvironmentVariable("DEEPSEA_ORIGINAL_ROOT");
+            FirstConfigured("OPENBIOSHOCK_ORIGINAL_ROOT", "DEEPSEA_ORIGINAL_ROOT");
         string? remastered = roots.GetValueOrDefault("--remastered-root") ??
-            Environment.GetEnvironmentVariable("DEEPSEA_REMASTERED_ROOT");
+            FirstConfigured("OPENBIOSHOCK_REMASTERED_ROOT", "DEEPSEA_REMASTERED_ROOT");
         if (string.IsNullOrWhiteSpace(original))
             throw new ArgumentException("Set DEEPSEA_ORIGINAL_ROOT or pass --original-root for the full campaign suite.");
 
@@ -62,6 +63,12 @@ internal sealed record TestGameData(string OriginalRoot, string? RemasteredRoot)
                 throw new ArgumentException("DEEPSEA_REMASTERED_ROOT needs a Remastered texture catalog and bulk files.");
         }
         return new(original, remastered);
+    }
+
+    private static string? FirstConfigured(string primary, string legacy)
+    {
+        string? value = Environment.GetEnvironmentVariable(primary);
+        return string.IsNullOrWhiteSpace(value) ? Environment.GetEnvironmentVariable(legacy) : value;
     }
 
     private static void RequireFile(string root, string relative)

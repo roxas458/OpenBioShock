@@ -18,6 +18,8 @@ jobs:
           global-json-file: global.json
       - name: Verify relocated source
         run: python scripts/verify_upstream.py
+      - name: Test Windows package shader inventory
+        run: python scripts/test-package-verifier.py
       - name: Compile all five projects
         run: dotnet build OpenBioShock.sln -c Release
       - name: Run unit tests

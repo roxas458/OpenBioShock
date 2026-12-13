@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: campaign compatibility audit entry point.
 using System.Numerics;
 using DeepSea.Packages;
 
@@ -17,7 +18,7 @@ internal static class Program
         string? originalRoot = GamePaths.FindOriginalRoot(GetArg(args, "--original-root"));
         if (originalRoot is null || !Directory.Exists(Path.Combine(originalRoot, "Content", "Maps")))
         {
-            Console.Error.WriteLine("Original campaign maps were not found. Set DEEPSEA_ORIGINAL_ROOT or pass --original-root.");
+            Console.Error.WriteLine("Original campaign maps were not found. Set OPENBIOSHOCK_ORIGINAL_ROOT or pass --original-root.");
             return 1;
         }
         bool originalTexturesOnly = args.Contains("--no-remastered-textures")
@@ -26,6 +27,9 @@ internal static class Program
 
         switch (cmd)
         {
+            case "campaign-audit":
+                return CampaignCompatibility.Run(originalRoot, args.Contains("--decode-textures"));
+
             case "list-maps":
                 foreach (var m in BsmLevelLoader.DiscoverCampaignMaps(originalRoot))
                     Console.WriteLine(m);
@@ -325,8 +329,8 @@ internal static class Program
 
     private static void PrintHelp()
     {
-        Console.WriteLine("Usage: DeepSea.Inspector <command> [map.bsm] [options]");
-        Console.WriteLine("Commands: list-maps, inspect, audit-geometry, test-maps, scan-actions, audit, diagnose, dump-shaders, inspect-phase2, test-phase2");
+        Console.WriteLine("Usage: OpenBioShock inspector <command> [map.bsm] [options]");
+        Console.WriteLine("Commands: campaign-audit [--decode-textures], list-maps, inspect, audit-geometry, test-maps, scan-actions, audit, diagnose, dump-shaders, inspect-phase2, test-phase2");
         Console.WriteLine("Options: --original-root <path>, --remastered-root <path>, --texture-mode original, --no-remastered-textures, --all, --details, --metadata-only");
     }
 

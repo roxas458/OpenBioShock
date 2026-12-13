@@ -2,7 +2,7 @@
 
 An independent open-source BioShock (2007) engine project, maintained by [roxas458](https://github.com/roxas458), based on the GPL-3.0-only [Deep Sea Runtime](https://github.com/FrostySL/deep-sea-runtime).
 
-**0.3.2-alpha — Repository Restructuring & Engine Rebranding.** This is an experimental engine, not a complete recreation of the campaign.
+**0.4.0-alpha — Native Campaign Integration & Runtime Compatibility.** This is an experimental engine, not a complete recreation of the campaign.
 
 ## Source layout
 
@@ -29,10 +29,12 @@ pwsh -File scripts/bootstrap.ps1
 pwsh -File scripts/build.ps1
 ```
 
-On Windows x64, create the experimental player with `pwsh -File scripts/package-windows.ps1`. The output is `artifacts/preview/OpenBioShock-0.3.2-alpha-windows-x64.zip` plus its SHA-256. Extract the entire archive and run OpenBioShock.exe. A successful export of this revision is not yet confirmed.
+On Windows x64, create the experimental player with `pwsh -File scripts/package-windows.ps1`. The output is `artifacts/preview/OpenBioShock-0.4.0-alpha-windows-x64.zip` plus its SHA-256. Extract the entire archive and run OpenBioShock.exe. A successful export of this revision is not yet confirmed.
 
 Use your own legally acquired original BioShock (2007) installation; game files are not included. With the local installation configured via `DEEPSEA_ORIGINAL_ROOT`, run `pwsh -File scripts/test.ps1 -Mode WithGameData -Configuration Release`.
 
-The earlier 0.3.0 Windows compile/test workflow succeeded; the 0.2.0 baseline recorded 564 synthetic tests passing. New revision results are tracked in Actions. Internal DeepSea assembly and namespace identities are intentionally retained in this stage for Godot and save compatibility.
+The 0.3.2 Windows compile/test workflow recorded 564 passing synthetic tests. Its export failed on an outdated shader inventory; 0.4.0 corrects that verifier. New revision results are tracked in Actions. OPENBIOSHOCK_ORIGINAL_ROOT and OPENBIOSHOCK_REMASTERED_ROOT are now preferred, with legacy variables supported. Internal DeepSea assembly and namespace identities remain stable for Godot and save compatibility.
+
+See [campaign validation](docs/CAMPAIGN_VALIDATION.md) for all-map resource and script diagnostics.
 
 Unofficial project; no affiliation with 2K or Take-Two. Licensed under GPL-3.0-only; see [LICENSE](LICENSE).

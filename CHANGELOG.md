@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0-alpha
+- Corrected the package audit to compare every source shader, including all 23 currently present.
+- Added shader inventory regression tests and case-insensitive campaign map discovery.
+- Added branded installation environment variables with backward compatibility.
+- Added campaign-audit inspector mode and clarified experimental launcher status.
+- Real retail-data parsing, animation/input playtests and successful new export remain pending.
+
 ## 0.3.2-alpha
 - Moved the engine, Godot project, tools, tests and packaging to repository root.
 - Renamed the main solution, launcher title, project display name and Windows output names.

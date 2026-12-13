@@ -15,3 +15,18 @@ Modified upstream files:
 - packaging/windows/README-RELEASE.txt
 
 Changes are limited to branding, build/verification paths, package and executable names, and additional ignore patterns. The original engine code, internal assembly names, namespaces and license notices are preserved apart from the launcher display string. Every changed source file is marked with a dated modification notice. The prior 0.3.0 temporary packaging wrapper is replaced by the root native export script.
+
+## 0.4.0-alpha — 2026-12-14
+
+Additional downstream changes in upstream-derived files:
+- game/Scripts/PlayerLauncher.cs
+- packaging/windows/README-RELEASE.txt
+- scripts/package-windows.ps1
+- scripts/verify-windows-package.py
+- src/DeepSea.Packages/BsmLevel.cs
+- src/DeepSea.Packages/GamePaths.cs
+- tests/DeepSea.Tests/GamePathsTests.cs
+- tests/DeepSea.Tests/TestGameData.cs
+- tools/DeepSea.Inspector/Program.cs
+
+Shader inventory validation, campaign map discovery, branded installation paths, audit CLI, launcher status and versioned packaging. Original notices and internal assembly identities retained.

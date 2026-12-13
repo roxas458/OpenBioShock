@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: case-insensitive campaign map discovery.
 using System.Numerics;
 using static DeepSea.Packages.ScriptedSequenceReader;
 
@@ -411,7 +412,8 @@ public static class BsmLevelLoader
     {
         string mapsDir = Path.Combine(originalRoot, "Content", "Maps");
         if (!Directory.Exists(mapsDir)) return Array.Empty<string>();
-        return Directory.EnumerateFiles(mapsDir, "*.bsm")
+        return Directory.EnumerateFiles(mapsDir)
+            .Where(path => Path.GetExtension(path).Equals(".bsm", StringComparison.OrdinalIgnoreCase))
             .Select(Path.GetFileName)
             .Where(f => f is not null &&
                         !f.EndsWith("_int.bsm", StringComparison.OrdinalIgnoreCase) &&
