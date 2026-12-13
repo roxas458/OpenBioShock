@@ -1,0 +1,9 @@
+# Third-party source registry
+
+| Component | Source | Revision | License | Status |
+| --- | --- | --- | --- | --- |
+| Deep Sea Runtime | https://github.com/FrostySL/deep-sea-runtime | `46f6b0f4dda7e93ba24b7661c801ba22e675e71c` | GPL-3.0-only (upstream declaration) | Candidate; snapshot importer prepared, source not yet vendored |
+
+Import destination: `third_party/deep-sea-runtime/`.
+
+Retain upstream license, README, copyright notices and credits. Record changes to imported files and dates. Do not copy proprietary game assets, credentials, or unlicensed code. Review any separately licensed dependencies before redistribution.

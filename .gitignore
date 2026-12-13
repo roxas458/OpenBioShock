@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+**/bin/
+**/obj/
+**/.godot/
+.env
+game-data/
+build/
+dist/
