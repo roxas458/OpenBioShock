@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0-alpha
+- Added persistent launcher graphics/input settings and exit action.
+- Added quicksave/load pause controls and HUD supplies.
+- Added bounded validated quicksave storage with previous valid backup and recovery.
+- Parse destination map before scene teardown; detach outgoing scene immediately.
+- Added static script action support counts and synthetic regression tests.
+- Real game-data playtesting, key rebinding and full scene-transition recovery remain pending.
+
 ## 0.5.0-alpha
 - Verified the previous Windows export and 568 passing tests.
 - Added optional lighting/reflection budgets and screen-relative mouse input with bounded sensitivity.

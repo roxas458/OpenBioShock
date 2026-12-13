@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: interface and campaign reliability.
 // Modified by OpenBioShock, 2026-12-14: runtime tuning and robustness.
 using System.Text.Json;
 using DeepSea.Core;
@@ -330,6 +331,9 @@ public partial class DeepSeaApp : Node3D
 
         if (!File.Exists(mapPath)) throw new FileNotFoundException("Campaign map is missing.", Path.GetFileName(mapPath));
         long managedBefore = GC.GetTotalMemory(false);
+        // Parse before dismantling the active scene; missing/corrupt destination data leaves it intact.
+        GD.Print($"[OpenBioShock] Loading {Path.GetFileName(mapPath)}...");
+        var data = BsmLevelLoader.LoadMap(mapPath, _origBulk, _remBulk, decodeTextures: true);
         _playtestAdapter?.Detach();
         _playtestAdapter = null;
         _pendingLevelChange = null;
@@ -341,6 +345,7 @@ public partial class DeepSeaApp : Node3D
         if (_builtLevel is not null)
         {
             _worldRuntime?.EffectsRenderer.Clear();
+            RemoveChild(_builtLevel.Root);
             _builtLevel.Root.QueueFree();
             _builtLevel = null;
             _currentLevelData = null;
@@ -348,8 +353,6 @@ public partial class DeepSeaApp : Node3D
             _enemyManager = null;
         }
 
-        GD.Print($"[OpenBioShock] Loading {Path.GetFileName(mapPath)}...");
-        var data = BsmLevelLoader.LoadMap(mapPath, _origBulk, _remBulk, decodeTextures: true);
         _currentLevelData = data;
         _currentStats = data.Stats;
         _currentAtmosphere = data.Atmosphere;
@@ -702,9 +705,14 @@ public partial class DeepSeaApp : Node3D
 
     private void DeferredLoadMap(string nextMap)
     {
-        _binkOverlay?.StopAndCleanup();
+        var previousWorld = _worldRuntime;
         ShowToast($"Transitioning to {nextMap}...");
-        LoadMap(nextMap);
+        try { LoadMap(nextMap); }
+        catch (Exception ex) when (previousWorld is not null && ReferenceEquals(previousWorld, _worldRuntime) && ex is not OutOfMemoryException)
+        {
+            GD.PushWarning($"Map transition failed: {ex.GetType().Name}");
+            ShowToast("Could not read the next map. Current location retained.");
+        }
     }
 
     private void FlushDueInjectedEvents()
@@ -891,6 +899,8 @@ public partial class DeepSeaApp : Node3D
 
         _pauseMenu = new PauseMenu { Name = "PauseMenu" };
         _pauseMenu.QuitRequested += OnWindowCloseRequested;
+        _pauseMenu.SaveRequested += SaveQuickSave;
+        _pauseMenu.LoadRequested += LoadQuickSave;
         AddChild(_pauseMenu);
 
         _bugReportPopup = new BugReportPopup { Name = "BugReportPopup" };
@@ -1392,18 +1402,7 @@ public partial class DeepSeaApp : Node3D
         try
         {
             var save = _worldRuntime.CaptureSave(_currentMap, _player.GlobalPosition, _player.Yaw, _player.Pitch, _enemyManager?.GetDefeatedIds());
-            string path = QuickSavePath;
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            string pending = $"{path}.{Guid.NewGuid():N}.tmp";
-            try
-            {
-                File.WriteAllText(pending, JsonSerializer.Serialize(save, new JsonSerializerOptions { WriteIndented = true }));
-                File.Move(pending, path, overwrite: true);
-            }
-            finally
-            {
-                File.Delete(pending);
-            }
+            QuickSaveStore.Write(QuickSavePath, save);
             _audio.PlaySfx("save");
             ShowToast($"Quicksave written ({_currentMap})");
         }
@@ -1415,15 +1414,16 @@ public partial class DeepSeaApp : Node3D
 
     private void LoadQuickSave()
     {
-        if (!File.Exists(QuickSavePath))
+        if (!File.Exists(QuickSavePath) && !File.Exists(QuickSavePath + ".bak"))
         {
             ShowToast("No Quicksave found yet (press F8 to save)");
             return;
         }
         try
         {
-            var save = JsonSerializer.Deserialize<PlayerSaveState>(File.ReadAllText(QuickSavePath));
-            if (save is null) return;
+            var save = QuickSaveStore.Read(QuickSavePath, out bool recovered);
+            if (save is null) { ShowToast("Quicksave and backup are unreadable."); return; }
+            if (recovered) GD.Print("[OpenBioShock] Restoring previous valid quicksave backup.");
             if (!string.Equals(save.MapName, _currentMap, StringComparison.OrdinalIgnoreCase))
             {
                 string? map = _availableMaps.FirstOrDefault(name =>
@@ -1434,6 +1434,7 @@ public partial class DeepSeaApp : Node3D
                     return;
                 }
                 LoadMap(map, pendingRestore: save);
+                ShowToast(recovered ? "Previous quicksave recovered" : $"Quickloaded ({save.MapName})");
             }
             else if (_worldRuntime is not null)
             {
@@ -1446,7 +1447,7 @@ public partial class DeepSeaApp : Node3D
                 _enemyManager?.RestoreDefeated(save.DefeatedEnemies);
                 SyncRestoredViewModel();
                 _audio.PlaySfx("save");
-                ShowToast($"Quickloaded ({save.MapName})");
+                ShowToast(recovered ? "Previous quicksave recovered" : $"Quickloaded ({save.MapName})");
             }
         }
         catch (Exception ex)

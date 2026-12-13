@@ -20,7 +20,7 @@ $build = Join-Path $scratchRoot ('win-' + [IO.Path]::GetRandomFileName())
 $source = Join-Path $build 'source'
 $stage = Join-Path $build 'player'
 $output = Join-Path $RepoRoot 'artifacts/preview'
-$archiveName = 'OpenBioShock-0.5.0-alpha-windows-x64.zip'
+$archiveName = 'OpenBioShock-0.6.0-alpha-windows-x64.zip'
 $profileBeforeBuild = $env:APPDATA
 Push-Location $RepoRoot
 try {

@@ -2,7 +2,7 @@
 
 An independent open-source BioShock (2007) engine project, maintained by [roxas458](https://github.com/roxas458), based on the GPL-3.0-only [Deep Sea Runtime](https://github.com/FrostySL/deep-sea-runtime).
 
-**0.5.0-alpha — Advanced Rendering & Native Gameplay Runtime.** This is an experimental engine, not a complete recreation of the campaign.
+**0.6.0-alpha — Native Campaign Playability & Advanced Game Interface.** This is an experimental engine, not a complete recreation of the campaign.
 
 ## Source layout
 
@@ -29,12 +29,12 @@ pwsh -File scripts/bootstrap.ps1
 pwsh -File scripts/build.ps1
 ```
 
-On Windows x64, create the experimental player with `pwsh -File scripts/package-windows.ps1`. The output is `artifacts/preview/OpenBioShock-0.5.0-alpha-windows-x64.zip` plus its SHA-256. Extract the entire archive and run OpenBioShock.exe. The 0.4.0 Windows export succeeded. This revision's export remains to be verified.
+On Windows x64, create the experimental player with `pwsh -File scripts/package-windows.ps1`. The output is `artifacts/preview/OpenBioShock-0.6.0-alpha-windows-x64.zip` plus its SHA-256. Extract the entire archive and run OpenBioShock.exe. The 0.5.0 Windows export succeeded and 580 synthetic tests passed. This revision's export remains to be verified.
 
 Use your own legally acquired original BioShock (2007) installation; game files are not included. With the local installation configured via `DEEPSEA_ORIGINAL_ROOT`, run `pwsh -File scripts/test.ps1 -Mode WithGameData -Configuration Release`.
 
 The 0.3.2 Windows compile/test workflow recorded 564 passing synthetic tests. Its export failed on an outdated shader inventory; 0.4.0 corrects that verifier. New revision results are tracked in Actions. OPENBIOSHOCK_ORIGINAL_ROOT and OPENBIOSHOCK_REMASTERED_ROOT are now preferred, with legacy variables supported. Internal DeepSea assembly and namespace identities remain stable for Godot and save compatibility.
 
-See [runtime validation](docs/RUNTIME_VALIDATION.md) for graphics profiles and local playtesting. See [campaign validation](docs/CAMPAIGN_VALIDATION.md) for all-map resource and script diagnostics.
+See [interface and save validation](docs/INTERFACE_AND_SAVE_VALIDATION.md) for new launcher settings and recovery. See [runtime validation](docs/RUNTIME_VALIDATION.md) for graphics profiles and local playtesting. See [campaign validation](docs/CAMPAIGN_VALIDATION.md) for all-map resource and script diagnostics.
 
 Unofficial project; no affiliation with 2K or Take-Two. Licensed under GPL-3.0-only; see [LICENSE](LICENSE).

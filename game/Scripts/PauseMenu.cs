@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: interface and campaign reliability.
 using Godot;
 
 namespace DeepSea.Game;
@@ -9,6 +10,8 @@ public partial class PauseMenu : CanvasLayer
     private Button _resume = null!;
 
     public event Action? QuitRequested;
+    public event Action? SaveRequested;
+    public event Action? LoadRequested;
 
     public override void _Ready()
     {
@@ -32,7 +35,7 @@ public partial class PauseMenu : CanvasLayer
         center.AddChild(actions);
         var title = new Label
         {
-            Text = "Paused",
+            Text = "OpenBioShock | Paused",
             HorizontalAlignment = HorizontalAlignment.Center
         };
         title.AddThemeColorOverride("font_color", new Color("e2bd81"));
@@ -42,6 +45,12 @@ public partial class PauseMenu : CanvasLayer
         _resume = new Button { Name = "Resume", Text = "Resume" };
         actions.AddChild(_resume);
         _resume.Pressed += Resume;
+        var save = new Button { Text = "Quick save (F8)" };
+        actions.AddChild(save);
+        save.Pressed += () => { Resume(); SaveRequested?.Invoke(); };
+        var load = new Button { Text = "Quick load (F9)" };
+        actions.AddChild(load);
+        load.Pressed += () => { Resume(); LoadRequested?.Invoke(); };
         var quit = new Button { Name = "QuitToDesktop", Text = "Quit to Desktop" };
         actions.AddChild(quit);
         quit.Pressed += () => QuitRequested?.Invoke();

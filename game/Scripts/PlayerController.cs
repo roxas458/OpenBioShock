@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: interface and campaign reliability.
 // Modified by OpenBioShock, 2026-12-14: runtime tuning and robustness.
 using DeepSea.Core;
 using Godot;
@@ -76,7 +77,7 @@ public partial class PlayerController : CharacterBody3D
 
         Camera = new Camera3D
         {
-            Fov = 62f, // Authentic BioShock Hor+ PC vertical FOV (DefaultFOV=75° 4:3 ≈ 59.4° vertical; 62° ≈ 94° hor @ 16:9)
+            Fov = RuntimeTuning.CameraFov(System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_CAMERA_FOV")),
             Near = 0.06f,
             Far = 450f,
             Position = new Vector3(0, Profile.EyeHeightStandingMeters, 0),

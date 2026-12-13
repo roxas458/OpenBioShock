@@ -334,7 +334,7 @@
     {
       "upstream": "game/Scripts/GameplayHud.cs",
       "destination": "game/Scripts/GameplayHud.cs",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "game/Scripts/GameplayHud.cs.uid",
@@ -444,7 +444,7 @@
     {
       "upstream": "game/Scripts/PauseMenu.cs",
       "destination": "game/Scripts/PauseMenu.cs",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "game/Scripts/PauseMenu.cs.uid",

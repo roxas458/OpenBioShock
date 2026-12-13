@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: interface and campaign reliability.
 using DeepSea.Core;
 using Godot;
 
@@ -12,6 +13,7 @@ public partial class GameplayHud : Control
     private PanelContainer _vitals = null!;
     private (ProgressBar Bar, Label Value) _health;
     private (ProgressBar Bar, Label Value) _eve;
+    private Label _supplies = null!;
     private PanelContainer _objective = null!;
     private Label _objectiveHeading = null!;
     private Label _objectiveText = null!;
@@ -36,6 +38,8 @@ public partial class GameplayHud : Control
         _vitals.AddChild(meters);
         _health = AddMeter(meters, "HEALTH", new Color("dc6658"));
         _eve = AddMeter(meters, "EVE", new Color("52aeda"));
+        _supplies = MakeLabel("", 14, Ivory);
+        meters.AddChild(_supplies);
 
         _objective = MakePanel("Objective", MakeFrame());
         _objective.Visible = false;
@@ -130,8 +134,11 @@ public partial class GameplayHud : Control
         SetMeter(_eve, eve, maxEve);
     }
 
-    public void UpdateVitals(PlayerState player) =>
+    public void UpdateVitals(PlayerState player)
+    {
         SetVitals(player.Health, player.MaxHealth, player.Eve, player.MaxEve);
+        _supplies.Text = $"Medkits {player.MedKits}  ·  EVE {player.EveHypos}  ·  ${player.Dollars}";
+    }
 
     public void SetObjective(string? text, bool completed = false)
     {
@@ -210,9 +217,12 @@ public partial class GameplayHud : Control
 
     private static void SetMeter((ProgressBar Bar, Label Value) meter, float value, float maximum)
     {
-        meter.Bar.MaxValue = maximum;
-        meter.Bar.Value = value;
-        meter.Value.Text = $"{value:F0}";
+        maximum = float.IsFinite(maximum) && maximum > 0f ? maximum : 1f;
+        value = float.IsFinite(value) ? Math.Clamp(value, 0f, maximum) : 0f;
+        if (meter.Bar.MaxValue != maximum) meter.Bar.MaxValue = maximum;
+        if (meter.Bar.Value != value) meter.Bar.Value = value;
+        string text = $"{value:F0}";
+        if (meter.Value.Text != text) meter.Value.Text = text;
     }
 
     private static Label MakeLabel(string text, int size, Color color)

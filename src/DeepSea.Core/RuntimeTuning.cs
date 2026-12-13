@@ -21,6 +21,14 @@ public static class RuntimeTuning
         float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float scale) && float.IsFinite(scale)
             ? Math.Clamp(scale, 0.1f, 4f) : 1f;
 
+    public static float CameraFov(string? value) =>
+        float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float fov) && float.IsFinite(fov)
+            ? Math.Clamp(fov, 50f, 90f) : 62f;
+
+    public static int FrameLimit(string? value) => int.TryParse(value, out int limit) && limit is 0 or 30 or 60 or 120 or 144 ? limit : 0;
+
+    public static int ProfileIndex(string? value) => value?.Trim().ToLowerInvariant() switch { "performance" => 0, "quality" => 2, _ => 1 };
+
     public static float SmoothBlend(float progress)
     {
         if (!float.IsFinite(progress)) return 0f;
