@@ -60,3 +60,19 @@ Changed upstream-derived files:
 - tests/DeepSea.Tests/Program.cs
 
 Launcher, HUD, pause, save recovery, map loading and version branding. Upstream attribution and licenses retained.
+
+## 0.7.0-alpha — 2026-12-14
+
+Changed upstream-derived files:
+- game/Scripts/DeepSeaApp.cs
+- game/Scripts/MoverRuntimeHost.cs
+- game/Scripts/PlayerLauncher.cs
+- game/Scripts/WorldSoundChannel.cs
+- packaging/windows/README-RELEASE.txt
+- scripts/package-windows.ps1
+- src/DeepSea.Core/CutsceneDirector.cs
+- src/DeepSea.Core/EnemyAiCore.cs
+- tests/DeepSea.Tests/Program.cs
+- tools/DeepSea.Inspector/Program.cs
+
+Transition lifecycle, NPC path queue, floor matching, sound channels, cutscene callback generation and version branding. Upstream attribution and licenses retained.

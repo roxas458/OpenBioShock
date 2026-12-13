@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0-alpha
+- Added generation-aware, single-dispatch map transitions and installed-map validation.
+- Guarded NPC updates and discarded stale path queue entries.
+- Improved mover floor matching, audio reuse and cutscene callback handling.
+- Added strict script audit option and synthetic regression tests.
+- Retail campaign, all map transitions and performance remain unverified.
+
 ## 0.6.0-alpha
 - Added persistent launcher graphics/input settings and exit action.
 - Added quicksave/load pause controls and HUD supplies.

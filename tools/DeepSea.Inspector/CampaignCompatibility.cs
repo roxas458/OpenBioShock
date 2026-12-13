@@ -7,13 +7,14 @@ namespace DeepSea.Inspector;
 
 internal static class CampaignCompatibility
 {
-    internal static int Run(string root, bool decodeTextures)
+    internal static int Run(string root, bool decodeTextures, bool strictScripts = false)
     {
         string? error = InstallPreflight.CheckOriginal(root);
         if (error is not null) { Console.Error.WriteLine(error); return 1; }
         var maps = BsmLevelLoader.DiscoverCampaignMaps(root);
         var results = new List<object>();
         int failures = 0;
+        int unsupportedTotal = 0;
         BulkTextureCatalog? textures = decodeTextures
             ? new BulkTextureCatalog(Path.Combine(root, "Content", "BulkContent", "Catalog.bdc"))
             : null;
@@ -28,6 +29,7 @@ internal static class CampaignCompatibility
                     .GroupBy(n => n.ClassName, StringComparer.OrdinalIgnoreCase)
                     .OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
                     .Select(g => new { Action = g.Key, Count = g.Count() }).ToArray();
+                unsupportedTotal += unsupported.Sum(x => x.Count);
                 results.Add(new {
                     Map = map, Status = "parsed", level.Stats.LoadMilliseconds,
                     BspSurfaces = level.BspSurfaces.Count, StaticMeshes = level.StaticMeshes.Count,
@@ -47,9 +49,9 @@ internal static class CampaignCompatibility
         Console.WriteLine(JsonSerializer.Serialize(new {
             Mode = decodeTextures ? "original-textures" : "geometry-and-script",
             ExpectedMaps = 15, DiscoveredMaps = maps.Count, ParsedMaps = maps.Count - failures,
-            FailedMaps = failures, CompleteInventory = maps.Count == 15, Results = results,
+            FailedMaps = failures, CompleteInventory = maps.Count == 15, UnsupportedActionTotal = unsupportedTotal, StrictScripts = strictScripts, Results = results,
             Note = "Static loading and action coverage only; not a playthrough or rendering test."
         }, new JsonSerializerOptions { WriteIndented = true }));
-        return failures == 0 && maps.Count == 15 ? 0 : 1;
+        return failures == 0 && maps.Count == 15 && (!strictScripts || unsupportedTotal == 0) ? 0 : 1;
     }
 }

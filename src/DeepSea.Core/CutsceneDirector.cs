@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: campaign runtime reliability.
 using System.Numerics;
 using DeepSea.Packages;
 
@@ -322,9 +323,11 @@ public sealed class CutsceneDirector
             _fade = elapsed >= fade.Duration + fade.HoldDuration ? null : fade with { Elapsed = elapsed };
         }
 
-        foreach (var key in _sequences.Keys.ToArray())
+        // A completion callback can replace another sequence during this iteration.
+        foreach (var entry in _sequences.ToArray())
         {
-            if (!_sequences.TryGetValue(key, out var sequence)) continue;
+            var key = entry.Key;
+            if (!_sequences.TryGetValue(key, out var sequence) || sequence.Actor.SequenceId != entry.Value.Actor.SequenceId) continue;
             var actor = sequence.Actor with
             {
                 ElapsedSeconds = Math.Min(float.MaxValue, sequence.Actor.ElapsedSeconds + dt)

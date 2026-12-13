@@ -28,7 +28,7 @@ internal static class Program
         switch (cmd)
         {
             case "campaign-audit":
-                return CampaignCompatibility.Run(originalRoot, args.Contains("--decode-textures"));
+                return CampaignCompatibility.Run(originalRoot, args.Contains("--decode-textures"), args.Contains("--strict-scripts"));
 
             case "list-maps":
                 foreach (var m in BsmLevelLoader.DiscoverCampaignMaps(originalRoot))
@@ -330,7 +330,7 @@ internal static class Program
     private static void PrintHelp()
     {
         Console.WriteLine("Usage: OpenBioShock inspector <command> [map.bsm] [options]");
-        Console.WriteLine("Commands: campaign-audit [--decode-textures], list-maps, inspect, audit-geometry, test-maps, scan-actions, audit, diagnose, dump-shaders, inspect-phase2, test-phase2");
+        Console.WriteLine("Commands: campaign-audit [--decode-textures] [--strict-scripts], list-maps, inspect, audit-geometry, test-maps, scan-actions, audit, diagnose, dump-shaders, inspect-phase2, test-phase2");
         Console.WriteLine("Options: --original-root <path>, --remastered-root <path>, --texture-mode original, --no-remastered-textures, --all, --details, --metadata-only");
     }
 

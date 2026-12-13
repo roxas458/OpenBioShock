@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: campaign runtime reliability.
 // Modified by OpenBioShock, 2026-12-14: interface and campaign reliability.
 // Modified by OpenBioShock, 2026-12-14: runtime tuning and robustness.
 using System.Text.Json;
@@ -85,7 +86,7 @@ public partial class DeepSeaApp : Node3D
     private Label _trainingLabel = null!;
     private BinkVideoOverlay? _binkOverlay;
     private WaterPostFxOverlay? _waterPostFx;
-    private string? _pendingLevelChange;
+    private readonly CampaignTransitionQueue _transitions = new();
     private float _shockDamageAccum;
     private float _damageFlashTimer;
     private float _toastTimer;
@@ -334,9 +335,10 @@ public partial class DeepSeaApp : Node3D
         // Parse before dismantling the active scene; missing/corrupt destination data leaves it intact.
         GD.Print($"[OpenBioShock] Loading {Path.GetFileName(mapPath)}...");
         var data = BsmLevelLoader.LoadMap(mapPath, _origBulk, _remBulk, decodeTextures: true);
+        var scenery = RemasteredSceneryOverlayReader.Read(data, _remasteredRoot, _remasteredScenery, _remBulk);
         _playtestAdapter?.Detach();
         _playtestAdapter = null;
-        _pendingLevelChange = null;
+        _transitions.BeginWorld();
         _shockDamageAccum = 0f;
         _binkOverlay?.StopAndCleanup();
         _waterPostFx?.Reset();
@@ -359,7 +361,6 @@ public partial class DeepSeaApp : Node3D
         _currentMap = Path.GetFileName(mapPath);
 
         var buildSw = System.Diagnostics.Stopwatch.StartNew();
-        var scenery = RemasteredSceneryOverlayReader.Read(data, _remasteredRoot, _remasteredScenery, _remBulk);
         _builtLevel = GodotLevelBuilder.Build(data, scenery);
         AddChild(_builtLevel.Root);
 
@@ -368,12 +369,20 @@ public partial class DeepSeaApp : Node3D
             _builtLevel.SharedStaticMeshes, _builtLevel.SharedStaticShapes, _builtLevel.SharedSkeletalMeshes,
             _builtLevel.MaterialFactory,
             _audio, _playerState, _originalRoot, DisplayToast, _handProfile, _player, _config, _builtLevel);
-        _worldRuntime.LevelChangeRequested += nextMap =>
+        var activeWorld = _worldRuntime;
+        long generation = _transitions.Generation;
+        activeWorld.LevelChangeRequested += nextMap =>
         {
-            if (_worldRuntime.CutsceneDirector.IsFadeActive)
-                _pendingLevelChange = nextMap;
-            else
-                CallDeferred(nameof(DeferredLoadMap), nextMap);
+            if (!ReferenceEquals(activeWorld, _worldRuntime)) return;
+            string? knownMap = _availableMaps.FirstOrDefault(name => string.Equals(name, nextMap, StringComparison.OrdinalIgnoreCase));
+            if (knownMap is null)
+            {
+                GD.PushWarning("Campaign transition target is not in the installed map inventory.");
+                ShowToast("The next campaign map is unavailable.");
+                return;
+            }
+            if (_transitions.Request(generation, knownMap))
+                DispatchCampaignTransition();
         };
         _worldRuntime.CutsceneDirector.MovieRequested += path =>
         {
@@ -703,8 +712,16 @@ public partial class DeepSeaApp : Node3D
             _ = CaptureViewportAsync(_capture, data.SelectPrimaryPlayerStart(), data.Stats);
     }
 
-    private void DeferredLoadMap(string nextMap)
+    private void DispatchCampaignTransition()
     {
+        if (_worldRuntime is null) return;
+        if (_transitions.Dispatch(_worldRuntime.CutsceneDirector.IsFadeActive) is string map)
+            CallDeferred(nameof(DeferredLoadMap), map, _transitions.Generation);
+    }
+
+    private void DeferredLoadMap(string nextMap, long generation)
+    {
+        if (!_transitions.Consume(generation, nextMap)) return;
         var previousWorld = _worldRuntime;
         ShowToast($"Transitioning to {nextMap}...");
         try { LoadMap(nextMap); }
@@ -1610,11 +1627,7 @@ public partial class DeepSeaApp : Node3D
             _worldRuntime.UpdateAcoustics(dt, spaceState, _player.Camera.GlobalPosition, isEyeSubmerged || isCamUnderwater);
             _waterPostFx?.Advance(dt);
 
-            if (_pendingLevelChange is { } pendingMap && !_worldRuntime.CutsceneDirector.IsFadeActive)
-            {
-                _pendingLevelChange = null;
-                CallDeferred(nameof(DeferredLoadMap), pendingMap);
-            }
+            DispatchCampaignTransition();
         }
 
         if (_damageFlashTimer > 0f)

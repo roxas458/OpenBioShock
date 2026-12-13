@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: campaign runtime reliability.
 using DeepSea.Core;
 using DeepSea.Packages;
 using Godot;
@@ -96,7 +97,8 @@ internal sealed class MoverRuntimeHost
             if (carryPlayer is not null && ms.FrameDeltaMeters != System.Numerics.Vector3.Zero)
             {
                 bool standingOn = playerFloorRid is Rid fr && mv.BodyRids.Contains(fr);
-                if (!standingOn)
+                // A known different floor collider takes precedence over the proximity fallback.
+                if (!standingOn && playerFloorRid is null)
                 {
                     var mPos = ToGodot(ms.Position);
                     float horizDist = new Vector2(playerPos.X - mPos.X, playerPos.Z - mPos.Z).Length();

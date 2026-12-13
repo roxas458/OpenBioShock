@@ -364,7 +364,7 @@
     {
       "upstream": "game/Scripts/MoverRuntimeHost.cs",
       "destination": "game/Scripts/MoverRuntimeHost.cs",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "game/Scripts/MoverRuntimeHost.cs.uid",
@@ -749,7 +749,7 @@
     {
       "upstream": "game/Scripts/WorldSoundChannel.cs",
       "destination": "game/Scripts/WorldSoundChannel.cs",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "game/Scripts/WorldSoundChannel.cs.uid",
@@ -1064,7 +1064,7 @@
     {
       "upstream": "src/DeepSea.Core/CutsceneDirector.cs",
       "destination": "src/DeepSea.Core/CutsceneDirector.cs",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "src/DeepSea.Core/DeepSea.Core.csproj",
@@ -1084,7 +1084,7 @@
     {
       "upstream": "src/DeepSea.Core/EnemyAiCore.cs",
       "destination": "src/DeepSea.Core/EnemyAiCore.cs",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "src/DeepSea.Core/GameplayState.cs",

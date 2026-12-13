@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: campaign runtime reliability.
 using System.Numerics;
 
 namespace DeepSea.Core;
@@ -82,9 +83,11 @@ public sealed class PathNodeNavGraph
         open.Enqueue(startIdx, Vector3.Distance(_nodes[startIdx], _nodes[goalIdx]));
 
         int expanded = 0;
-        while (open.Count > 0 && expanded++ < maxExpanded)
+        while (open.TryDequeue(out int cur, out float priority))
         {
-            int cur = open.Dequeue();
+            float bestPriority = gScore[cur] + Vector3.Distance(_nodes[cur], _nodes[goalIdx]);
+            if (priority > bestPriority) continue;
+            if (expanded++ >= maxExpanded) break;
             if (cur == goalIdx)
             {
                 var path = new List<int>();
@@ -221,7 +224,10 @@ public sealed class EnemyAiUnit
         LootCollected = true;
     }
 
-    public void SnapFloorY(float y) => Position = new Vector3(Position.X, y, Position.Z);
+    public void SnapFloorY(float y)
+    {
+        if (float.IsFinite(y)) Position = new Vector3(Position.X, y, Position.Z);
+    }
 
     public void SetScriptedMoveGoal(Vector3 destination, bool shouldRun, bool shouldBeAggressive, string? goalName = null)
     {
@@ -253,6 +259,8 @@ public sealed class EnemyAiUnit
 
     public EnemyStepOutput Step(float dt, Vector3 playerPos, bool playerVisible, PathNodeNavGraph? nav)
     {
+        if (!float.IsFinite(dt) || dt <= 0f || !float.IsFinite(playerPos.X) || !float.IsFinite(playerPos.Y) || !float.IsFinite(playerPos.Z))
+            return new EnemyStepOutput(Position, YawRadians, false, 0f, false, false);
         if (ScriptedLock)
         {
             if (ShockRemaining > 0f) ShockRemaining = MathF.Max(0f, ShockRemaining - dt);

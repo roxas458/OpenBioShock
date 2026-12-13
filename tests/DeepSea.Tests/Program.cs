@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: campaign runtime reliability.
 // Modified by OpenBioShock, 2026-12-14: interface and campaign reliability.
 // Modified by OpenBioShock, 2026-12-14: runtime tuning and robustness.
 using System.Numerics;
@@ -208,6 +209,7 @@ internal static class Program
         GamePathsTests.Run(Check);
         RuntimeTuningTests.Run(Check);
         InterfaceSaveTests.Run(Check);
+        CampaignReliabilityTests.Run(Check);
         InstallPreflightTests.Run(Check);
         CutsceneScriptTests.RunUnit(Check);
         Wave2PlaythroughTests.RunUnit(Check);

@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: campaign runtime reliability.
 using DeepSea.Core;
 using Godot;
 
@@ -81,7 +82,7 @@ internal sealed class WorldSoundChannel
         _request = request;
         _flat.Bus = isRadio ? AudioManager.RadioBusName : AudioManager.MasterBusName;
         _spatial.Bus = isRadio ? AudioManager.RadioBusName : AudioManager.WorldReverbBusName;
-        if (request is not null && SoundEffectRange.IsBounded(request) && locateSource?.Invoke() is Vector3 position)
+        if (request is not null && SoundEffectRange.IsBounded(request) && locateSource?.Invoke() is Vector3 position && IsFinite(position))
         {
             _positioned = true;
             _gain = Mathf.DbToLinear(volumeDb);
@@ -133,13 +134,13 @@ internal sealed class WorldSoundChannel
     public void UpdatePosition(float dt = 0f, Func<Vector3, Vector3, float>? occlusionProbe = null)
     {
         if (!_positioned || _request is null) return;
-        if (_followSource?.Invoke() is Vector3 source)
+        if (_followSource?.Invoke() is Vector3 source && IsFinite(source))
             _spatial.GlobalPosition = source;
 
         var viewport = _spatial.GetViewport();
         var listener = viewport?.GetAudioListener3D()?.GetListenerTransform().Origin ??
             viewport?.GetCamera3D()?.GetCameraTransform().Origin;
-        if (listener is Vector3 position)
+        if (listener is Vector3 position && IsFinite(position) && IsFinite(_spatial.GlobalPosition))
         {
             float dist = position.DistanceTo(_spatial.GlobalPosition);
             float targetOcclusion = occlusionProbe is not null ? occlusionProbe(position, _spatial.GlobalPosition) : 0f;
@@ -156,6 +157,8 @@ internal sealed class WorldSoundChannel
             _spatial.AttenuationFilterDb = _currentOcclusion > 0.02f ? -14f * _currentOcclusion : 0f;
         }
     }
+
+    private static bool IsFinite(Vector3 value) => float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z);
 
     public bool Stop(long requestId = 0)
     {
@@ -177,8 +180,10 @@ internal sealed class WorldSoundChannel
         _spatial.AttenuationFilterCutoffHz = AudioDirector.DryCutoffHz;
         _spatial.AttenuationFilterDb = 0f;
         _flat.Stop();
+        _flat.StreamPaused = false;
         _flat.Stream = null;
         _spatial.Stop();
+        _spatial.StreamPaused = false;
         _spatial.Stream = null;
         return true;
     }
