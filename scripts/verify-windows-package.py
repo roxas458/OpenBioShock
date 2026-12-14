@@ -120,6 +120,9 @@ def verify(archive, game, templates, nuget):
     sources = {
         "OpenBioShock.exe": templates / "windows_release_x86_64.exe",
         "LICENSE": ROOT / "LICENSE",
+        "AUTHORS.md": ROOT / "AUTHORS.md",
+        "THIRD_PARTY.md": ROOT / "THIRD_PARTY.md",
+        "MODIFICATIONS.md": ROOT / "MODIFICATIONS.md",
         "notices/DOTNET-LICENSE.txt": runtime_pack / "LICENSE.TXT",
         "notices/DOTNET-THIRD-PARTY-NOTICES.txt": runtime_pack / "THIRD-PARTY-NOTICES.TXT",
         DATA + "GodotSharp.dll": nuget / "godotsharp" / godot / "lib/net8.0/GodotSharp.dll",

@@ -107,3 +107,14 @@ Changed upstream-derived files:
 - tests/DeepSea.Tests/Program.cs
 
 Package bounds, save validation, transition staging, audio generation guards, HUD update and version branding. Upstream attribution and licenses retained.
+
+## 1.0.0-alpha — 2026-12-14
+
+Changed upstream-derived files:
+- game/Scripts/DeepSeaApp.cs
+- game/Scripts/PlayerLauncher.cs
+- packaging/windows/README-RELEASE.txt
+- scripts/package-windows.ps1
+- scripts/verify-windows-package.py
+
+Launcher smoke mode, original textures default, fullscreen preservation, source notices in Windows package and alpha version branding. Upstream attribution retained.

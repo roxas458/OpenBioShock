@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: alpha launcher validation.
 // Modified by OpenBioShock, 2026-12-14: interface and campaign reliability.
 // Modified by OpenBioShock, 2026-12-14: launcher branding.
 using DeepSea.Core;
@@ -46,12 +47,14 @@ public partial class PlayerLauncher : CenterContainer
     private bool _preferScenery;
     private bool _pickingOverlay;
     private Action<string, string?, bool> _start = null!;
+    private bool _smoke;
 
-    public static void Open(Node game, Action<string, string?, bool> start)
+    public static void Open(Node game, Action<string, string?, bool> start, bool smoke = false)
     {
         var previousMode = game.ProcessMode;
         game.ProcessMode = ProcessModeEnum.Disabled;
         var launcher = new PlayerLauncher { Name = "PlayerLauncher", ProcessMode = ProcessModeEnum.Always };
+        launcher._smoke = smoke;
         launcher._start = (original, overlay, scenery) =>
         {
             game.ProcessMode = previousMode;
@@ -83,10 +86,10 @@ public partial class PlayerLauncher : CenterContainer
     public override void _Ready()
     {
         using var settings = new ConfigFile();
-        if (Godot.FileAccess.FileExists(SettingsPath)) settings.Load(SettingsPath);
-        _original = ResolveFolder(settings, "original", () => GamePaths.FindOriginalRoot());
-        _overlay = ResolveFolder(settings, "overlay", () => GamePaths.FindRemasteredRoot());
-        _preferOverlay = settings.GetValue("textures", "use_overlay", true).AsBool();
+        if (!_smoke && Godot.FileAccess.FileExists(SettingsPath)) settings.Load(SettingsPath);
+        _original = _smoke ? "" : ResolveFolder(settings, "original", () => GamePaths.FindOriginalRoot());
+        _overlay = _smoke ? "" : ResolveFolder(settings, "overlay", () => GamePaths.FindRemasteredRoot());
+        _preferOverlay = settings.GetValue("textures", "use_overlay", false).AsBool();
         _preferScenery = settings.GetValue("scenery", "use_overlay", false).AsBool();
 
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -101,7 +104,7 @@ public partial class PlayerLauncher : CenterContainer
         column.AddThemeConstantOverride("separation", 7);
         panel.AddChild(column);
         AddHeading(column, "OpenBioShock", 40);
-        column.AddChild(new Label { Text = "0.9.0 Alpha | Campaign preview", Modulate = Brass });
+        column.AddChild(new Label { Text = "1.0.0 Alpha | OpenBS campaign preview", Modulate = Brass });
         var browseOriginal = AddFolder(column, "BioShock (2007) PC installation", false, _originalFolder, _originalStatus);
         column.AddChild(new HSeparator());
         AddFolder(column, "BioShock Remastered  ·  Optional visuals", true, _overlayFolder, _overlayStatus);
@@ -150,6 +153,15 @@ public partial class PlayerLauncher : CenterContainer
         Refresh();
         if (_play.Disabled) browseOriginal.GrabFocus();
         else _play.GrabFocus();
+        if (_smoke)
+        {
+            bool ready = IsInsideTree() && _play.IsInsideTree() && _play.Disabled &&
+                _graphics.ItemCount == 3 && _fps.ItemCount == 5 && _useOverlay.Disabled &&
+                !_useOverlay.ButtonPressed && !_useScenery.ButtonPressed && _originalStatus.Text.Length > 0;
+            if (ready) GD.Print("OPENBS_LAUNCHER_SMOKE_OK");
+            else GD.PushError("OPENBS_LAUNCHER_SMOKE_FAILED");
+            GetTree().Quit(ready ? 0 : 1);
+        }
     }
 
     private void AddSettings(VBoxContainer column, ConfigFile settings)

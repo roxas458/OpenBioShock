@@ -1,4 +1,4 @@
-OpenBioShock 0.9.0 Alpha | Windows x64 player preview
+OpenBioShock 1.0.0 Alpha | Windows x64 player preview
 Based on Deep Sea Runtime; downstream branding changes dated 2026-12-14.
 
 Extract the entire ZIP into a folder of its own. Double-click
@@ -10,13 +10,12 @@ and driver. Godot and the .NET runtime are included.
 
 The original installation supplies the maps, animations, sound and textures.
 A separate BioShock Remastered installation can supply optional high-resolution
-textures. Both installations are read-only. This preview covers part of the
-campaign.
+textures. Both installations are read-only. Full campaign compatibility is not verified. This is a technical alpha.
 
 To open Welcome directly with original textures, open Command Prompt in the
 extracted folder. Enter your original installation folder at the prompt.
 
-    set /p "DEEPSEA_ORIGINAL_ROOT=Original BioShock (2007) folder: "
+    set /p "OPENBIOSHOCK_ORIGINAL_ROOT=Original BioShock (2007) folder: "
     OpenBioShock.exe -- --map 1-Welcome.bsm --texture-mode original
 
 Click in the window, then use WASD and the mouse to move and look. Press E
@@ -28,7 +27,7 @@ This unsigned preview may trigger a Windows SmartScreen warning. To check a
 download, run the following in Command Prompt beside the ZIP and compare the
 result with the SHA-256 supplied by the distributor.
 
-    certutil -hashfile OpenBioShock-0.9.0-alpha-windows-x64.zip SHA256
+    certutil -hashfile OpenBioShock-1.0.0-alpha-windows-x64.zip SHA256
 
 Source for this build: @SOURCE@
 Copyright (c) 2026 FrostySL. Deep Sea Runtime is an independent open-source

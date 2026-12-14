@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: alpha launcher validation.
 // Modified by OpenBioShock, 2026-12-14: engine audit and reliability.
 // Modified by OpenBioShock, 2026-12-14: cross-platform optimization.
 // Modified by OpenBioShock, 2026-12-14: campaign runtime reliability.
@@ -116,9 +117,9 @@ public partial class DeepSeaApp : Node3D
         GetTree().AutoAcceptQuit = false;
         GetTree().Root.CloseRequested += OnWindowCloseRequested;
         string[] args = OS.GetCmdlineUserArgs();
-        if (args.Length == 0)
+        if (args.Length == 0 || args.SequenceEqual(new[] { "--launcher-smoke" }))
         {
-            PlayerLauncher.Open(this, InitializeGame);
+            PlayerLauncher.Open(this, InitializeGame, smoke: args.Length != 0);
             return;
         }
         if (!args.Any(a => a is "--capture-preset" or "--read-camera" or "--write-camera"))
@@ -153,7 +154,7 @@ public partial class DeepSeaApp : Node3D
         if (_originalRoot.Length == 0 || !Directory.Exists(Path.Combine(_originalRoot, "Content", "Maps")))
         {
             if (selectedOriginal is not null) throw new DirectoryNotFoundException("The selected campaign maps folder is unavailable.");
-            GD.PushError("Original campaign maps were not found. Set DEEPSEA_ORIGINAL_ROOT or pass --original-root.");
+            GD.PushError("Original campaign maps were not found. Set OPENBIOSHOCK_ORIGINAL_ROOT or pass --original-root.");
             ProcessMode = ProcessModeEnum.Disabled;
             _ = QuitAsync(1);
             return;
@@ -232,7 +233,8 @@ public partial class DeepSeaApp : Node3D
 
         if (!IsTimedCapture && string.IsNullOrEmpty(_playtestScriptPath))
         {
-            DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+            // Keep the fullscreen mode selected by the launcher.
+            if (selectedOriginal is null) DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
             DisplayServer.WindowMoveToForeground();
             Input.MouseMode = Input.MouseModeEnum.Visible;
         }

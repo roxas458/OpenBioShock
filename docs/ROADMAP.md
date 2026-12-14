@@ -6,3 +6,7 @@ Next: validate the Windows artifact, launch with local original game data, then 
 ## 0.9.0 → 1.0 Alpha
 
 Require successful Windows/Linux 0.9.x builds, on-device launch, original game-data audits, and recorded campaign playtests. See [acceptance gates](ALPHA_ACCEPTANCE.md). Do not label full campaign support until evidenced.
+
+## 1.0 Alpha and later
+
+Publish a technical prerelease after automated build and launcher gates. Retail campaign validation remains outstanding. After verified gameplay, OpenBS 1.1 targets a data-only mod manifest and resource overlay foundation, with script API and SDK considered separately.

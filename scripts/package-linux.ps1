@@ -5,7 +5,7 @@ $build = Join-Path $RepoRoot ('tmp/linux-' + [guid]::NewGuid().ToString('N'))
 $source = Join-Path $build 'source'
 $stage = Join-Path $build 'player'
 $output = Join-Path $RepoRoot 'artifacts/preview'
-$name = 'OpenBioShock-0.9.0-alpha-linux-x64.tar.gz'
+$name = 'OpenBioShock-1.0.0-alpha-linux-x64.tar.gz'
 $oldData = $env:XDG_DATA_HOME
 Push-Location $RepoRoot
 try {
@@ -34,13 +34,14 @@ try {
     Invoke-Checked $GodotConsole ($args + @('--log-file',$log,'--export-release','Linux x64',(Join-Path $stage 'OpenBioShock.x86_64')))
     if (Select-String -LiteralPath $log -Pattern '^(SCRIPT )?ERROR:' -Quiet) { throw 'Godot export reported errors.' }
     Invoke-Checked chmod @('+x',(Join-Path $stage 'OpenBioShock.x86_64'))
+    Invoke-Checked python3 @((Join-Path $PSScriptRoot 'smoke-launcher.py'), (Join-Path $stage 'OpenBioShock.x86_64'), (Join-Path $build 'launcher-smoke.log'))
     Copy-Item -LiteralPath (Join-Path $source 'LICENSE'),(Join-Path $source 'AUTHORS.md'),(Join-Path $source 'THIRD_PARTY.md'),(Join-Path $source 'MODIFICATIONS.md') -Destination $stage
     $reference = "Local source revision $revision"
     if ($env:GITHUB_ACTIONS -ceq 'true') {
         if ($env:GITHUB_SHA -cne $revision -or -not $env:GITHUB_REPOSITORY) { throw 'Checkout mismatch.' }
         $reference = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/tree/$revision"
     }
-    [IO.File]::WriteAllText((Join-Path $stage 'README-RELEASE.txt'),"OpenBioShock 0.9.0 Alpha — Linux x64 experimental preview`nSource for this build: $reference`nBased on Deep Sea Runtime. Original BioShock (2007) files required; not included.`nRun ./OpenBioShock.x86_64 from the extracted directory.`n")
+    [IO.File]::WriteAllText((Join-Path $stage 'README-RELEASE.txt'),"OpenBioShock 1.0.0 Alpha — Linux x64 experimental preview`nSource for this build: $reference`nBased on Deep Sea Runtime. Original BioShock (2007) files required; not included.`nRun ./OpenBioShock.x86_64 from the extracted directory.`n")
     $notices = New-Item -ItemType Directory -Path (Join-Path $stage 'notices')
     Invoke-Checked $GodotConsole ($args + @('--script',(Join-Path $source 'packaging/windows/write-godot-notices.gd'),'--',(Join-Path $notices 'GODOT.txt')))
     $configs = @(Get-ChildItem -LiteralPath $stage -Recurse -Filter 'DeepSea.Game.runtimeconfig.json')

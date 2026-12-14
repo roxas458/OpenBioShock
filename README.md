@@ -1,8 +1,8 @@
-# OpenBioShock
+# OpenBioShock (OpenBS)
 
 An independent open-source BioShock (2007) engine project, maintained by [roxas458](https://github.com/roxas458), based on the GPL-3.0-only [Deep Sea Runtime](https://github.com/FrostySL/deep-sea-runtime).
 
-**0.9.0-alpha — Deep Engine Audit & Campaign Compatibility.** This is an experimental engine, not a complete recreation of the campaign.
+**1.0.0-alpha — First Native Campaign Preview.** This is an experimental engine, not a complete recreation of the campaign.
 
 ## Source layout
 
@@ -29,7 +29,9 @@ pwsh -File scripts/bootstrap.ps1
 pwsh -File scripts/build.ps1
 ```
 
-On Windows x64, create the experimental player with `pwsh -File scripts/package-windows.ps1`. The output is `artifacts/preview/OpenBioShock-0.9.0-alpha-windows-x64.zip` plus its SHA-256. Extract the entire archive and run OpenBioShock.exe. The 0.8.0 Windows and Linux builds passed 606 synthetic tests and both exports succeeded. This revision's exports remain to be verified.
+On Windows x64, create the experimental player with `pwsh -File scripts/package-windows.ps1`. The output is `artifacts/preview/OpenBioShock-1.0.0-alpha-windows-x64.zip` plus its SHA-256. Extract the entire archive and run OpenBioShock.exe. The 0.9.0 Windows and Linux builds passed 617 synthetic tests and both exports succeeded. The 1.0.0-alpha release requires both audited exports and headless launcher checks. Retail playability remains unverified.
+
+Official experimental downloads, once the release gates pass: [GitHub Releases](https://github.com/roxas458/OpenBioShock/releases). Remastered visuals are optional and disabled by default in new launcher configurations.
 
 On Linux x64, run `pwsh -File scripts/package-linux.ps1` to produce the experimental tar.gz and checksum. See [1.0 Alpha acceptance gates](docs/ALPHA_ACCEPTANCE.md).
 

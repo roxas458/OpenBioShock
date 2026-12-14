@@ -20,7 +20,7 @@ $build = Join-Path $scratchRoot ('win-' + [IO.Path]::GetRandomFileName())
 $source = Join-Path $build 'source'
 $stage = Join-Path $build 'player'
 $output = Join-Path $RepoRoot 'artifacts/preview'
-$archiveName = 'OpenBioShock-0.9.0-alpha-windows-x64.zip'
+$archiveName = 'OpenBioShock-1.0.0-alpha-windows-x64.zip'
 $profileBeforeBuild = $env:APPDATA
 Push-Location $RepoRoot
 try {
@@ -59,8 +59,10 @@ try {
         throw 'Godot reported errors while exporting the player. See the preceding console output.'
     }
 
+    Invoke-Checked $PythonExecutable @((Join-Path $PSScriptRoot 'smoke-launcher.py'), (Join-Path $stage 'OpenBioShock.exe'), (Join-Path $build 'launcher-smoke.log'))
+
     $docs = Join-Path $source 'packaging/windows'
-    Copy-Item -LiteralPath (Join-Path $source 'LICENSE') -Destination $stage
+    Copy-Item -LiteralPath (Join-Path $source 'LICENSE'),(Join-Path $source 'AUTHORS.md'),(Join-Path $source 'THIRD_PARTY.md'),(Join-Path $source 'MODIFICATIONS.md') -Destination $stage
     $readme = [IO.File]::ReadAllText((Join-Path $docs 'README-RELEASE.txt'))
     [IO.File]::WriteAllText((Join-Path $stage 'README-RELEASE.txt'), $readme.Replace('@SOURCE@', $sourceReference))
     $notices = New-Item -Type Directory -Path (Join-Path $stage 'notices')

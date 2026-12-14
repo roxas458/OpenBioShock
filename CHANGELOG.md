@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0-alpha
+- Confirmed 0.9.0 Windows/Linux exports and 617 tests on each platform.
+- Added exported headless launcher smoke mode and release gate.
+- Default new launcher configurations to original textures and preserve fullscreen.
+- Include upstream attribution documents in Windows packages and verify their bytes.
+- Added automatic gated prerelease publication with checksums.
+- Retail campaign, rendering and audio on actual hardware remain unverified.
+
 ## 0.9.0-alpha
 - Validated previous Windows and Linux builds: 606 tests per platform.
 - Added overflow-safe package table and binary-reader checks.

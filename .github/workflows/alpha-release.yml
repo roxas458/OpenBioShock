@@ -1,0 +1,58 @@
+name: OpenBS desktop validation and alpha release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: openbs-desktop-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  windows-validation:
+    uses: ./.github/workflows/windows-validation.yml
+  windows-preview:
+    uses: ./.github/workflows/windows-preview.yml
+  linux-preview:
+    uses: ./.github/workflows/linux-preview.yml
+  release:
+    needs: [windows-validation, windows-preview, linux-preview]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Publish only the validated 1.0.0 alpha
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(tr -d '\r\n' < VERSION)"
+          if [[ "$version" != "1.0.0-alpha" ]]; then
+            echo "No automatic release for this version."
+            exit 0
+          fi
+          tag="v$version"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite its files."
+            exit 0
+          fi
+          if existing="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.sha 2>/dev/null)"; then
+            [[ "$existing" == "$GITHUB_SHA" ]] || { echo "Tag points elsewhere"; exit 1; }
+          fi
+          mkdir -p release
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "OpenBioShock-$version-windows-x64" --dir release
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "OpenBioShock-$version-linux-x64" --dir release
+          (
+            cd release
+            sha256sum --check "OpenBioShock-$version-windows-x64.zip.sha256"
+            sha256sum --check "OpenBioShock-$version-linux-x64.tar.gz.sha256"
+          )
+          gh release create "$tag" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "OpenBS 1.0.0 Alpha — First Native Campaign Preview" --notes-file docs/RELEASE_1_0_ALPHA.md --prerelease --draft
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false
