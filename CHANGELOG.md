@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0-alpha
+- Confirmed 1.1.0 desktop builds, 627 synthetic tests per OS and launcher smoke tests.
+- Added ordered required-mod dependency checks and diagnostic reporting.
+- Added opt-in MoonSharp Lua map-load event with limited scalar API and instruction counter.
+- Added texture inventory and mod audit commands to the inspector.
+- Extended SDK schema, sample Lua mod and model import design.
+- Added 14 synthetic checks and MoonSharp package/license verification.
+- Actual 1.2.0 compilation, retail mod tests and model import remain pending; Lua is not an OS-level security sandbox.
+
 ## 1.1.0-alpha
 - Added data-only mod discovery, manifest validation, ordered enablement and conflict reporting.
 - Added launcher mod manager and persistent selection.

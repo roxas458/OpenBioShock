@@ -4,8 +4,16 @@ using System.Text.RegularExpressions;
 
 namespace DeepSea.Packages;
 
-public sealed record OpenBsMod(string Id, string Name, string Version, IReadOnlyDictionary<string, string> Textures);
-public sealed record ModPlan(IReadOnlyDictionary<string, string> Textures, IReadOnlyList<string> Conflicts);
+public sealed record OpenBsMod(string Id, string Name, string Version, IReadOnlyDictionary<string, string> Textures)
+{
+    public IReadOnlyList<string> Requires { get; init; } = [];
+    public string? ScriptPath { get; init; }
+}
+public sealed record ModPlan(IReadOnlyDictionary<string, string> Textures, IReadOnlyList<string> Conflicts)
+{
+    public IReadOnlyList<OpenBsMod> ActiveMods { get; init; } = [];
+    public bool AllowScripts { get; init; }
+}
 public sealed class ModCatalog
 {
     private static readonly Regex IdPattern = new("^[a-z0-9][a-z0-9._-]{0,63}$", RegexOptions.CultureInvariant);
@@ -53,7 +61,20 @@ public sealed class ModCatalog
                         if (!textures.TryAdd(pair.Name, path)) throw new InvalidDataException("Duplicate texture target.");
                     }
                 }
-                mods.Add(new(id, name, version, textures));
+                var requires = new List<string>();
+                if (json.TryGetProperty("requires", out var dependencies))
+                {
+                    foreach (var dependency in dependencies.EnumerateArray())
+                    {
+                        string required = dependency.GetString() ?? "";
+                        if (requires.Count >= 64 || !IdPattern.IsMatch(required) || required == id || requires.Contains(required))
+                            throw new InvalidDataException("Invalid dependency.");
+                        requires.Add(required);
+                    }
+                }
+                string? script = json.TryGetProperty("on_map_loaded", out var scriptEntry)
+                    ? SafeFilePath(folder, scriptEntry.GetString() ?? "", ".lua", 64 * 1024) : null;
+                mods.Add(new(id, name, version, textures) { Requires = requires.AsReadOnly(), ScriptPath = script });
             }
             catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or ArgumentException or KeyNotFoundException or FormatException or OverflowException)
             {
@@ -72,11 +93,17 @@ public sealed class ModCatalog
         var owners = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var conflicts = new List<string>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var active = new List<OpenBsMod>();
+        var loaded = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (string id in enabledOrder)
         {
             if (!seen.Add(id)) continue;
             var mod = Mods.FirstOrDefault(m => string.Equals(m.Id, id, StringComparison.OrdinalIgnoreCase));
             if (mod is null) { conflicts.Add($"Unavailable mod: {id}"); continue; }
+            var missing = mod.Requires.Where(required => !loaded.Contains(required)).ToArray();
+            if (missing.Length != 0) { conflicts.Add($"Skipped {mod.Id}: enable and load first {string.Join(", ", missing)}"); continue; }
+            active.Add(mod);
+            loaded.Add(mod.Id);
             foreach (var (target, path) in mod.Textures)
             {
                 if (owners.TryGetValue(target, out string? previous)) conflicts.Add($"{target}: {previous} -> {mod.Id}");
@@ -84,7 +111,7 @@ public sealed class ModCatalog
                 textures[target] = path;
             }
         }
-        return new(textures, conflicts.AsReadOnly());
+        return new(textures, conflicts.AsReadOnly()) { ActiveMods = active.AsReadOnly() };
     }
 
     private static string Required(JsonElement json, string key, int limit)
@@ -97,11 +124,11 @@ public sealed class ModCatalog
 
     private static bool IsLink(string path) => (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0;
 
-    private static string SafeTexturePath(string folder, string relative)
+    private static string SafeFilePath(string folder, string relative, string extension, long maxBytes)
     {
         if (string.IsNullOrWhiteSpace(relative) || relative.Length > 240 || relative.Contains('\\') || relative.Contains(':') ||
-            Path.IsPathRooted(relative) || !relative.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException("Expected relative PNG path.");
+            Path.IsPathRooted(relative) || !relative.EndsWith(extension, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Unexpected resource path or extension.");
         string path = folder;
         foreach (string part in relative.Split('/'))
         {
@@ -109,7 +136,13 @@ public sealed class ModCatalog
             path = Path.Combine(path, part);
             if (IsLink(path)) throw new InvalidDataException("Linked texture path.");
         }
-        if (!File.Exists(path)) throw new InvalidDataException("Missing texture.");
+        if (!File.Exists(path) || new FileInfo(path).Length > maxBytes) throw new InvalidDataException("Missing or oversized resource.");
+        return Path.GetFullPath(path);
+    }
+
+    private static string SafeTexturePath(string folder, string relative)
+    {
+        string path = SafeFilePath(folder, relative, ".png", MaxPngBytes);
         using var stream = File.OpenRead(path);
         if (stream.Length < 33 || stream.Length > MaxPngBytes) throw new InvalidDataException("PNG size out of bounds.");
         Span<byte> header = stackalloc byte[24];

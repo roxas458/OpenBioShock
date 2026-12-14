@@ -20,7 +20,7 @@ $build = Join-Path $scratchRoot ('win-' + [IO.Path]::GetRandomFileName())
 $source = Join-Path $build 'source'
 $stage = Join-Path $build 'player'
 $output = Join-Path $RepoRoot 'artifacts/preview'
-$archiveName = 'OpenBioShock-1.1.0-alpha-windows-x64.zip'
+$archiveName = 'OpenBioShock-1.2.0-alpha-windows-x64.zip'
 $profileBeforeBuild = $env:APPDATA
 Push-Location $RepoRoot
 try {
@@ -68,6 +68,7 @@ try {
     $notices = New-Item -Type Directory -Path (Join-Path $stage 'notices')
     Invoke-Checked $GodotConsole ($godotArgs + @('--script', (Join-Path $docs 'write-godot-notices.gd'),
         '--', (Join-Path $notices 'GODOT.txt')))
+    Copy-Item -LiteralPath (Join-Path $source 'licenses/MoonSharp.txt') -Destination (Join-Path $notices 'MOONSHARP.txt')
     $config = Get-Content -Raw (Join-Path $stage 'data_DeepSea.Game_windows_x86_64/DeepSea.Game.runtimeconfig.json') | ConvertFrom-Json
     $framework = $config.runtimeOptions.includedFrameworks | Where-Object name -eq 'Microsoft.NETCore.App'
     if (-not $framework.version) { throw 'The exported player must include the .NET runtime.' }

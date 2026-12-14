@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "id": "example.map-message",
+  "name": "Example Map Message",
+  "version": "1.0.0",
+  "on_map_loaded": "scripts/map.lua"
+}

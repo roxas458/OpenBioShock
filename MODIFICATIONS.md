@@ -131,3 +131,17 @@ Changed upstream-derived files:
 - tests/DeepSea.Tests/Program.cs
 
 Data-only mod selection, texture resource overlays, tests and packaging version. Original attribution retained.
+
+## 1.2.0-alpha — 2026-12-15
+
+Changed upstream-derived files:
+- game/Scripts/DeepSeaApp.cs
+- game/Scripts/PlayerLauncher.cs
+- packaging/windows/README-RELEASE.txt
+- scripts/package-windows.ps1
+- scripts/verify-windows-package.py
+- src/DeepSea.Core/DeepSea.Core.csproj
+- tests/DeepSea.Tests/Program.cs
+- tools/DeepSea.Inspector/Program.cs
+
+Opt-in restricted Lua map event, mod dependencies, resource inspection and package dependency verification. MoonSharp license retained. Original attribution retained.

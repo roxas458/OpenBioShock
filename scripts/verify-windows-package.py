@@ -120,6 +120,8 @@ def verify(archive, game, templates, nuget):
     sources = {
         "OpenBioShock.exe": templates / "windows_release_x86_64.exe",
         "LICENSE": ROOT / "LICENSE",
+        "notices/MOONSHARP.txt": ROOT / "licenses/MoonSharp.txt",
+        DATA + "MoonSharp.Interpreter.dll": nuget / "moonsharp/2.0.0/lib/netstandard1.6/MoonSharp.Interpreter.dll",
         "AUTHORS.md": ROOT / "AUTHORS.md",
         "THIRD_PARTY.md": ROOT / "THIRD_PARTY.md",
         "MODIFICATIONS.md": ROOT / "MODIFICATIONS.md",

@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-15: opt-in map event scripts.
 // Modified by OpenBioShock: pass active resource overlays to scene builder.
 // Modified by OpenBioShock, 2026-12-14: alpha launcher validation.
 // Modified by OpenBioShock, 2026-12-14: engine audit and reliability.
@@ -717,8 +718,29 @@ public partial class DeepSeaApp : Node3D
                  $"Remastered scenery: static={_builtLevel.RemasteredSceneryStaticCount}, skeletal={_builtLevel.RemasteredScenerySkeletalCount}");
         GD.Print($"[OpenBioShock] Managed heap: before={managedBefore / 1048576.0:F1} MiB, after={GC.GetTotalMemory(false) / 1048576.0:F1} MiB; renderer video memory={Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) / 1048576.0:F1} MiB (estimate)");
         UpdateHud();
+        RunModMapScripts();
         if (_capture is not null)
             _ = CaptureViewportAsync(_capture, data.SelectPrimaryPlayerStart(), data.Stats);
+    }
+
+    private void RunModMapScripts()
+    {
+        if (_modPlan?.AllowScripts != true) return;
+        foreach (var mod in _modPlan.ActiveMods.Take(32))
+        {
+            if (mod.ScriptPath is not string path) continue;
+            try
+            {
+                using var input = new FileStream(path, FileMode.Open, System.IO.FileAccess.Read, FileShare.Read);
+                if (input.Length > ModLua.SourceLimit) { GD.PushWarning("OpenBS mod script exceeds size limit."); continue; }
+                using var reader = new StreamReader(input);
+                var result = ModLua.Run(reader.ReadToEnd(), _currentMap, mod.Id);
+                if (result.Success && result.Message.Length > 0) GD.Print($"[OpenBS mod {mod.Id}] {result.Message}");
+                else if (!result.Success) GD.PushWarning($"[OpenBS mod {mod.Id}] {result.Message}");
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            { GD.PushWarning($"[OpenBS mod {mod.Id}] script unavailable."); }
+        }
     }
 
     private void DispatchCampaignTransition()

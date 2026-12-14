@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-15: opt-in Lua setting.
 // Modified by OpenBioShock: data-only mod manager.
 // Modified by OpenBioShock, 2026-12-14: alpha launcher validation.
 // Modified by OpenBioShock, 2026-12-14: interface and campaign reliability.
@@ -49,6 +50,7 @@ public partial class PlayerLauncher : CenterContainer
     private bool _pickingOverlay;
     private Action<string, string?, bool, ModPlan?> _start = null!;
     private ModCatalog? _catalog;
+    private readonly CheckButton _allowScripts = new() { Text = "Run trusted Lua scripts this session (experimental)" };
     private readonly List<string> _modOrder = new();
     private readonly List<string> _modRows = new();
     private readonly ItemList _modList = new() { CustomMinimumSize = new Vector2(620, 220) };
@@ -111,7 +113,7 @@ public partial class PlayerLauncher : CenterContainer
         column.AddThemeConstantOverride("separation", 7);
         panel.AddChild(column);
         AddHeading(column, "OpenBioShock", 40);
-        column.AddChild(new Label { Text = "1.1.0 Alpha | OpenBS modding preview", Modulate = Brass });
+        column.AddChild(new Label { Text = "1.2.0 Alpha | OpenBS modding preview", Modulate = Brass });
         var browseOriginal = AddFolder(column, "BioShock (2007) PC installation", false, _originalFolder, _originalStatus);
         column.AddChild(new HSeparator());
         AddFolder(column, "BioShock Remastered  ·  Optional visuals", true, _overlayFolder, _overlayStatus);
@@ -221,6 +223,7 @@ public partial class PlayerLauncher : CenterContainer
             try { Directory.CreateDirectory(ModsRoot); OS.ShellOpen(ModsRoot); }
             catch (Exception ex) { _modStatus.Text = ex.Message; }
         });
+        body.AddChild(_allowScripts);
         body.AddChild(_modStatus);
         dialog.Confirmed += SaveSelection;
         var open = new Button { Name = "ModManager", Text = "Manage mods" };
@@ -386,6 +389,6 @@ public partial class PlayerLauncher : CenterContainer
         SaveSelection();
         ApplySettings();
         Hide();
-        _start(_original, _useOverlay.ButtonPressed ? _overlay : null, _useScenery.ButtonPressed, _catalog?.Resolve(_modOrder));
+        _start(_original, _useOverlay.ButtonPressed ? _overlay : null, _useScenery.ButtonPressed, _catalog is null ? null : _catalog.Resolve(_modOrder) with { AllowScripts = _allowScripts.ButtonPressed });
     }
 }

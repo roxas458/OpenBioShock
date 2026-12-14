@@ -1,4 +1,4 @@
-# OpenBS SDK — 1.1.0 Alpha
+# OpenBS SDK — 1.2.0 Alpha
 
 This is a data-only SDK foundation for OpenBioShock, not a finished level editor or executable scripting SDK. Copy the example directory into the player user data's mods directory, using Manage mods > Open folder. Add your own PNG textures and edit mod.json.
 
@@ -20,8 +20,25 @@ Use the exact original decoded texture FullName, not a material name or filename
 
 Open the manager, enable mods and move them up/down. Later entries win conflicts; restart the game to change the active plan. The original game files are never overwritten. Mods are off until enabled. Command-line starts currently bypass the launcher mod selection.
 
-## Proposed Lua API (not implemented)
+## Dependencies and Lua API v1
 
-A future sandboxed API could provide read-only world queries, lifecycle events, resource lookups and explicitly permitted game-state operations. No Lua VM, native plugin loading or script execution is included in 1.1.0. Models, new maps, quests, dependencies, version constraints and save compatibility signatures remain future work.
+Optional manifest fields: "requires": ["base.mod"] and "on_map_loaded": "scripts/map.lua". Required mods must be enabled earlier in the load order; missing dependencies, cycles and incorrect ordering skip dependent mods. There is no auto-enable, download or version-range solver.
 
-Do not distribute commercial BioShock assets. Supply only original or appropriately licensed mod content. The SDK sample manifest intentionally contains no game assets.
+Example Lua script:
+
+```lua
+if openbs_api_version == 1 then
+    return "Loaded " .. openbs_map .. " for " .. openbs_mod_id
+end
+```
+
+Each map load creates a fresh MoonSharp interpreter for each active script (at most 32 active mods considered). Only scalar globals openbs_api_version, openbs_event, openbs_map and openbs_mod_id are exposed. A string of up to 256 characters or nil may be returned. No standard modules or CLR objects are exposed. Lua is off by default and requires explicitly enabling trusted scripts for the current launcher session. Source size is limited to 64 KiB; one coroutine resume with an instruction counter is permitted. This is in-process restriction, not a verified security sandbox: memory exhaustion, interpreter bugs and other resource risks are not ruled out. Only use trusted scripts. No persistent state, gameplay mutation or general-purpose native plugin loading.
+
+## Resource inspection
+
+```sh
+dotnet run --project tools/DeepSea.Inspector -c Release -- list-textures --map 1-Welcome.bsm --original-root PATH
+dotnet run --project tools/DeepSea.Inspector -c Release -- mod-audit --mods-root PATH --enabled base.mod,my.mod
+```
+
+The texture list includes full names, dimensions, format and export reference; it does not redistribute assets. Mod audit reports active IDs, dependency failures and texture conflicts. Model import remains a planned feature; see MODEL_IMPORT.md. Do not distribute commercial BioShock assets.

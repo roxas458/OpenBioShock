@@ -2,11 +2,11 @@
 
 An independent open-source BioShock (2007) engine project, maintained by [roxas458](https://github.com/roxas458), based on the GPL-3.0-only [Deep Sea Runtime](https://github.com/FrostySL/deep-sea-runtime).
 
-**1.1.0-alpha — Native Modding Framework & SDK.** This is an experimental engine, not a complete recreation of the campaign.
+**1.2.0-alpha — Advanced Modding & Lua Integration.** This is an experimental engine, not a complete recreation of the campaign.
 
 ## Modding
 
-Experimental data-only PNG resource overrides, mod order and conflict reporting are available in the 1.1.0 source. See [modding documentation](docs/MODDING.md) and [OpenBS SDK](sdk/README.md). Lua execution and new maps/models are not implemented.
+Experimental PNG resource overrides, dependency-aware mod order, conflict reporting and an opt-in restricted Lua map event are available in the 1.2.0 source. See [modding documentation](docs/MODDING.md) and [OpenBS SDK](sdk/README.md). Lua runs in-process, not in a verified security sandbox; use trusted scripts only. New maps/models are not implemented.
 
 ## Source layout
 
@@ -33,7 +33,7 @@ pwsh -File scripts/bootstrap.ps1
 pwsh -File scripts/build.ps1
 ```
 
-On Windows x64, create the experimental player with `pwsh -File scripts/package-windows.ps1`. The output is `artifacts/preview/OpenBioShock-1.1.0-alpha-windows-x64.zip` plus its SHA-256. Extract the entire archive and run OpenBioShock.exe. The 0.9.0 Windows and Linux builds passed 617 synthetic tests and both exports succeeded. The 1.0.0-alpha prerelease was published after audited exports and headless launcher checks. 1.1.0 builds are pending. Retail playability remains unverified.
+On Windows x64, create the experimental player with `pwsh -File scripts/package-windows.ps1`. The output is `artifacts/preview/OpenBioShock-1.2.0-alpha-windows-x64.zip` plus its SHA-256. Extract the entire archive and run OpenBioShock.exe. The 0.9.0 Windows and Linux builds passed 617 synthetic tests and both exports succeeded. The 1.0.0-alpha prerelease was published after audited exports and headless launcher checks. 1.1.0 passed 627 synthetic tests on each OS, both audited exports and headless launcher checks. 1.2.0 builds are pending. Retail playability remains unverified.
 
 Latest published experimental downloads: [GitHub Releases](https://github.com/roxas458/OpenBioShock/releases). Remastered visuals are optional and disabled by default in new launcher configurations.
 

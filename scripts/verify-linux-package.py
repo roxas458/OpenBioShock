@@ -40,6 +40,8 @@ for entry in ET.parse(pack / "data/RuntimeList.xml").getroot().findall("File"):
     source = pack / entry.attrib["Path"]
     target = configs[0].parent / source.name
     pck.require(target.is_file() and digest(target) == digest(source), f"Runtime input mismatch: {source.name}")
+pck.require(digest(configs[0].parent / "MoonSharp.Interpreter.dll") == digest(nuget / "moonsharp/2.0.0/lib/netstandard1.6/MoonSharp.Interpreter.dll"), "MoonSharp runtime mismatch")
+pck.require(digest(stage / "notices/MOONSHARP.txt") == digest(game.parent / "licenses/MoonSharp.txt"), "MoonSharp license mismatch")
 for name in ("LICENSE", "AUTHORS.md", "THIRD_PARTY.md", "MODIFICATIONS.md"):
     pck.require(digest(stage / name) == digest(game.parent / name), f"Source notice mismatch: {name}")
 for name in ("LICENSE", "THIRD-PARTY-NOTICES"):

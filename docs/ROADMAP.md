@@ -14,3 +14,7 @@ Publish a technical prerelease after automated build and launcher gates. Retail 
 ## 1.1.0 Alpha
 
 Initial data-only texture overlay SDK and launcher manager. Next: verify on retail files, expand resource coverage, add dependency metadata and design a sandboxed scripting API. No complete Lua runtime or map editor yet.
+
+## 1.2.0 Alpha
+
+Ordered dependencies, opt-in Lua map-load event, metadata inspector and SDK examples. Next gates: successful desktop builds, on-device tests with original BioShock (2007), texture replacement and script logs. Model importing remains a design, not an implemented feature. Expand APIs only after validating game state and script resource limits.

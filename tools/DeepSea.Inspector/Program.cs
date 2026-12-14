@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-15: mod and texture inspector commands.
 // Modified by OpenBioShock, 2026-12-14: campaign compatibility audit entry point.
 using System.Numerics;
 using DeepSea.Packages;
@@ -15,6 +16,17 @@ internal static class Program
             return 0;
         }
 
+        if (cmd == "mod-audit")
+        {
+            string? root = GetArg(args, "--mods-root");
+            if (root is null) { Console.Error.WriteLine("Specify --mods-root."); return 1; }
+            var catalog = ModCatalog.Discover(root);
+            var order = (GetArg(args, "--enabled") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries);
+            var plan = catalog.Resolve(order);
+            Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new { Mods = catalog.Mods.Select(m => new { m.Id, m.Name, m.Version, m.Requires, TextureCount = m.Textures.Count, HasScript = m.ScriptPath is not null }), catalog.Diagnostics, Active = plan.ActiveMods.Select(m => m.Id), plan.Conflicts }, new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+            return catalog.Diagnostics.Count == 0 && plan.Conflicts.Count == 0 ? 0 : 1;
+        }
+
         string? originalRoot = GamePaths.FindOriginalRoot(GetArg(args, "--original-root"));
         if (originalRoot is null || !Directory.Exists(Path.Combine(originalRoot, "Content", "Maps")))
         {
@@ -27,6 +39,16 @@ internal static class Program
 
         switch (cmd)
         {
+            case "list-textures":
+                {
+                    string map = GetArg(args, "--map") ?? "1-Welcome.bsm";
+                    string? match = BsmLevelLoader.DiscoverCampaignMaps(originalRoot).FirstOrDefault(m => string.Equals(m, map, StringComparison.OrdinalIgnoreCase));
+                    if (match is null) { Console.Error.WriteLine("Unknown campaign map."); return 1; }
+                    var bulk = TryLoadCatalog(Path.Combine(originalRoot, "Content", "BulkContent", "Catalog.bdc"));
+                    var level = BsmLevelLoader.LoadMap(Path.Combine(originalRoot, "Content", "Maps", match), bulk, null, decodeTextures: true);
+                    Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(level.Textures.Values.OrderBy(t => t.FullName, StringComparer.OrdinalIgnoreCase).Select(t => new { t.FullName, t.Width, t.Height, Format = t.Format.ToString(), t.ExportRef }), new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+                    return 0;
+                }
             case "campaign-audit":
                 return CampaignCompatibility.Run(originalRoot, args.Contains("--decode-textures"), args.Contains("--strict-scripts"));
 
@@ -330,7 +352,7 @@ internal static class Program
     private static void PrintHelp()
     {
         Console.WriteLine("Usage: OpenBioShock inspector <command> [map.bsm] [options]");
-        Console.WriteLine("Commands: campaign-audit [--decode-textures] [--strict-scripts], list-maps, inspect, audit-geometry, test-maps, scan-actions, audit, diagnose, dump-shaders, inspect-phase2, test-phase2");
+        Console.WriteLine("Commands: mod-audit --mods-root PATH [--enabled id,id], list-textures [--map NAME], campaign-audit [--decode-textures] [--strict-scripts], list-maps, inspect, audit-geometry, test-maps, scan-actions, audit, diagnose, dump-shaders, inspect-phase2, test-phase2");
         Console.WriteLine("Options: --original-root <path>, --remastered-root <path>, --texture-mode original, --no-remastered-textures, --all, --details, --metadata-only");
     }
 
