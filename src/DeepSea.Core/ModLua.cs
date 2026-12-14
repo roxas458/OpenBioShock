@@ -9,7 +9,7 @@ public static class ModLua
 {
     public const int ApiVersion = 1;
     public const int SourceLimit = 65536;
-    public static ModLuaResult Run(string source, string map, string modId)
+    public static ModLuaResult Run(string source, string map, string modId, string eventName = "map_loaded")
     {
         if (source.Length > SourceLimit) return new(false, "Script exceeds source limit.");
         try
@@ -17,7 +17,7 @@ public static class ModLua
             var script = new Script(CoreModules.None);
             // No CLR objects, filesystem, networking, loaders or standard libraries are exposed.
             script.Globals["openbs_api_version"] = DynValue.NewNumber(ApiVersion);
-            script.Globals["openbs_event"] = DynValue.NewString("map_loaded");
+            script.Globals["openbs_event"] = DynValue.NewString(eventName);
             script.Globals["openbs_map"] = DynValue.NewString(map);
             script.Globals["openbs_mod_id"] = DynValue.NewString(modId);
             var coroutine = script.CreateCoroutine(script.LoadString(source));

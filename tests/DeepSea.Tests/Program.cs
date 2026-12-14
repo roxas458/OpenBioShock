@@ -214,6 +214,7 @@ internal static class Program
         EngineAuditTests.Run(Check);
         ModCatalogTests.Run(Check);
         AdvancedModTests.Run(Check);
+        ModAssetTests.Run(Check);
         InstallPreflightTests.Run(Check);
         CutsceneScriptTests.RunUnit(Check);
         Wave2PlaythroughTests.RunUnit(Check);

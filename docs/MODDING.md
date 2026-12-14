@@ -1,4 +1,4 @@
-# Modding OpenBS 1.2.0 Alpha
+# Modding OpenBS 1.3.0 Alpha
 
 OpenBS 1.1.0 introduced experimental PNG replacements for decoded textures in the main level material factory. The original BioShock 2007 installation is required; Remastered visuals remain optional. Mods are stored under user://mods and can be opened from Manage mods in the launcher. Each folder needs mod.json.
 
@@ -6,4 +6,6 @@ OpenBS 1.1.0 introduced experimental PNG replacements for decoded textures in th
 
 See [SDK](../sdk/README.md) for the manifest, examples, inspector commands and API. The renderer falls back to original/selected overlay textures when a replacement cannot be loaded. Conflicts are reported in the manager (up to eight messages shown); last successfully loaded mod wins. The manager preserves order in launcher.cfg. Only the main level material factory is connected, not every independent rendering path. Existing texture decode is not skipped; there is no claimed memory saving.
 
-Synthetic tests cover discovery, unsafe paths, duplicate IDs, ordering, conflicts, PNG header limits, dependency rejection, basic Lua behavior and instruction-budget rejection. The existing exported launcher smoke test checks basic startup but not rendering a retail texture replacement. Real-game visual tests, models, map/quest authoring and broader gameplay scripting remain pending. The resource inspector lists texture metadata without exporting assets.
+Synthetic tests cover discovery, unsafe paths, duplicate IDs, ordering, conflicts, PNG header limits, dependency rejection, basic Lua behavior and instruction-budget rejection. The existing exported launcher smoke test checks basic startup but not rendering a retail texture replacement. Real-game visual tests, model replacement, map/quest authoring and broader gameplay scripting remain pending. The resource inspector lists texture metadata without exporting assets.
+
+1.3.0 connects a restricted self-contained GLB decorative importer, basic numeric PBR materials, PCM WAV fallback effect overrides, a searchable mod metadata list, save signatures and an opt-in save_loaded Lua event. See SDK for limits. These features remain experimental and do not resolve reported game performance or audio glitches. No retail assets were used in CI; test local data without uploading proprietary resources.

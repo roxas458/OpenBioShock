@@ -1,3 +1,4 @@
+// Modified by OpenBioShock: optional PCM WAV effect overrides.
 // Modified by OpenBioShock, 2026-12-14: engine audit and reliability.
 // Modified by OpenBioShock, 2026-12-14: cross-platform optimization.
 using System.Buffers.Binary;
@@ -897,6 +898,26 @@ public partial class AudioManager : Node
         _diaryIndex++;
         PlayVoiceSample(sample);
         return $"Playing Audio Diary: {FsbAudioCatalog.NormalizeSampleKey(sample.SampleName)}";
+    }
+
+    public void SetModSounds(ModPlan? plan)
+    {
+        if (plan is null || plan.Sounds.Count == 0) return;
+        // Only existing local fallback effect slots; no changes to authored radio or music.
+        foreach (var (key, path) in plan.Sounds.Take(16))
+        {
+            if (!_sfxBank.ContainsKey(key)) continue;
+            try
+            {
+                if (new FileInfo(path).Length > ModAssetRules.MaxWavBytes) continue;
+                byte[] bytes = System.IO.File.ReadAllBytes(path);
+                if (!ModAssetRules.ValidWav(bytes)) continue;
+                var stream = AudioStreamWav.LoadFromBuffer(bytes);
+                if (stream is not null) _sfxBank[key] = stream;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+            { GD.PushWarning("OpenBS sound override could not be loaded: " + key); }
+        }
     }
 
     public void PlaySfx(string name)

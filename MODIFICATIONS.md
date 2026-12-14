@@ -145,3 +145,16 @@ Changed upstream-derived files:
 - tools/DeepSea.Inspector/Program.cs
 
 Opt-in restricted Lua map event, mod dependencies, resource inspection and package dependency verification. MoonSharp license retained. Original attribution retained.
+
+## 1.3.0-alpha — 2026-12-15
+
+Changed upstream-derived files:
+- game/Scripts/AudioManager.cs
+- game/Scripts/DeepSeaApp.cs
+- game/Scripts/PlayerLauncher.cs
+- packaging/windows/README-RELEASE.txt
+- scripts/package-windows.ps1
+- src/DeepSea.Core/GameplayState.cs
+- tests/DeepSea.Tests/Program.cs
+
+Decorative GLB props, PCM WAV overrides, mod-aware saves, asset inventory and version branding. Upstream attribution retained.

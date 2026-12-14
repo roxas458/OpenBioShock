@@ -52,6 +52,68 @@
       "type": "string",
       "maxLength": 240,
       "pattern": "^[^\\\\:]+\\.[lL][uU][aA]$"
+    },
+    "on_save_loaded": {
+      "type": "string",
+      "maxLength": 240,
+      "pattern": "^[^\\\\:]+\\.[lL][uU][aA]$"
+    },
+    "props": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "required": [
+          "map",
+          "file",
+          "x",
+          "y",
+          "z"
+        ],
+        "properties": {
+          "map": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "file": {
+            "type": "string",
+            "maxLength": 240,
+            "pattern": "\\.[gG][lL][bB]$"
+          },
+          "x": {
+            "type": "number",
+            "minimum": -10000,
+            "maximum": 10000
+          },
+          "y": {
+            "type": "number",
+            "minimum": -10000,
+            "maximum": 10000
+          },
+          "z": {
+            "type": "number",
+            "minimum": -10000,
+            "maximum": 10000
+          },
+          "scale": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 10
+          }
+        }
+      }
+    },
+    "sounds": {
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 240,
+        "pattern": "\\.[wW][aA][vV]$"
+      }
     }
   }
 }

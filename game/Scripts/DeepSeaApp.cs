@@ -1,3 +1,4 @@
+// Modified by OpenBioShock: decorative assets, mod-aware saves and save events.
 // Modified by OpenBioShock, 2026-12-15: opt-in map event scripts.
 // Modified by OpenBioShock: pass active resource overlays to scene builder.
 // Modified by OpenBioShock, 2026-12-14: alpha launcher validation.
@@ -201,6 +202,7 @@ public partial class DeepSeaApp : Node3D
         _audio = new AudioManager { Name = "AudioManager" };
         AddChild(_audio);
         _audio.Initialize(_originalRoot);
+        _audio.SetModSounds(_modPlan);
 
         _player = new PlayerController { Name = "Player" };
         _player.FootstepTriggered += () =>
@@ -373,6 +375,7 @@ public partial class DeepSeaApp : Node3D
 
         _builtLevel = nextLevel;
         AddChild(_builtLevel.Root);
+        ModSceneAssets.Attach(_builtLevel.Root, _currentMap, _modPlan);
 
         _worldRuntime = new WorldRuntimeController(
             data, _builtLevel.Root, _builtLevel.ActorNodes,
@@ -723,18 +726,18 @@ public partial class DeepSeaApp : Node3D
             _ = CaptureViewportAsync(_capture, data.SelectPrimaryPlayerStart(), data.Stats);
     }
 
-    private void RunModMapScripts()
+    private void RunModMapScripts(string eventName = "map_loaded")
     {
         if (_modPlan?.AllowScripts != true) return;
         foreach (var mod in _modPlan.ActiveMods.Take(32))
         {
-            if (mod.ScriptPath is not string path) continue;
+            if ((eventName == "save_loaded" ? mod.SaveLoadedScript : mod.ScriptPath) is not string path) continue;
             try
             {
                 using var input = new FileStream(path, FileMode.Open, System.IO.FileAccess.Read, FileShare.Read);
                 if (input.Length > ModLua.SourceLimit) { GD.PushWarning("OpenBS mod script exceeds size limit."); continue; }
                 using var reader = new StreamReader(input);
-                var result = ModLua.Run(reader.ReadToEnd(), _currentMap, mod.Id);
+                var result = ModLua.Run(reader.ReadToEnd(), _currentMap, mod.Id, eventName);
                 if (result.Success && result.Message.Length > 0) GD.Print($"[OpenBS mod {mod.Id}] {result.Message}");
                 else if (!result.Success) GD.PushWarning($"[OpenBS mod {mod.Id}] {result.Message}");
             }
@@ -1439,6 +1442,8 @@ public partial class DeepSeaApp : Node3D
         _player.InputLocked = _debugMenu.Visible || (_worldRuntime?.CutsceneDirector.IsPlayerInputLocked ?? false);
     }
 
+    private string CurrentModSignature => _modPlan?.Signature ?? ModAssetRules.Signature([], false);
+
     private void SaveQuickSave()
     {
         if (_worldRuntime is null) return;
@@ -1450,7 +1455,7 @@ public partial class DeepSeaApp : Node3D
         try
         {
             var save = _worldRuntime.CaptureSave(_currentMap, _player.GlobalPosition, _player.Yaw, _player.Pitch, _enemyManager?.GetDefeatedIds());
-            QuickSaveStore.Write(QuickSavePath, save);
+            QuickSaveStore.Write(QuickSavePath, save with { OpenBsModSignature = CurrentModSignature });
             _audio.PlaySfx("save");
             ShowToast($"Quicksave written ({_currentMap})");
         }
@@ -1471,6 +1476,16 @@ public partial class DeepSeaApp : Node3D
         {
             var save = QuickSaveStore.Read(QuickSavePath, out bool recovered);
             if (save is null) { ShowToast("Quicksave and backup are unreadable."); return; }
+            if (save.OpenBsModSignature is string signature && signature != CurrentModSignature)
+            {
+                ShowToast("Quicksave uses a different mod order/version or script setting.");
+                return;
+            }
+            if (save.OpenBsModSignature is null && (_modPlan?.ActiveMods.Count ?? 0) > 0)
+            {
+                ShowToast("Legacy save has no mod signature; disable mods before loading.");
+                return;
+            }
             if (recovered) GD.Print("[OpenBioShock] Restoring previous valid quicksave backup.");
             if (!string.Equals(save.MapName, _currentMap, StringComparison.OrdinalIgnoreCase))
             {
@@ -1482,6 +1497,7 @@ public partial class DeepSeaApp : Node3D
                     return;
                 }
                 LoadMap(map, pendingRestore: save);
+                RunModMapScripts("save_loaded");
                 ShowToast(recovered ? "Previous quicksave recovered" : $"Quickloaded ({save.MapName})");
             }
             else if (_worldRuntime is not null)
@@ -1495,6 +1511,7 @@ public partial class DeepSeaApp : Node3D
                 _worldRuntime.RestoreSave(save);
                 _enemyManager?.RestoreDefeated(save.DefeatedEnemies);
                 SyncRestoredViewModel();
+                RunModMapScripts("save_loaded");
                 _audio.PlaySfx("save");
                 ShowToast(recovered ? "Previous quicksave recovered" : $"Quickloaded ({save.MapName})");
             }

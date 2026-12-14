@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0-alpha
+- Confirmed 1.2.0 builds and 641 synthetic tests per desktop OS.
+- Added restricted static GLB decorative placements and basic PBR materials.
+- Added bounded PCM WAV fallback effect overrides.
+- Added save_loaded Lua event and ordered mod/version signature checks for quicksaves.
+- Added searchable mod metadata inventory and extended SDK schema.
+- Added 10 synthetic checks. Native GLB and WAV import, retail testing, and reported performance/audio issues remain unverified/unresolved.
+
 ## 1.2.0-alpha
 - Confirmed 1.1.0 desktop builds, 627 synthetic tests per OS and launcher smoke tests.
 - Added ordered required-mod dependency checks and diagnostic reporting.

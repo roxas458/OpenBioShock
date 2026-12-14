@@ -1,3 +1,4 @@
+// Modified by OpenBioShock: searchable mod asset inventory.
 // Modified by OpenBioShock, 2026-12-15: opt-in Lua setting.
 // Modified by OpenBioShock: data-only mod manager.
 // Modified by OpenBioShock, 2026-12-14: alpha launcher validation.
@@ -113,7 +114,7 @@ public partial class PlayerLauncher : CenterContainer
         column.AddThemeConstantOverride("separation", 7);
         panel.AddChild(column);
         AddHeading(column, "OpenBioShock", 40);
-        column.AddChild(new Label { Text = "1.2.0 Alpha | OpenBS modding preview", Modulate = Brass });
+        column.AddChild(new Label { Text = "1.3.0 Alpha | OpenBS asset preview", Modulate = Brass });
         var browseOriginal = AddFolder(column, "BioShock (2007) PC installation", false, _originalFolder, _originalStatus);
         column.AddChild(new HSeparator());
         AddFolder(column, "BioShock Remastered  ·  Optional visuals", true, _overlayFolder, _overlayStatus);
@@ -223,6 +224,24 @@ public partial class PlayerLauncher : CenterContainer
             try { Directory.CreateDirectory(ModsRoot); OS.ShellOpen(ModsRoot); }
             catch (Exception ex) { _modStatus.Text = ex.Message; }
         });
+        var inventory = new ItemList { CustomMinimumSize = new Vector2(620, 160) };
+        var filter = new LineEdit { PlaceholderText = "Filter selected mod resources" };
+        void ShowResources()
+        {
+            inventory.Clear();
+            if (Selected() is not string id || _catalog?.Mods.FirstOrDefault(m => m.Id == id) is not OpenBsMod mod) return;
+            var rows = mod.Textures.Keys.Select(k => "Texture: " + k)
+                .Concat(mod.Sounds.Keys.Select(k => "Sound: " + k))
+                .Concat(mod.Props.Select(p => "Model: " + p.Map + " / " + Path.GetFileName(p.Path)))
+                .Concat(mod.ScriptPath is null ? Array.Empty<string>() : new[] {"Lua: map_loaded"})
+                .Concat(mod.SaveLoadedScript is null ? Array.Empty<string>() : new[] {"Lua: save_loaded"})
+                .Concat(mod.Requires.Select(k => "Requires: " + k));
+            foreach (string row in rows.Where(row => row.Contains(filter.Text, StringComparison.OrdinalIgnoreCase))) inventory.AddItem(row);
+        }
+        filter.TextChanged += _ => ShowResources();
+        _modList.ItemSelected += _ => ShowResources();
+        body.AddChild(filter);
+        body.AddChild(inventory);
         body.AddChild(_allowScripts);
         body.AddChild(_modStatus);
         dialog.Confirmed += SaveSelection;
@@ -256,8 +275,9 @@ public partial class PlayerLauncher : CenterContainer
             _modList.AddItem((_modOrder.Contains(mod.Id) ? "[ON] " : "[OFF] ") + mod.Name + " " + mod.Version + " (" + mod.Id + ")");
         }
         if (selected is not null && _modRows.IndexOf(selected) is int index && index >= 0) _modList.Select(index);
-        var messages = _catalog.Diagnostics.Concat(_catalog.Resolve(_modOrder).Conflicts).Take(8).ToArray();
-        _modStatus.Text = messages.Length == 0 ? $"{_modOrder.Count} enabled; no detected conflicts." : string.Join("\n", messages);
+        var plan = _catalog.Resolve(_modOrder);
+        var messages = _catalog.Diagnostics.Concat(plan.Conflicts).Take(8).ToArray();
+        _modStatus.Text = messages.Length == 0 ? $"{plan.ActiveMods.Count} active / {_modOrder.Count} enabled; no detected conflicts." : string.Join("\n", messages);
         SaveSelection();
     }
 

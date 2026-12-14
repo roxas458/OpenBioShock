@@ -62,6 +62,7 @@ public sealed record PlayerSaveState(
     IReadOnlyList<ScriptedPropSnapshot>? ScriptedProps = null,
     IReadOnlyList<SetpiecePoseSnapshot>? SetpiecePoses = null)
 {
+    public string? OpenBsModSignature { get; init; }
     public IReadOnlyList<string>? DisabledTriggers { get; init; }
     public IReadOnlyList<string>? DisabledVolumes { get; init; }
     public IReadOnlyList<string>? EnabledVolumes { get; init; }
