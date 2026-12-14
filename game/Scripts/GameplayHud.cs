@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: engine audit and reliability.
 // Modified by OpenBioShock, 2026-12-14: interface and campaign reliability.
 using DeepSea.Core;
 using Godot;
@@ -137,7 +138,8 @@ public partial class GameplayHud : Control
     public void UpdateVitals(PlayerState player)
     {
         SetVitals(player.Health, player.MaxHealth, player.Eve, player.MaxEve);
-        _supplies.Text = $"Medkits {player.MedKits}  ·  EVE {player.EveHypos}  ·  ${player.Dollars}";
+        string supplies = $"Medkits {player.MedKits}  ·  EVE {player.EveHypos}  ·  ${player.Dollars}";
+        if (_supplies.Text != supplies) _supplies.Text = supplies;
     }
 
     public void SetObjective(string? text, bool completed = false)

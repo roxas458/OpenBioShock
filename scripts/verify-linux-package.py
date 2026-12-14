@@ -1,6 +1,10 @@
 """Check Linux preview executable, runtime, exact PCK inventory and notices."""
 import importlib.util
 import json
+import hashlib
+import os
+import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 import struct
 import sys
@@ -25,6 +29,23 @@ for name in ("DeepSea.Game.dll", "DeepSea.Core.dll", "DeepSea.Packages.dll", "li
     pck.require((configs[0].parent / name).is_file(), f"Missing runtime file: {name}")
 for name in ("LICENSE", "AUTHORS.md", "THIRD_PARTY.md", "MODIFICATIONS.md", "README-RELEASE.txt", "notices/GODOT.txt", "notices/DOTNET-LICENSE.txt", "notices/DOTNET-THIRD-PARTY-NOTICES.txt"):
     pck.require((stage / name).stat().st_size > 0, f"Missing notice: {name}")
+# Verify runtime input bytes, rather than only testing for a few filenames.
+framework, = runtime["includedFrameworks"]
+nuget = Path(os.environ.get("NUGET_PACKAGES", pck.ROOT / "tmp/toolchain/packages"))
+pack = nuget / "microsoft.netcore.app.runtime.linux-x64" / framework["version"]
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").digest()
+for entry in ET.parse(pack / "data/RuntimeList.xml").getroot().findall("File"):
+    source = pack / entry.attrib["Path"]
+    target = configs[0].parent / source.name
+    pck.require(target.is_file() and digest(target) == digest(source), f"Runtime input mismatch: {source.name}")
+for name in ("LICENSE", "AUTHORS.md", "THIRD_PARTY.md", "MODIFICATIONS.md"):
+    pck.require(digest(stage / name) == digest(game.parent / name), f"Source notice mismatch: {name}")
+for name in ("LICENSE", "THIRD-PARTY-NOTICES"):
+    pck.require(digest(stage / f"notices/DOTNET-{name}.txt") == digest(pack / f"{name}.TXT"), f".NET notice mismatch: {name}")
+readme = (stage / "README-RELEASE.txt").read_text()
+pck.require(re.search(r"Source for this build: [^\n]*[0-9a-f]{40}\b", readme), "Missing source revision")
 for path in stage.rglob("*"):
     pck.require(not path.is_symlink() and path.suffix.lower() not in {".bsm", ".blk", ".bdc", ".fsb", ".bik", ".ibf", ".u"}, f"Unexpected retail resource or link: {path.name}")
 print("Linux ELF, runtime, PCK and notice checks passed.")

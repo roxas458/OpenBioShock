@@ -2,3 +2,7 @@
 
 0.3.2: root source restructuring, visible branding, compile and export verification.
 Next: validate the Windows artifact, launch with local original game data, then evaluate deeper namespace migration and campaign compatibility.
+
+## 0.9.0 → 1.0 Alpha
+
+Require successful Windows/Linux 0.9.x builds, on-device launch, original game-data audits, and recorded campaign playtests. See [acceptance gates](ALPHA_ACCEPTANCE.md). Do not label full campaign support until evidenced.

@@ -6,18 +6,26 @@ public sealed class CampaignTransitionQueue
     private string? _pending;
     private bool _dispatched;
     public long Generation { get; private set; }
+    public long Ticket { get; private set; }
+
+    public void CancelPending()
+    {
+        Ticket++;
+        _pending = null;
+        _dispatched = false;
+    }
 
     public void BeginWorld()
     {
         Generation++;
-        _pending = null;
-        _dispatched = false;
+        CancelPending();
     }
 
     public bool Request(long generation, string? destination)
     {
         if (generation != Generation || _pending is not null || _dispatched ||
             string.IsNullOrWhiteSpace(destination)) return false;
+        Ticket++;
         _pending = destination;
         return true;
     }
@@ -29,9 +37,9 @@ public sealed class CampaignTransitionQueue
         return _pending;
     }
 
-    public bool Consume(long generation, string destination)
+    public bool Consume(long generation, string destination, long? ticket = null)
     {
-        if (generation != Generation || !_dispatched ||
+        if (generation != Generation || (ticket.HasValue && ticket.Value != Ticket) || !_dispatched ||
             !string.Equals(_pending, destination, StringComparison.Ordinal)) return false;
         _pending = null;
         _dispatched = false;

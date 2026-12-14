@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: engine audit and reliability.
 // Modified by OpenBioShock, 2026-12-14: cross-platform optimization.
 using System.Buffers.Binary;
 using System.IO.Compression;
@@ -103,6 +104,13 @@ public sealed class UnrealPackage
             _virtualLimit = _fileBytes.Length;
         }
 
+        // Reject malformed table metadata before allocating lists or reading table slices.
+        ValidateTable(nameCount, nameOffset, 11, _virtualLimit);
+        ValidateTable(importCount, importOffset, 19, _virtualLimit);
+        ValidateTable(exportCount, exportOffset, 28, _virtualLimit);
+        if ((nameCount > 0 && importOffset < nameOffset) || (importCount > 0 && exportOffset < importOffset))
+            throw new InvalidDataException("Invalid package table order.");
+
         // Read Name, Import, Export tables from the virtual stream
         var names = new List<string>(nameCount);
         var nameBytes = ReadVirtual(nameOffset, Math.Max(0, importOffset - nameOffset));
@@ -133,7 +141,7 @@ public sealed class UnrealPackage
 
         var exports = new List<ExportEntry>(exportCount);
         // Export table extends from exportOffset to end of table; read a generous slice up to _virtualLimit
-        int exportMaxLen = Math.Min(_virtualLimit - exportOffset, Math.Max(65536, exportCount * 64));
+        int exportMaxLen = (int)Math.Min(_virtualLimit - exportOffset, Math.Max(65536L, (long)exportCount * 64));
         var exportBytes = ReadVirtual(exportOffset, exportMaxLen);
         var er = new UnrealReader(exportBytes);
         for (int i = 0; i < exportCount; i++)
@@ -153,11 +161,18 @@ public sealed class UnrealPackage
         Exports = exports;
     }
 
+    internal static void ValidateTable(int count, int offset, int minimumEntrySize, int limit)
+    {
+        if (count < 0 || offset < 0 || offset > limit || minimumEntrySize <= 0 ||
+            (long)count * minimumEntrySize > limit - offset)
+            throw new InvalidDataException("Invalid package table bounds.");
+    }
+
     public byte[] ReadVirtual(int offset, int count)
     {
-        if (count == 0) return Array.Empty<byte>();
         if (offset < 0 || count < 0 || offset > _virtualLimit || count > _virtualLimit - offset)
             throw new InvalidDataException($"Virtual read out of range: off={offset}, count={count}, limit={_virtualLimit}");
+        if (count == 0) return Array.Empty<byte>();
 
         if (_chunkOffsets is null)
         {

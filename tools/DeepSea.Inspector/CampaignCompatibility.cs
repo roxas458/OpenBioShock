@@ -36,8 +36,8 @@ internal static class CampaignCompatibility
                     SkeletalMeshes = level.SkeletalMeshes.Count, Materials = level.Materials.Count,
                     DecodedTextures = level.Textures.Count, SoundZones = level.SoundZones.Count,
                     PlayerStarts = level.PlayerStarts.Count, Scripts = level.ScriptGraph.Scripts.Count,
-                    Actions = actions.Length, SupportedActions = actions.Count(n => LevelScriptRuntime.SupportsAction(n.ClassName)),
-                    UnsupportedActionCount = actions.Count(n => !LevelScriptRuntime.SupportsAction(n.ClassName)), UnsupportedActions = unsupported
+                    Actions = actions.Length, SupportedActions = actions.Length - unsupported.Sum(x => x.Count),
+                    UnsupportedActionCount = unsupported.Sum(x => x.Count), UnsupportedActions = unsupported
                 });
             }
             catch (Exception ex) when (ex is not OutOfMemoryException and not OperationCanceledException)

@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: engine audit and reliability.
 // Modified by OpenBioShock, 2026-12-14: cross-platform optimization.
 using System.Buffers.Binary;
 using DeepSea.Core;
@@ -56,6 +57,8 @@ public partial class AudioManager : Node
     private readonly List<Task> _pendingDecodes = new();
     private readonly System.Threading.SemaphoreSlim _decodeSlots = new(2, 2);
     private bool _exiting;
+    private long _mapAudioGeneration;
+    private const int OptionalDecodeLimit = 64;
     private bool _busesInitialized;
     private bool _acousticsUpdatedThisFrame;
 
@@ -233,6 +236,7 @@ public partial class AudioManager : Node
 
     public void OnMapLoaded(string mapName, UnrealPackage? mapPackage = null, string? localizedMapPath = null)
     {
+        _mapAudioGeneration++;
         _currentChapter = mapName.Length > 0 && char.IsDigit(mapName[0]) ? mapName[0].ToString() : "1";
         _currentAmbientKey = "";
         _currentMusicKey = "";
@@ -1105,8 +1109,10 @@ public partial class AudioManager : Node
 
     private void DecodeAndPlayAsync(FsbSampleInfo sample, AudioStreamPlayer player, bool loop, int maxSeconds)
     {
+        long generation = _mapAudioGeneration;
         DecodeAndPlayAsync(sample, stream =>
         {
+            if (_exiting || generation != _mapAudioGeneration || !GodotObject.IsInstanceValid(player)) return;
             player.Stream = stream;
             player.Play();
         }, loop, maxSeconds);
@@ -1125,6 +1131,8 @@ public partial class AudioManager : Node
         }
 
         _pendingDecodes.RemoveAll(task => task.IsCompleted);
+        // Shed optional sounds under load; tracked scene/radio completion callbacks are not capped here.
+        if (decodeFailed is null && _pendingDecodes.Count >= OptionalDecodeLimit) return Task.CompletedTask;
         var playback = DecodeStreamAsync(sample, play, cacheKey, loop, maxSeconds, decodeFailed);
         _pendingDecodes.Add(playback);
         return playback;

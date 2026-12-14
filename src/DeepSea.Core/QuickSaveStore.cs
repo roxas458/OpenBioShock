@@ -11,10 +11,14 @@ public static class QuickSaveStore
     public static bool IsValid(PlayerSaveState? save) =>
         save is not null && !string.IsNullOrWhiteSpace(save.MapName) &&
         save.MapName.EndsWith(".bsm", StringComparison.OrdinalIgnoreCase) &&
+        save.MapName.Length <= 255 && !save.MapName.Any(char.IsControl) &&
         save.MapName.IndexOfAny(['/', '\\', ':']) < 0 &&
         float.IsFinite(save.PosX) && float.IsFinite(save.PosY) && float.IsFinite(save.PosZ) &&
         float.IsFinite(save.Yaw) && float.IsFinite(save.Pitch) &&
         float.IsFinite(save.Health) && float.IsFinite(save.Eve) &&
+        save.Health >= 0f && save.Eve >= 0f &&
+        save.MedKits >= 0 && save.EveHypos >= 0 && save.Dollars >= 0 && save.Adam >= 0 &&
+        save.PistolMag >= 0 && save.PistolReserve >= 0 &&
         save.UnlockedDoors is not null && save.OpenedDoors is not null &&
         save.CollectedPickups is not null && save.TriggeredOnceZones is not null;
 

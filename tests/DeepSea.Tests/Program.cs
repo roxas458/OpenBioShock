@@ -211,6 +211,7 @@ internal static class Program
         InterfaceSaveTests.Run(Check);
         CampaignReliabilityTests.Run(Check);
         ResourceCacheTests.Run(Check);
+        EngineAuditTests.Run(Check);
         InstallPreflightTests.Run(Check);
         CutsceneScriptTests.RunUnit(Check);
         Wave2PlaythroughTests.RunUnit(Check);

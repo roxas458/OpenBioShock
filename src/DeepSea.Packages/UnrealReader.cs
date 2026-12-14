@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: engine audit and reliability.
 using System.Buffers.Binary;
 using System.Numerics;
 using System.Text;
@@ -30,7 +31,7 @@ public struct UnrealReader
 
     public ReadOnlySpan<byte> ReadSpan(int count)
     {
-        if (count < 0 || Position + count > _buffer.Length)
+        if (count < 0 || Position < 0 || Position > _buffer.Length || count > _buffer.Length - Position)
             throw new InvalidDataException($"Read out of bounds: pos={Position}, count={count}, len={_buffer.Length}");
         var span = _buffer.Span.Slice(Position, count);
         Position += count;
@@ -75,6 +76,7 @@ public struct UnrealReader
         if (len == 0) return string.Empty;
         if (len < 0)
         {
+            if (len < -1_048_576) throw new InvalidDataException($"FString length exceeds limit: {len}");
             int chars = -len;
             var raw = ReadSpan(chars * 2);
             return Encoding.Unicode.GetString(raw).TrimEnd('\0');
@@ -100,7 +102,7 @@ public struct UnrealReader
 
     public void Skip(int count)
     {
-        if (count < 0 || Position + count > _buffer.Length)
+        if (count < 0 || Position < 0 || Position > _buffer.Length || count > _buffer.Length - Position)
             throw new InvalidDataException($"Skip out of bounds: pos={Position}, count={count}, len={_buffer.Length}");
         Position += count;
     }

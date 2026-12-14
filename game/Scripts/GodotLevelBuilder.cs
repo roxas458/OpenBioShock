@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: engine audit and reliability.
 // Modified by OpenBioShock, 2026-12-14: runtime tuning and robustness.
 using DeepSea.Core;
 using DeepSea.Packages;
@@ -140,6 +141,19 @@ public static class GodotLevelBuilder
     public static BuiltLevel Build(BsmLevelData level, RemasteredSceneryOverlay? overlay = null)
     {
         var root = new Node3D { Name = $"Level_{level.MapName}" };
+        try
+        {
+            return BuildDetached(root, level, overlay);
+        }
+        catch
+        {
+            root.Free();
+            throw;
+        }
+    }
+
+    private static BuiltLevel BuildDetached(Node3D root, BsmLevelData level, RemasteredSceneryOverlay? overlay)
+    {
         var matFactory = new GodotMaterialFactory();
         var colliderMetadata = new Dictionary<ulong, RaycastColliderMetadata>();
         var colliderSurfaceTypes = new Dictionary<ulong, string>();

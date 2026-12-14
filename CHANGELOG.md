@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.0-alpha
+- Validated previous Windows and Linux builds: 606 tests per platform.
+- Added overflow-safe package table and binary-reader checks.
+- Stage map render resources before teardown and free failed detached roots.
+- Reject stale transition tickets after quickload and validate additional save fields.
+- Guard stale direct audio playback and cap optional pending audio requests.
+- Avoid unchanged HUD text assignments and repeated script support lookups.
+- Verify Linux .NET runtime bytes and source notices; added 11 regression tests.
+- Retail gameplay, full rollback, CPU/GPU measurements and 1.0 acceptance remain pending.
+
 ## 0.8.0-alpha
 - Added Linux native export preset, isolated packaging, validation and CI.
 - Added bounded thread-safe LRU package chunk caching and bounded decompression.

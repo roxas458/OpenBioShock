@@ -91,3 +91,19 @@ Changed upstream-derived files:
 - tests/DeepSea.Tests/Program.cs
 
 Linux export, package resource caching, bounded audio concurrency, memory diagnostics and version branding. Upstream attribution and licenses retained.
+
+## 0.9.0-alpha — 2026-12-14
+
+Changed upstream-derived files:
+- game/Scripts/AudioManager.cs
+- game/Scripts/DeepSeaApp.cs
+- game/Scripts/GameplayHud.cs
+- game/Scripts/GodotLevelBuilder.cs
+- game/Scripts/PlayerLauncher.cs
+- packaging/windows/README-RELEASE.txt
+- scripts/package-windows.ps1
+- src/DeepSea.Packages/UnrealPackage.cs
+- src/DeepSea.Packages/UnrealReader.cs
+- tests/DeepSea.Tests/Program.cs
+
+Package bounds, save validation, transition staging, audio generation guards, HUD update and version branding. Upstream attribution and licenses retained.

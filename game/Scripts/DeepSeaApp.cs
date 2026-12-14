@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-14: engine audit and reliability.
 // Modified by OpenBioShock, 2026-12-14: cross-platform optimization.
 // Modified by OpenBioShock, 2026-12-14: campaign runtime reliability.
 // Modified by OpenBioShock, 2026-12-14: interface and campaign reliability.
@@ -337,6 +338,9 @@ public partial class DeepSeaApp : Node3D
         GD.Print($"[OpenBioShock] Loading {Path.GetFileName(mapPath)}...");
         var data = BsmLevelLoader.LoadMap(mapPath, _origBulk, _remBulk, decodeTextures: true);
         var scenery = RemasteredSceneryOverlayReader.Read(data, _remasteredRoot, _remasteredScenery, _remBulk);
+        // Stage detached render resources before committing the transition. Old scene remains until build succeeds.
+        var buildSw = System.Diagnostics.Stopwatch.StartNew();
+        var nextLevel = GodotLevelBuilder.Build(data, scenery);
         _playtestAdapter?.Detach();
         _playtestAdapter = null;
         _transitions.BeginWorld();
@@ -361,8 +365,7 @@ public partial class DeepSeaApp : Node3D
         _currentAtmosphere = data.Atmosphere;
         _currentMap = Path.GetFileName(mapPath);
 
-        var buildSw = System.Diagnostics.Stopwatch.StartNew();
-        _builtLevel = GodotLevelBuilder.Build(data, scenery);
+        _builtLevel = nextLevel;
         AddChild(_builtLevel.Root);
 
         _worldRuntime = new WorldRuntimeController(
@@ -717,12 +720,12 @@ public partial class DeepSeaApp : Node3D
     {
         if (_worldRuntime is null) return;
         if (_transitions.Dispatch(_worldRuntime.CutsceneDirector.IsFadeActive) is string map)
-            CallDeferred(nameof(DeferredLoadMap), map, _transitions.Generation);
+            CallDeferred(nameof(DeferredLoadMap), map, _transitions.Generation, _transitions.Ticket);
     }
 
-    private void DeferredLoadMap(string nextMap, long generation)
+    private void DeferredLoadMap(string nextMap, long generation, long ticket)
     {
-        if (!_transitions.Consume(generation, nextMap)) return;
+        if (!_transitions.Consume(generation, nextMap, ticket)) return;
         var previousWorld = _worldRuntime;
         ShowToast($"Transitioning to {nextMap}...");
         try { LoadMap(nextMap); }
@@ -1456,6 +1459,7 @@ public partial class DeepSeaApp : Node3D
             }
             else if (_worldRuntime is not null)
             {
+                _transitions.CancelPending();
                 _player.ViewModel.ClearElectroBoltPresentation();
                 if (_builtLevel is { } current) EquippedElectroBoltImpact.Clear(current.Root);
                 _shockDamageAccum = 0f;
