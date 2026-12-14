@@ -118,3 +118,16 @@ Changed upstream-derived files:
 - scripts/verify-windows-package.py
 
 Launcher smoke mode, original textures default, fullscreen preservation, source notices in Windows package and alpha version branding. Upstream attribution retained.
+
+## 1.1.0-alpha — 2026-12-15
+
+Changed upstream-derived files:
+- game/Scripts/DeepSeaApp.cs
+- game/Scripts/GodotLevelBuilder.cs
+- game/Scripts/GodotMaterialFactory.cs
+- game/Scripts/PlayerLauncher.cs
+- packaging/windows/README-RELEASE.txt
+- scripts/package-windows.ps1
+- tests/DeepSea.Tests/Program.cs
+
+Data-only mod selection, texture resource overlays, tests and packaging version. Original attribution retained.

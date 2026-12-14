@@ -1,3 +1,4 @@
+// Modified by OpenBioShock: optional mod resource plan.
 // Modified by OpenBioShock, 2026-12-14: engine audit and reliability.
 // Modified by OpenBioShock, 2026-12-14: runtime tuning and robustness.
 using DeepSea.Core;
@@ -138,12 +139,12 @@ public static class GodotLevelBuilder
         }
     }
 
-    public static BuiltLevel Build(BsmLevelData level, RemasteredSceneryOverlay? overlay = null)
+    public static BuiltLevel Build(BsmLevelData level, RemasteredSceneryOverlay? overlay = null, ModPlan? mods = null)
     {
         var root = new Node3D { Name = $"Level_{level.MapName}" };
         try
         {
-            return BuildDetached(root, level, overlay);
+            return BuildDetached(root, level, overlay, mods);
         }
         catch
         {
@@ -152,9 +153,9 @@ public static class GodotLevelBuilder
         }
     }
 
-    private static BuiltLevel BuildDetached(Node3D root, BsmLevelData level, RemasteredSceneryOverlay? overlay)
+    private static BuiltLevel BuildDetached(Node3D root, BsmLevelData level, RemasteredSceneryOverlay? overlay, ModPlan? mods)
     {
-        var matFactory = new GodotMaterialFactory();
+        var matFactory = new GodotMaterialFactory(mods);
         var colliderMetadata = new Dictionary<ulong, RaycastColliderMetadata>();
         var colliderSurfaceTypes = new Dictionary<ulong, string>();
 

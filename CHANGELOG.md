@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0-alpha
+- Added data-only mod discovery, manifest validation, ordered enablement and conflict reporting.
+- Added launcher mod manager and persistent selection.
+- Connected PNG texture overrides to the main level material factory with original fallback.
+- Added SDK schema, empty example and proposed Lua API documentation; Lua execution remains unimplemented.
+- Added 10 synthetic checks. Retail visual tests and new builds remain pending.
+
 ## 1.0.0-alpha
 - Confirmed 0.9.0 Windows/Linux exports and 617 tests on each platform.
 - Added exported headless launcher smoke mode and release gate.

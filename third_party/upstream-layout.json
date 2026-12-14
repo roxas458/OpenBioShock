@@ -354,7 +354,7 @@
     {
       "upstream": "game/Scripts/GodotMaterialFactory.cs",
       "destination": "game/Scripts/GodotMaterialFactory.cs",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "game/Scripts/GodotMaterialFactory.cs.uid",

@@ -1,3 +1,4 @@
+// Modified by OpenBioShock: PNG resource overlays with original fallback.
 using DeepSea.Packages;
 using Godot;
 
@@ -37,8 +38,11 @@ public sealed class GodotMaterialFactory
     public int DirectVramDxtCount { get; private set; }
     public int CpuFallbackTextureCount { get; private set; }
 
-    public GodotMaterialFactory()
+    private readonly ModPlan? _mods;
+
+    public GodotMaterialFactory(ModPlan? mods = null)
     {
+        _mods = mods;
         _pbrOpaque = GD.Load<Shader>("res://shaders/PbrOpaque.gdshader");
         _pbrOpaque2S = GD.Load<Shader>("res://shaders/PbrOpaque2S.gdshader");
         _pbrCutout = GD.Load<Shader>("res://shaders/PbrCutout.gdshader");
@@ -848,7 +852,27 @@ public sealed class GodotMaterialFactory
 
         try
         {
-            var img = CreateGodotImage(decoded);
+            if (decoded.Format != PackagePixelFormat.Dxt5n && _mods?.Textures.TryGetValue(decoded.FullName, out string? replacement) == true)
+            {
+                try
+                {
+                    if (new FileInfo(replacement).Length <= 32 * 1024 * 1024)
+                    {
+                        byte[] bytes = System.IO.File.ReadAllBytes(replacement);
+                        using var custom = new Image();
+                        if (ModCatalog.ValidPngHeader(bytes) && custom.LoadPngFromBuffer(bytes) == Error.Ok && !custom.IsEmpty())
+                        {
+                            custom.GenerateMipmaps();
+                            return _textureCache[texRef] = ImageTexture.CreateFromImage(custom);
+                        }
+                    }
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+                {
+                    GD.PushWarning("OpenBS texture override could not be loaded: " + decoded.FullName);
+                }
+            }
+            using var img = CreateGodotImage(decoded);
             if (img is null) return _textureCache[texRef] = null;
             var tex = ImageTexture.CreateFromImage(img);
             return _textureCache[texRef] = tex;

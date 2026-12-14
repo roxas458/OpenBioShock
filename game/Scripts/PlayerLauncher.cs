@@ -1,3 +1,4 @@
+// Modified by OpenBioShock: data-only mod manager.
 // Modified by OpenBioShock, 2026-12-14: alpha launcher validation.
 // Modified by OpenBioShock, 2026-12-14: interface and campaign reliability.
 // Modified by OpenBioShock, 2026-12-14: launcher branding.
@@ -46,21 +47,27 @@ public partial class PlayerLauncher : CenterContainer
     private bool _preferOverlay;
     private bool _preferScenery;
     private bool _pickingOverlay;
-    private Action<string, string?, bool> _start = null!;
+    private Action<string, string?, bool, ModPlan?> _start = null!;
+    private ModCatalog? _catalog;
+    private readonly List<string> _modOrder = new();
+    private readonly List<string> _modRows = new();
+    private readonly ItemList _modList = new() { CustomMinimumSize = new Vector2(620, 220) };
+    private readonly Label _modStatus = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+    private static string ModsRoot => ProjectSettings.GlobalizePath("user://mods");
     private bool _smoke;
 
-    public static void Open(Node game, Action<string, string?, bool> start, bool smoke = false)
+    public static void Open(Node game, Action<string, string?, bool, ModPlan?> start, bool smoke = false)
     {
         var previousMode = game.ProcessMode;
         game.ProcessMode = ProcessModeEnum.Disabled;
         var launcher = new PlayerLauncher { Name = "PlayerLauncher", ProcessMode = ProcessModeEnum.Always };
         launcher._smoke = smoke;
-        launcher._start = (original, overlay, scenery) =>
+        launcher._start = (original, overlay, scenery, mods) =>
         {
             game.ProcessMode = previousMode;
             try
             {
-                start(original, overlay, scenery);
+                start(original, overlay, scenery, mods);
                 launcher.QueueFree();
             }
             catch (Exception ex)
@@ -104,7 +111,7 @@ public partial class PlayerLauncher : CenterContainer
         column.AddThemeConstantOverride("separation", 7);
         panel.AddChild(column);
         AddHeading(column, "OpenBioShock", 40);
-        column.AddChild(new Label { Text = "1.0.0 Alpha | OpenBS campaign preview", Modulate = Brass });
+        column.AddChild(new Label { Text = "1.1.0 Alpha | OpenBS modding preview", Modulate = Brass });
         var browseOriginal = AddFolder(column, "BioShock (2007) PC installation", false, _originalFolder, _originalStatus);
         column.AddChild(new HSeparator());
         AddFolder(column, "BioShock Remastered  ·  Optional visuals", true, _overlayFolder, _overlayStatus);
@@ -124,6 +131,7 @@ public partial class PlayerLauncher : CenterContainer
         column.AddChild(new HSeparator());
         AddHeading(column, "Graphics & controls", 20);
         AddSettings(column, settings);
+        AddModManager(column, settings);
         var help = new Label
         {
             Text = "Press F10 in game to report a problem. Skeletal animations decode directly from " +
@@ -162,6 +170,92 @@ public partial class PlayerLauncher : CenterContainer
             else GD.PushError("OPENBS_LAUNCHER_SMOKE_FAILED");
             GetTree().Quit(ready ? 0 : 1);
         }
+    }
+
+    private void AddModManager(VBoxContainer column, ConfigFile settings)
+    {
+        if (!_smoke)
+        {
+            _modOrder.AddRange(settings.GetValue("mods", "order", "").AsString().Split(',', StringSplitOptions.RemoveEmptyEntries).Distinct(StringComparer.OrdinalIgnoreCase));
+            ReloadMods();
+        }
+        var dialog = new AcceptDialog { Title = "OpenBS Mod Manager", Exclusive = true, OkButtonText = "Done" };
+        AddChild(dialog);
+        var body = new VBoxContainer { CustomMinimumSize = new Vector2(660, 360) };
+        dialog.AddChild(body);
+        body.AddChild(new Label { Text = "Enabled mods load top to bottom. Later mods win conflicts." });
+        body.AddChild(_modList);
+        var controls = new HBoxContainer();
+        body.AddChild(controls);
+        void ActionButton(string text, Action action)
+        {
+            var button = new Button { Text = text };
+            controls.AddChild(button);
+            button.Pressed += action;
+        }
+        string? Selected()
+        {
+            var indices = _modList.GetSelectedItems();
+            return indices.Length > 0 && indices[0] < _modRows.Count ? _modRows[indices[0]] : null;
+        }
+        void Move(int direction)
+        {
+            string? id = Selected();
+            if (id is null) return;
+            int index = _modOrder.IndexOf(id), next = index + direction;
+            if (index < 0 || next < 0 || next >= _modOrder.Count) return;
+            (_modOrder[index], _modOrder[next]) = (_modOrder[next], _modOrder[index]);
+            RefreshMods(id);
+        }
+        ActionButton("Enable / disable", () =>
+        {
+            if (Selected() is not string id) return;
+            if (!_modOrder.Remove(id)) _modOrder.Add(id);
+            RefreshMods(id);
+        });
+        ActionButton("Up", () => Move(-1));
+        ActionButton("Down", () => Move(1));
+        ActionButton("Rescan", () => { ReloadMods(); RefreshMods(); });
+        ActionButton("Open folder", () =>
+        {
+            try { Directory.CreateDirectory(ModsRoot); OS.ShellOpen(ModsRoot); }
+            catch (Exception ex) { _modStatus.Text = ex.Message; }
+        });
+        body.AddChild(_modStatus);
+        dialog.Confirmed += SaveSelection;
+        var open = new Button { Name = "ModManager", Text = "Manage mods" };
+        column.AddChild(open);
+        open.Pressed += () => { ReloadMods(); RefreshMods(); dialog.PopupCentered(); };
+    }
+
+    private void ReloadMods()
+    {
+        try
+        {
+            _catalog = ModCatalog.Discover(ModsRoot);
+            _modOrder.RemoveAll(id => !_catalog.Mods.Any(m => m.Id == id));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _catalog = null;
+            _modStatus.Text = "Cannot read mods folder: " + ex.Message;
+        }
+    }
+
+    private void RefreshMods(string? selected = null)
+    {
+        _modList.Clear();
+        _modRows.Clear();
+        if (_catalog is null) return;
+        foreach (var mod in _catalog.Mods.OrderBy(m => _modOrder.Contains(m.Id) ? _modOrder.IndexOf(m.Id) : int.MaxValue))
+        {
+            _modRows.Add(mod.Id);
+            _modList.AddItem((_modOrder.Contains(mod.Id) ? "[ON] " : "[OFF] ") + mod.Name + " " + mod.Version + " (" + mod.Id + ")");
+        }
+        if (selected is not null && _modRows.IndexOf(selected) is int index && index >= 0) _modList.Select(index);
+        var messages = _catalog.Diagnostics.Concat(_catalog.Resolve(_modOrder).Conflicts).Take(8).ToArray();
+        _modStatus.Text = messages.Length == 0 ? $"{_modOrder.Count} enabled; no detected conflicts." : string.Join("\n", messages);
+        SaveSelection();
     }
 
     private void AddSettings(VBoxContainer column, ConfigFile settings)
@@ -271,6 +365,7 @@ public partial class PlayerLauncher : CenterContainer
     private void SaveSelection()
     {
         using var settings = new ConfigFile();
+        settings.SetValue("mods", "order", string.Join(",", _modOrder));
         settings.SetValue("folders", "original", _original);
         settings.SetValue("folders", "overlay", _overlay);
         settings.SetValue("textures", "use_overlay", _preferOverlay);
@@ -291,6 +386,6 @@ public partial class PlayerLauncher : CenterContainer
         SaveSelection();
         ApplySettings();
         Hide();
-        _start(_original, _useOverlay.ButtonPressed ? _overlay : null, _useScenery.ButtonPressed);
+        _start(_original, _useOverlay.ButtonPressed ? _overlay : null, _useScenery.ButtonPressed, _catalog?.Resolve(_modOrder));
     }
 }

@@ -10,3 +10,7 @@ Require successful Windows/Linux 0.9.x builds, on-device launch, original game-d
 ## 1.0 Alpha and later
 
 Publish a technical prerelease after automated build and launcher gates. Retail campaign validation remains outstanding. After verified gameplay, OpenBS 1.1 targets a data-only mod manifest and resource overlay foundation, with script API and SDK considered separately.
+
+## 1.1.0 Alpha
+
+Initial data-only texture overlay SDK and launcher manager. Next: verify on retail files, expand resource coverage, add dependency metadata and design a sandboxed scripting API. No complete Lua runtime or map editor yet.

@@ -1,3 +1,4 @@
+// Modified by OpenBioShock: pass active resource overlays to scene builder.
 // Modified by OpenBioShock, 2026-12-14: alpha launcher validation.
 // Modified by OpenBioShock, 2026-12-14: engine audit and reliability.
 // Modified by OpenBioShock, 2026-12-14: cross-platform optimization.
@@ -16,6 +17,7 @@ public partial class DeepSeaApp : Node3D
 {
     private static string QuickSavePath => ProjectSettings.GlobalizePath("user://saves/quicksave.json");
 
+    private ModPlan? _modPlan;
     private string _originalRoot = "";
     private string? _remasteredRoot;
     private bool _remasteredScenery;
@@ -142,8 +144,9 @@ public partial class DeepSeaApp : Node3D
         }
     }
 
-    private void InitializeGame(string? selectedOriginal = null, string? selectedOverlay = null, bool scenery = false)
+    private void InitializeGame(string? selectedOriginal = null, string? selectedOverlay = null, bool scenery = false, ModPlan? mods = null)
     {
+        _modPlan = mods;
         if (selectedOriginal is null) ParseArgs();
         else
         {
@@ -342,7 +345,7 @@ public partial class DeepSeaApp : Node3D
         var scenery = RemasteredSceneryOverlayReader.Read(data, _remasteredRoot, _remasteredScenery, _remBulk);
         // Stage detached render resources before committing the transition. Old scene remains until build succeeds.
         var buildSw = System.Diagnostics.Stopwatch.StartNew();
-        var nextLevel = GodotLevelBuilder.Build(data, scenery);
+        var nextLevel = GodotLevelBuilder.Build(data, scenery, _modPlan);
         _playtestAdapter?.Detach();
         _playtestAdapter = null;
         _transitions.BeginWorld();
