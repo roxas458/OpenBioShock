@@ -231,3 +231,17 @@ Changed upstream-derived files:
 - tests/DeepSea.Tests/Program.cs
 
 Optional background preparation, memory admission and audio safeguards. Corrected upstream layout flags for two previously modified shaders; pinned originals and attribution preserved.
+
+## 1.5.1-alpha — 2026-12-15
+
+Changed upstream-derived files:
+- game/Scripts/DeepSeaApp.cs
+- game/Scripts/GodotMaterialFactory.cs
+- game/Scripts/GodotLevelBuilder.cs
+- game/Scripts/WorldSoundChannel.cs
+- game/Scripts/PlayerLauncher.cs
+- scripts/package-windows.ps1
+- packaging/windows/README-RELEASE.txt
+- tests/DeepSea.Tests/Program.cs
+
+Optional incremental texture prewarm, CPU BSP batching, spatial audio assignment reduction. Attribution and pinned manifest preserved.

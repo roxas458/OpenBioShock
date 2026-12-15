@@ -141,12 +141,13 @@ public static class GodotLevelBuilder
         }
     }
 
-    public static BuiltLevel Build(BsmLevelData level, RemasteredSceneryOverlay? overlay = null, ModPlan? mods = null)
+    public static BuiltLevel Build(BsmLevelData level, RemasteredSceneryOverlay? overlay = null, ModPlan? mods = null,
+        GodotMaterialFactory? preparedMaterials = null, IReadOnlyList<BspRenderSurface>? preparedBsp = null)
     {
         var root = new Node3D { Name = $"Level_{level.MapName}" };
         try
         {
-            return BuildDetached(root, level, overlay, mods);
+            return BuildDetached(root, level, overlay, mods, preparedMaterials, preparedBsp);
         }
         catch
         {
@@ -155,9 +156,10 @@ public static class GodotLevelBuilder
         }
     }
 
-    private static BuiltLevel BuildDetached(Node3D root, BsmLevelData level, RemasteredSceneryOverlay? overlay, ModPlan? mods)
+    private static BuiltLevel BuildDetached(Node3D root, BsmLevelData level, RemasteredSceneryOverlay? overlay, ModPlan? mods,
+        GodotMaterialFactory? preparedMaterials, IReadOnlyList<BspRenderSurface>? preparedBsp)
     {
-        var matFactory = new GodotMaterialFactory(mods);
+        var matFactory = preparedMaterials ?? new GodotMaterialFactory(mods);
         var colliderMetadata = new Dictionary<ulong, RaycastColliderMetadata>();
         var colliderSurfaceTypes = new Dictionary<ulong, string>();
 
@@ -181,9 +183,9 @@ public static class GodotLevelBuilder
         var bspRoot = new Node3D { Name = "BspWorld" };
         root.AddChild(bspRoot);
 
-        var renderSurfaces = RenderBudget.Current.VeryLow
+        var renderSurfaces = preparedBsp ?? (RenderBudget.Current.VeryLow
             ? BspRenderBatcher.Batch(level.BspSurfaces, level.Materials)
-            : level.BspSurfaces;
+            : level.BspSurfaces);
         if (renderSurfaces.Count < level.BspSurfaces.Count)
             GD.Print($"[OpenBS] BSP render surfaces: {level.BspSurfaces.Count} -> {renderSurfaces.Count}");
         foreach (var surf in renderSurfaces)

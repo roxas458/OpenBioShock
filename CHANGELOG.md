@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.1-alpha
+- Add opt-in frame-paced prewarm of eligible original compressed textures for asynchronous campaign transitions; reuse the same material factory when building the scene.
+- Limit prewarm to 16 MiB of estimated payload, 120 eligible frame ticks, two uploads per tick and a configurable soft VRAM threshold.
+- Perform Very Low BSP render batching in the CPU preparation worker; collision remains unchanged.
+- Avoid redundant spatial sound source position assignments.
+- Add mobile-preview alias of the existing Very Low desktop render budget; no mobile backend claimed.
+- Add 12 synthetic checks; new CI and real gameplay remain pending. No new occlusion system or hard VRAM allocator.
+
 ## 1.5.0-alpha
 - Correct upstream layout flags for the two opaque shaders changed in 1.4.3; leave the pinned manifest and audit intact.
 - Add opt-in single-flight CPU map preparation for campaign transitions with memory admission, generation/ticket validation, and main-thread scene commit.

@@ -845,6 +845,22 @@ public sealed class GodotMaterialFactory
         return false;
     }
 
+    // Only complete native compressed textures qualify for incremental prewarming.
+    // Avoid mod image decoding and CPU fallback uploads in the per-frame path.
+    internal long PrewarmPayload(int texRef, BsmLevelData level)
+    {
+        if (_textureCache.ContainsKey(texRef) || !level.Textures.TryGetValue(texRef, out var decoded) ||
+            !decoded.HasFullMipChain || !TextureReader.IsDxt(decoded.Format) ||
+            decoded.Width <= 0 || decoded.Height <= 0 || decoded.Width > 16384 || decoded.Height > 16384 ||
+            _mods?.Textures.ContainsKey(decoded.FullName) == true)
+            return 0;
+        if (TextureReader.CalculateFullMipChainSize(decoded.Format, decoded.Width, decoded.Height) != decoded.Data.Length)
+            return 0;
+        if (_reduceTextureMips && TextureMipBudget.TryGetTail(decoded, 512, out var tail))
+            return decoded.Data.Length - tail.Offset;
+        return decoded.Data.Length;
+    }
+
     internal ImageTexture? GetTexture(int texRef, ILevelMaterialAssets level)
     {
         if (texRef <= 0) return null;

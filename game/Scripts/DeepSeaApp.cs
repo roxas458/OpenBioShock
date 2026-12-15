@@ -100,7 +100,23 @@ public partial class DeepSeaApp : Node3D
     private BinkVideoOverlay? _binkOverlay;
     private WaterPostFxOverlay? _waterPostFx;
     private readonly CampaignTransitionQueue _transitions = new();
-    private sealed record PreparedMap(BsmLevelData Data, RemasteredSceneryOverlay? Scenery);
+    private sealed record PreparedMap(BsmLevelData Data, RemasteredSceneryOverlay? Scenery,
+        IReadOnlyList<BspRenderSurface>? RenderBsp = null);
+    private sealed class TextureWarmup(PreparedMap prepared, GodotMaterialFactory materials,
+        string map, long generation, long ticket)
+    {
+        public PreparedMap Prepared { get; } = prepared;
+        public GodotMaterialFactory Materials { get; } = materials;
+        public string Map { get; } = map;
+        public long Generation { get; } = generation;
+        public long Ticket { get; } = ticket;
+        public FrameUploadBudget Budget { get; } = new();
+        public Queue<int> Pending { get; } = new(prepared.Data.Textures.Keys);
+    }
+    private TextureWarmup? _textureWarmup;
+    private readonly bool _gpuWarmup = System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_GPU_WARMUP") == "1";
+    private readonly long _warmupVideoLimit = FrameUploadBudget.VideoLimit(System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_WARMUP_VRAM_MIB"));
+    private bool MapPreparationBusy => _mapPreparation.Busy || _textureWarmup is not null;
     private readonly StreamingPreparation<PreparedMap> _mapPreparation = new();
     private readonly bool _asyncMapPreparation = System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_ASYNC_MAP") == "1";
     private (string Map, long Generation, long Ticket)? _preparingTransition;
@@ -113,6 +129,7 @@ public partial class DeepSeaApp : Node3D
     public override void _ExitTree()
     {
         _mapPreparation.Abandon();
+        _textureWarmup = null;
         _preparingTransition = null;
         GetTree().Root.CloseRequested -= OnWindowCloseRequested;
         _binkOverlay?.StopAndCleanup();
@@ -358,14 +375,15 @@ public partial class DeepSeaApp : Node3D
     }
 
     private static PreparedMap PrepareMap(string mapPath, BulkTextureCatalog? originalBulk,
-        BulkTextureCatalog? remasteredBulk, string? remasteredRoot, bool remasteredScenery)
+        BulkTextureCatalog? remasteredBulk, string? remasteredRoot, bool remasteredScenery, bool prepareBsp = false)
     {
         var data = BsmLevelLoader.LoadMap(mapPath, originalBulk, remasteredBulk, decodeTextures: true);
         var scenery = RemasteredSceneryOverlayReader.Read(data, remasteredRoot, remasteredScenery, remasteredBulk);
-        return new PreparedMap(data, scenery);
+        var bsp = prepareBsp ? BspRenderBatcher.Batch(data.BspSurfaces, data.Materials) : null;
+        return new PreparedMap(data, scenery, bsp);
     }
 
-    private void LoadMap(string mapFile, PlayerSaveState? pendingRestore = null, PreparedMap? prepared = null)
+    private void LoadMap(string mapFile, PlayerSaveState? pendingRestore = null, PreparedMap? prepared = null, GodotMaterialFactory? preparedMaterials = null)
     {
         string mapPath = prepared?.Data.MapPath ?? ResolveMapPath(mapFile);
         long managedBefore = GC.GetTotalMemory(false);
@@ -375,7 +393,7 @@ public partial class DeepSeaApp : Node3D
         var scenery = ready.Scenery;
         // Stage detached render resources before committing the transition. Old scene remains until build succeeds.
         var buildSw = System.Diagnostics.Stopwatch.StartNew();
-        var nextLevel = GodotLevelBuilder.Build(data, scenery, _modPlan);
+        var nextLevel = GodotLevelBuilder.Build(data, scenery, _modPlan, preparedMaterials, ready.RenderBsp);
         _playtestAdapter?.Detach();
         _playtestAdapter = null;
         _transitions.BeginWorld();
@@ -781,14 +799,14 @@ public partial class DeepSeaApp : Node3D
 
     private void DispatchCampaignTransition()
     {
-        if (_worldRuntime is null || _mapPreparation.Busy) return;
+        if (_worldRuntime is null || MapPreparationBusy) return;
         if (_transitions.Dispatch(_worldRuntime.CutsceneDirector.IsFadeActive) is string map)
             CallDeferred(nameof(DeferredLoadMap), map, _transitions.Generation, _transitions.Ticket);
     }
 
     private void DeferredLoadMap(string nextMap, long generation, long ticket)
     {
-        if (_shuttingDown || generation != _transitions.Generation || ticket != _transitions.Ticket || _mapPreparation.Busy) return;
+        if (_shuttingDown || generation != _transitions.Generation || ticket != _transitions.Ticket || MapPreparationBusy) return;
         var memory = GC.GetGCMemoryInfo();
         if (_asyncMapPreparation && !IsTimedCapture && string.IsNullOrEmpty(_playtestScriptPath) &&
             StreamingMemoryPolicy.CanStage(memory.MemoryLoadBytes, memory.HighMemoryLoadThresholdBytes,
@@ -802,7 +820,8 @@ public partial class DeepSeaApp : Node3D
                 var remastered = _remBulk;
                 string? root = _remasteredRoot;
                 bool overlay = _remasteredScenery;
-                if (_mapPreparation.TryStart(() => PrepareMap(path, original, remastered, root, overlay)))
+                bool batchBsp = RenderBudget.Current.VeryLow;
+                if (_mapPreparation.TryStart(() => PrepareMap(path, original, remastered, root, overlay, batchBsp)))
                 {
                     _preparingTransition = (nextMap, generation, ticket);
                     ShowToast($"Preparing {nextMap}...");
@@ -832,15 +851,61 @@ public partial class DeepSeaApp : Node3D
             }
             return;
         }
+        if (request.Generation != _transitions.Generation || request.Ticket != _transitions.Ticket) return;
+        if (_gpuWarmup)
+        {
+            _textureWarmup = new TextureWarmup(prepared, new GodotMaterialFactory(_modPlan),
+                request.Map, request.Generation, request.Ticket);
+            return;
+        }
         CompleteMapTransition(request.Map, request.Generation, request.Ticket, prepared);
     }
 
-    private void CompleteMapTransition(string nextMap, long generation, long ticket, PreparedMap? prepared = null)
+    private bool AdvanceTextureWarmup(double delta)
+    {
+        if (_textureWarmup is not { } warm) return false;
+        if (warm.Generation != _transitions.Generation || warm.Ticket != _transitions.Ticket)
+        {
+            _textureWarmup = null;
+            return false;
+        }
+        var memory = GC.GetGCMemoryInfo();
+        bool memoryOk = StreamingMemoryPolicy.CanStage(memory.MemoryLoadBytes,
+            memory.HighMemoryLoadThresholdBytes, GC.GetTotalMemory(false), memory.TotalAvailableMemoryBytes);
+        double vram = Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed);
+        long allowance = warm.Budget.BeginFrame(delta, vram, _warmupVideoLimit);
+        if (memoryOk && allowance > 0)
+        {
+            long start = System.Diagnostics.Stopwatch.GetTimestamp();
+            int scanned = 0, uploaded = 0;
+            while (warm.Pending.Count > 0 && scanned++ < 32 && uploaded < 2 && allowance > 0 &&
+                   System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds < 1.5)
+            {
+                int key = warm.Pending.Dequeue();
+                long bytes = warm.Materials.PrewarmPayload(key, warm.Prepared.Data);
+                if (bytes <= 0 || bytes > allowance) continue;
+                // This is a main-thread Godot upload. One upload may exceed the soft time slice.
+                warm.Materials.GetTexture(key, warm.Prepared.Data);
+                warm.Budget.Record(bytes);
+                allowance -= bytes;
+                uploaded++;
+            }
+        }
+        if (memoryOk && warm.Pending.Count > 0 && !warm.Budget.Finished && vram < _warmupVideoLimit)
+            return false;
+        _textureWarmup = null;
+        GD.Print($"[OpenBS warmup] attempts={warm.Budget.SubmittedItems} payload_mib={warm.Budget.SubmittedBytes / 1048576.0:F1} frames={warm.Budget.Frames}");
+        CompleteMapTransition(warm.Map, warm.Generation, warm.Ticket, warm.Prepared, warm.Materials);
+        return true;
+    }
+
+    private void CompleteMapTransition(string nextMap, long generation, long ticket, PreparedMap? prepared = null,
+        GodotMaterialFactory? preparedMaterials = null)
     {
         if (!_transitions.Consume(generation, nextMap, ticket)) return;
         var previousWorld = _worldRuntime;
         ShowToast($"Transitioning to {nextMap}...");
-        try { LoadMap(nextMap, prepared: prepared); }
+        try { LoadMap(nextMap, prepared: prepared, preparedMaterials: preparedMaterials); }
         catch (Exception ex) when (previousWorld is not null && ReferenceEquals(previousWorld, _worldRuntime) && ex is not OutOfMemoryException)
         {
             GD.PushWarning($"Map transition failed: {ex.GetType().Name}");
@@ -1025,7 +1090,7 @@ public partial class DeepSeaApp : Node3D
         _debugMenu.NextLandmarkRequested += TeleportToNextLandmark;
         _debugMenu.MapSelected += map =>
         {
-            if (_mapPreparation.Busy) { ShowToast("Map preparation in progress."); return; }
+            if (MapPreparationBusy) { ShowToast("Map preparation in progress."); return; }
             ToggleDebugMenu(false);
             LoadMap(map);
         };
@@ -1550,7 +1615,7 @@ public partial class DeepSeaApp : Node3D
 
     private void LoadQuickSave()
     {
-        if (_mapPreparation.Busy) { ShowToast("Map preparation in progress."); return; }
+        if (MapPreparationBusy) { ShowToast("Map preparation in progress."); return; }
         if (!File.Exists(QuickSavePath) && !File.Exists(QuickSavePath + ".bak"))
         {
             ShowToast("No Quicksave found yet (press F8 to save)");
@@ -1634,6 +1699,8 @@ public partial class DeepSeaApp : Node3D
             PollMapPreparation();
             return;
         }
+        if (_textureWarmup is not null && !GetTree().Paused && _binkOverlay is not { IsPlaying: true } &&
+            AdvanceTextureWarmup(delta)) return;
         long profileStart = _logPerformance ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
         float dt = (float)delta;
         _renderedFrames++;
@@ -2021,6 +2088,7 @@ public partial class DeepSeaApp : Node3D
         if (_shuttingDown) return;
         _shuttingDown = true;
         _mapPreparation.Abandon();
+        _textureWarmup = null;
         _preparingTransition = null;
         var tree = GetTree();
         ProcessMode = ProcessModeEnum.Disabled;

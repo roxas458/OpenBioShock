@@ -213,6 +213,7 @@ internal static class Program
         ResourceCacheTests.Run(Check);
         MemoryManagementTests.Run(Check);
         StreamingPreparationTests.Run(Check);
+        FrameUploadBudgetTests.Run(Check);
         EngineAuditTests.Run(Check);
         ModCatalogTests.Run(Check);
         AdvancedModTests.Run(Check);

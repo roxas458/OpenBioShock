@@ -7,7 +7,7 @@ public readonly record struct RenderBudget(int ShadowedLights, int ReflectionSte
 {
     public static RenderBudget FromName(string? name) => name?.Trim().ToLowerInvariant() switch
     {
-        "very-low" => new(0, 16, false, false, false, false),
+        "very-low" or "mobile-preview" => new(0, 16, false, false, false, false),
         "performance" => new(6, 32, true, false, false, false),
         "quality" => new(18, 96, true, true, true, true),
         _ => new(12, 64, true, true, true, true)
@@ -31,7 +31,7 @@ public static class RuntimeTuning
 
     public static int FrameLimit(string? value) => int.TryParse(value, out int limit) && limit is 0 or 30 or 60 or 120 or 144 ? limit : 0;
 
-    public static int ProfileIndex(string? value) => value?.Trim().ToLowerInvariant() switch { "performance" => 0, "quality" => 2, "very-low" => 3, _ => 1 };
+    public static int ProfileIndex(string? value) => value?.Trim().ToLowerInvariant() switch { "performance" => 0, "quality" => 2, "very-low" or "mobile-preview" => 3, _ => 1 };
 
     public static int ScaleIndex(string? value) => value switch { "100" => 1, "85" => 2, "70" => 3, "50" => 4, _ => 0 };
 

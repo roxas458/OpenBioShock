@@ -138,7 +138,7 @@ internal sealed class WorldSoundChannel
     public void UpdatePosition(float dt = 0f, Func<Vector3, Vector3, float>? occlusionProbe = null)
     {
         if (!_positioned || _request is null || !GodotObject.IsInstanceValid(_spatial) || !_spatial.IsInsideTree()) return;
-        if (_followSource?.Invoke() is Vector3 source && IsFinite(source))
+        if (_followSource?.Invoke() is Vector3 source && IsFinite(source) && source != _spatial.GlobalPosition)
             _spatial.GlobalPosition = source;
 
         var viewport = _spatial.GetViewport();
