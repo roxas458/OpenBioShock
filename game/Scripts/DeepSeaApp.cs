@@ -369,6 +369,8 @@ public partial class DeepSeaApp : Node3D
             _worldRuntime?.EffectsRenderer.Clear();
             RemoveChild(_builtLevel.Root);
             _builtLevel.Root.QueueFree();
+            // The destination is already built. Outstanding readers retain their package safely.
+            _currentLevelData?.Package.TrimDecodedChunks();
             _builtLevel = null;
             _currentLevelData = null;
             _worldRuntime = null;
@@ -1715,7 +1717,7 @@ public partial class DeepSeaApp : Node3D
             {
                 _profileElapsed = 0;
                 var f = _frameTiming.Snapshot(); var c = _cpuTiming.Snapshot();
-                GD.Print($"[OpenBS profile] map={_currentMap} frames={f.Count} mean={f.MeanMs:F2}ms p95={f.P95Ms:F2}ms slow={f.SlowFrames} process_cpu_mean={c.MeanMs:F2}ms draw_calls={Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame):F0} managed_mib={GC.GetTotalMemory(false)/1048576.0:F1} vram_mib={Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed)/1048576.0:F1} mip_payload_saved_mib={_builtLevel.MaterialFactory.ReducedTextureBytes/1048576.0:F1} audio={_audio.CacheDiagnostics}");
+                GD.Print($"[OpenBS profile] map={_currentMap} frames={f.Count} mean={f.MeanMs:F2}ms p95={f.P95Ms:F2}ms slow={f.SlowFrames} process_cpu_mean={c.MeanMs:F2}ms draw_calls={Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame):F0} managed_mib={GC.GetTotalMemory(false)/1048576.0:F1} working_set_mib={System.Environment.WorkingSet/1048576.0:F1} gc2={GC.CollectionCount(2)} vram_mib={Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed)/1048576.0:F1} mip_payload_saved_mib={_builtLevel.MaterialFactory.ReducedTextureBytes/1048576.0:F1} audio={_audio.CacheDiagnostics}");
             }
         }
 

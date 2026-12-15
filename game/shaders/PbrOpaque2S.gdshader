@@ -145,7 +145,11 @@ void fragment() {
     float spec_m = has_spec_mask ? clamp(pick_ch(texture(spec_mask_tex, anim_uv), spec_mask_ch) * spec_mask_gain, 0.0, 1.0) : 1.0;
     float gloss_m = has_gloss_mask ? pick_ch(texture(gloss_mask_tex, anim_uv), gloss_mask_ch) : 1.0;
     float map_tint_w = 0.0;
-    vec3 map_spec_chroma = sample_spec_color_tint(anim_uv, map_tint_w);
+    vec3 map_spec_chroma = vec3(1.0);
+    // Fragment tint is only consumed by this material branch. Per-light tint remains unchanged.
+    if (specular_tint_strength <= 0.001 && base_metallic >= 0.20) {
+        map_spec_chroma = sample_spec_color_tint(anim_uv, map_tint_w);
+    }
     bool is_tinted_highgloss_metal = base_metallic >= 0.44 && specular_tint_strength >= 0.5 && specular_energy_boost >= 1.8;
     if (specular_tint_strength > 0.001) {
         if (is_tinted_highgloss_metal) {
@@ -169,11 +173,13 @@ void fragment() {
     SPECULAR = clamp(base_specular * spec_m, 0.02, 0.65);
 
     vec3 em = vec3(0.0);
-    float em_m = has_emissive_mask ? pick_ch(texture(emissive_mask_tex, anim_uv), emissive_mask_ch) : 1.0;
-    vec3 cycle_tint = color_cycle_freq > 0.0001
+    bool active_emission = has_emissive && emissive_energy > 0.001;
+    bool active_dynamic_emission = dot(dynamic_light_emissive, dynamic_light_emissive) > 0.000001;
+    float em_m = has_emissive_mask && (active_emission || active_dynamic_emission) ? pick_ch(texture(emissive_mask_tex, anim_uv), emissive_mask_ch) : 1.0;
+    vec3 cycle_tint = active_emission && color_cycle_freq > 0.0001
         ? mix(color_cycle_a.rgb, color_cycle_b.rgb, 0.5 + 0.5 * sin(TIME * color_cycle_freq * 6.2831853))
         : vec3(1.0);
-    if (has_emissive && emissive_energy > 0.001) {
+    if (active_emission) {
         vec3 em_tex_rgb = texture(emissive_tex, anim_uv, -0.35).rgb;
         float tex_pk = max(em_tex_rgb.r, max(em_tex_rgb.g, em_tex_rgb.b));
         float eff_energy = emissive_energy * emissive_override_multiplier;
@@ -187,7 +193,7 @@ void fragment() {
         ALBEDO *= mix(1.0, 0.10, neon_mask);
         SPECULAR *= mix(1.0, 0.10, neon_mask);
     }
-    if (dot(dynamic_light_emissive, dynamic_light_emissive) > 0.000001) {
+    if (active_dynamic_emission) {
         em += dynamic_light_emissive * em_m;
     }
     if (has_rim && rim_energy > 0.001) {

@@ -201,3 +201,19 @@ Changed upstream-derived files:
 - tests/DeepSea.Tests/Program.cs
 
 File-backed large package reads, remote visual pose pacing, physics query reuse, bounded opaque BSP render batching, ordinary light fade tuning, audio backlog and sample identity fixes. Original attribution retained.
+
+## 1.4.3-alpha — 2026-12-15
+
+Changed upstream-derived files:
+- game/Scripts/AudioManager.cs
+- game/Scripts/DeepSeaApp.cs
+- game/Scripts/GodotLevelBuilder.cs
+- game/Scripts/PlayerLauncher.cs
+- game/shaders/PbrOpaque.gdshader
+- game/shaders/PbrOpaque2S.gdshader
+- packaging/windows/README-RELEASE.txt
+- scripts/package-windows.ps1
+- src/DeepSea.Packages/UnrealPackage.cs
+- tests/DeepSea.Tests/Program.cs
+
+Render-only mesh compaction, conservative shader work reduction, cache trimming and memory diagnostics. Original attribution retained.

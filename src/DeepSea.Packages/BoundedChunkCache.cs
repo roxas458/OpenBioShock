@@ -8,12 +8,25 @@ internal sealed class BoundedChunkCache(int capacity)
     private readonly LinkedList<int> _recent = new();
     private readonly Dictionary<int, (byte[] Data, LinkedListNode<int> Node)> _entries = new();
 
+    private long _generation;
+    internal void Clear()
+    {
+        lock (_gate)
+        {
+            _generation++;
+            _entries.Clear();
+            _recent.Clear();
+        }
+    }
+
     internal int Count { get { lock (_gate) return _entries.Count; } }
 
     internal byte[] GetOrAdd(int key, Func<int, byte[]> decode)
     {
+        long generation;
         lock (_gate)
         {
+            generation = _generation;
             if (_entries.TryGetValue(key, out var hit))
             {
                 _recent.Remove(hit.Node);
@@ -25,6 +38,8 @@ internal sealed class BoundedChunkCache(int capacity)
         byte[] data = decode(key);
         lock (_gate)
         {
+            // A decode begun before a trim may complete, but must not repopulate the retired cache.
+            if (generation != _generation) return data;
             if (_entries.TryGetValue(key, out var hit))
             {
                 _recent.Remove(hit.Node);

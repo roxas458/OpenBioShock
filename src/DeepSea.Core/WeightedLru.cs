@@ -44,5 +44,17 @@ public sealed class WeightedLru<T>(int maxEntries, long maxWeight) where T : cla
         _items.Add(key,(value,weight,_order.AddFirst(key)));
         Weight+=weight;
     }
+    /// <summary>Release least recently used references without disposing resources held by callers.</summary>
+    public void TrimToWeight(long targetWeight)
+    {
+        if (targetWeight < 0) throw new ArgumentOutOfRangeException(nameof(targetWeight));
+        while (_order.Last is { } node && Weight > targetWeight)
+        {
+            Weight -= _items[node.Value].Weight;
+            _items.Remove(node.Value);
+            _order.RemoveLast();
+            Evictions++;
+        }
+    }
     public void Clear() { _items.Clear(); _order.Clear(); Weight=0; }
 }

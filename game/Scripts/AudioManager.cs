@@ -255,6 +255,8 @@ public partial class AudioManager : Node
         CurrentAmbientName = "None";
         StopWorldChannels();
         _embeddedStreamCache.Clear();
+        // Retain hot shared FSB samples, not the whole previous chapter's PCM working set.
+        _decodedCache.TrimToWeight(24L * 1024 * 1024);
         _footstepPlayer.Stop();
         _footstepPlayer.Stream = null;
         _sfxPlayer.Stop();

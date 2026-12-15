@@ -43,6 +43,9 @@ public sealed class UnrealPackage
     // At most 256 decoded chunks (8 MiB payload) retained per package.
     private readonly BoundedChunkCache _chunkCache = new(256);
 
+    /// <summary>Drop decoded chunks without invalidating the package or outstanding readers.</summary>
+    public void TrimDecodedChunks() => _chunkCache.Clear();
+
     public string FilePath { get; }
     public string PackageName { get; }
     public ushort Version { get; }

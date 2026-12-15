@@ -1,3 +1,4 @@
+// Modified by OpenBioShock: compact render-only static mesh sections in Very Low.
 // Modified by OpenBioShock: conservative BSP batching and low-profile light fade.
 // Modified by OpenBioShock: optional mod resource plan.
 // Modified by OpenBioShock, 2026-12-14: engine audit and reliability.
@@ -254,10 +255,14 @@ public static class GodotLevelBuilder
 
                 var arrays = new Godot.Collections.Array();
                 arrays.Resize((int)Mesh.ArrayType.Max);
-                arrays[(int)Mesh.ArrayType.Vertex] = gVerts;
-                arrays[(int)Mesh.ArrayType.Normal] = gNorms;
-                arrays[(int)Mesh.ArrayType.TexUV] = gUvs;
-                arrays[(int)Mesh.ArrayType.Index] = secIdx;
+                // Only static render buffers are compacted; collision uses original indices below.
+                var upload = (Positions: gVerts, Normals: gNorms, Uvs: gUvs, Indices: secIdx);
+                if (RenderBudget.Current.VeryLow && RenderSectionCompaction.TryCompact(gVerts, gNorms, gUvs, secIdx, out var compact))
+                    upload = compact;
+                arrays[(int)Mesh.ArrayType.Vertex] = upload.Positions;
+                arrays[(int)Mesh.ArrayType.Normal] = upload.Normals;
+                arrays[(int)Mesh.ArrayType.TexUV] = upload.Uvs;
+                arrays[(int)Mesh.ArrayType.Index] = upload.Indices;
 
                 int surfIdx = arrayMesh.GetSurfaceCount();
                 arrayMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);

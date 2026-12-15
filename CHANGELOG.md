@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.3-alpha
+- Confirmed successful 1.4.2 desktop CI and both exported artifacts.
+- Compact static mesh render sections in Very Low, retaining original collision indices and material sections.
+- Trim retired map decoded chunks without closing packages or invalidating active readers; block pre-trim decodes from repopulating the cache.
+- Trim shared PCM LRU to 24 MiB at map transitions; retain hot entries and active stream references.
+- Skip unused fragment specular tint/emissive mask sampling in opaque shaders.
+- Add process working-set and generation-2 GC count to opt-in profile logs.
+- Add 12 synthetic checks; compilation, shader execution and retail performance remain pending.
+
 ## 1.4.2-alpha
 - Confirmed 1.4.1 Windows/Linux builds, 675 synthetic checks per OS and exported launcher checks.
 - Read packages larger than 16 MiB on demand with positional I/O and existing decoded chunk LRU; retain small packages in memory.
