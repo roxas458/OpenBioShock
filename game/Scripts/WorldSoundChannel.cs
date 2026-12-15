@@ -1,3 +1,4 @@
+// Modified by OpenBioShock: retain spatial occlusion target between bounded probes.
 // Modified by OpenBioShock, 2026-12-14: campaign runtime reliability.
 using DeepSea.Core;
 using Godot;
@@ -14,6 +15,8 @@ internal sealed class WorldSoundChannel
     private bool _positioned;
     private float _gain;
     private float _currentOcclusion;
+    private float _targetOcclusion;
+    private readonly SpatialProbeClock _probeClock = new();
     private long _generation;
 
     private long _reservedId;
@@ -44,7 +47,8 @@ internal sealed class WorldSoundChannel
             _positioned = false;
             _followSource = null;
             _request = null;
-            _currentOcclusion = 0f;
+            _currentOcclusion = _targetOcclusion = 0f;
+            _probeClock.Reset();
             finished?.Invoke();
         }
         _flat.Finished += OnFinished;
@@ -143,11 +147,15 @@ internal sealed class WorldSoundChannel
         if (listener is Vector3 position && IsFinite(position) && IsFinite(_spatial.GlobalPosition))
         {
             float dist = position.DistanceTo(_spatial.GlobalPosition);
-            float targetOcclusion = occlusionProbe is not null ? occlusionProbe(position, _spatial.GlobalPosition) : 0f;
             float safeDt = float.IsFinite(dt) && dt >= 0f ? dt : 0f;
+            if (occlusionProbe is not null && _probeClock.ShouldProbe(safeDt))
+            {
+                float target = occlusionProbe(position, _spatial.GlobalPosition);
+                _targetOcclusion = float.IsFinite(target) ? Math.Clamp(target, 0f, 1f) : 0f;
+            }
             AudioDirector.ComputeOccludedChannelGainAndCutoff(
                 _currentOcclusion,
-                targetOcclusion,
+                _targetOcclusion,
                 safeDt,
                 out _currentOcclusion,
                 out float occGain,
@@ -176,7 +184,8 @@ internal sealed class WorldSoundChannel
         _request = null;
         _followSource = null;
         _positioned = false;
-        _currentOcclusion = 0f;
+        _currentOcclusion = _targetOcclusion = 0f;
+        _probeClock.Reset();
         _spatial.AttenuationFilterCutoffHz = AudioDirector.DryCutoffHz;
         _spatial.AttenuationFilterDb = 0f;
         _flat.Stop();

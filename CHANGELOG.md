@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.1-alpha
+- Confirmed 1.4.0 Windows and Linux builds, 664 tests per OS, and exported launcher checks.
+- Limit eligible complete power-of-two DXT uploads to 512 pixels in Very Low, preserving compression and mip levels.
+- Cache NPC animation intent resolution per rig and bypass repeated exact active clip resolution.
+- Retain spatial occlusion targets and bound ray-probe frequency; reset probe state when channels stop.
+- Add opt-in periodic frame/CPU timing, draw calls, memory estimates, skipped texture payload and audio metrics.
+- Add 11 synthetic checks. Retail data testing and new build results remain pending.
+
 ## 1.4.0-alpha
 - Corrected 1.3.0 CS1579 JSON array enumeration error.
 - Added Very Low profile with no budgeted local/directional shadows, no volumetric fog, bloom or expensive screen effects.

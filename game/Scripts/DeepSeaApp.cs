@@ -1,3 +1,4 @@
+// Modified by OpenBioShock: optional periodic frame and resource telemetry.
 // Modified by OpenBioShock: decorative assets, mod-aware saves and save events.
 // Modified by OpenBioShock, 2026-12-15: opt-in map event scripts.
 // Modified by OpenBioShock: pass active resource overlays to scene builder.
@@ -39,6 +40,9 @@ public partial class DeepSeaApp : Node3D
     private int _renderedFrames;
     private readonly FrameTimingWindow _frameTiming = new();
     private double _hudElapsed;
+    private double _profileElapsed;
+    private readonly bool _logPerformance = System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_PROFILE_LOG") == "1";
+    private readonly FrameTimingWindow _cpuTiming = new();
     private double _steadyDeltaSum;
     private int _steadyFrameCount;
     private double _lastBuildMs;
@@ -563,6 +567,8 @@ public partial class DeepSeaApp : Node3D
         _lastBuildMs = buildSw.Elapsed.TotalMilliseconds;
         _steadyDeltaSum = 0;
         _frameTiming.Reset();
+        _cpuTiming.Reset();
+        _profileElapsed = 0;
         _hudElapsed = 0;
         _steadyFrameCount = 0;
         _projectorFovBlend = 0f;
@@ -1548,6 +1554,7 @@ public partial class DeepSeaApp : Node3D
 
     public override void _Process(double delta)
     {
+        long profileStart = _logPerformance ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
         float dt = (float)delta;
         _renderedFrames++;
         _frameTiming.Add(delta);
@@ -1699,6 +1706,18 @@ public partial class DeepSeaApp : Node3D
 
         _hudElapsed += double.IsFinite(delta) && delta > 0 ? delta : 0;
         if (_hudElapsed >= 0.10) { _hudElapsed = 0; UpdateHud(); }
+
+        if (_logPerformance)
+        {
+            _cpuTiming.Add(System.Diagnostics.Stopwatch.GetElapsedTime(profileStart).TotalSeconds);
+            _profileElapsed += double.IsFinite(delta) && delta > 0 ? delta : 0;
+            if (_profileElapsed >= 5 && _builtLevel is not null)
+            {
+                _profileElapsed = 0;
+                var f = _frameTiming.Snapshot(); var c = _cpuTiming.Snapshot();
+                GD.Print($"[OpenBS profile] map={_currentMap} frames={f.Count} mean={f.MeanMs:F2}ms p95={f.P95Ms:F2}ms slow={f.SlowFrames} process_cpu_mean={c.MeanMs:F2}ms draw_calls={Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame):F0} managed_mib={GC.GetTotalMemory(false)/1048576.0:F1} vram_mib={Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed)/1048576.0:F1} mip_payload_saved_mib={_builtLevel.MaterialFactory.ReducedTextureBytes/1048576.0:F1} audio={_audio.CacheDiagnostics}");
+            }
+        }
 
         if (_playtestAdapter is { IsFinished: true })
         {

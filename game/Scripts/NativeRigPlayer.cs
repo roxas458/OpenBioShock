@@ -1,3 +1,4 @@
+// Modified by OpenBioShock: exact active-clip fast path.
 // Modified by OpenBioShock, 2026-12-14: runtime tuning and robustness.
 using DeepSea.Core;
 using DeepSea.Packages;
@@ -186,11 +187,17 @@ internal sealed class NativeRigPlayer
         bool allowPartial = true)
     {
         if (string.IsNullOrWhiteSpace(clipName)) return false;
+        float effectiveRate = float.IsFinite(speedScale) && MathF.Abs(speedScale) > 0.001f ? speedScale : 1f;
+        if (!forceRestart && _playing && _clip is not null && _clipName is not null && _loop == loop &&
+            string.Equals(_clipName, clipName, StringComparison.Ordinal))
+        {
+            _rate = effectiveRate;
+            Active = true;
+            return true;
+        }
         string? resolved = ResolveClipName(clipName, allowPartial);
         if (resolved is null || !Rig.TryReadClip(resolved, out var clip))
             return false;
-
-        float effectiveRate = float.IsFinite(speedScale) && MathF.Abs(speedScale) > 0.001f ? speedScale : 1f;
         if (!forceRestart && _playing && _clipName is not null &&
             _clipName.Equals(resolved, StringComparison.OrdinalIgnoreCase) && _loop == loop)
         {

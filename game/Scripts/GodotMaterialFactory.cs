@@ -1,5 +1,7 @@
+// Modified by OpenBioShock: optional compressed mip tail upload.
 // Modified by OpenBioShock: PNG resource overlays with original fallback.
 using DeepSea.Packages;
+using DeepSea.Core;
 using Godot;
 
 namespace DeepSea.Game;
@@ -37,6 +39,8 @@ public sealed class GodotMaterialFactory
 
     public int DirectVramDxtCount { get; private set; }
     public int CpuFallbackTextureCount { get; private set; }
+    public long ReducedTextureBytes { get; private set; }
+    private readonly bool _reduceTextureMips = RenderBudget.Current.VeryLow;
 
     private readonly ModPlan? _mods;
 
@@ -915,16 +919,24 @@ public sealed class GodotMaterialFactory
         // Fast Path: Native hardware DXT BC1/BC2/BC3 mip-chain directly into Vulkan VRAM (0 CPU decompress, 6-8x less VRAM!)
         if (d.HasFullMipChain && fmt is Image.Format.Dxt1 or Image.Format.Dxt3 or Image.Format.Dxt5)
         {
-            var dxtImg = Image.CreateFromData(d.Width, d.Height, useMipmaps: true, fmt, data);
+            int width = d.Width, height = d.Height;
+            if (_reduceTextureMips && TextureMipBudget.TryGetTail(d, 512, out var tail))
+            {
+                width = tail.Width;
+                height = tail.Height;
+                data = d.Data.AsSpan(tail.Offset).ToArray();
+            }
+            var dxtImg = Image.CreateFromData(width, height, useMipmaps: true, fmt, data);
             if (dxtImg is not null && !dxtImg.IsEmpty())
             {
                 DirectVramDxtCount++;
+                ReducedTextureBytes += d.Data.Length - data.Length;
                 return dxtImg;
             }
         }
 
         // Fallback path for rare RGBA8/L8 inline textures
-        var img = Image.CreateFromData(d.Width, d.Height, useMipmaps: false, fmt, data);
+        var img = Image.CreateFromData(d.Width, d.Height, useMipmaps: false, fmt, d.HasFullMipChain && TextureReader.IsDxt(d.Format) ? d.Data.AsSpan(0, TextureReader.CalculateMipByteSize(d.Format,d.Width,d.Height)).ToArray() : data);
         if (img is null || img.IsEmpty()) return null;
         if (img.IsCompressed()) img.Decompress();
         img.GenerateMipmaps();

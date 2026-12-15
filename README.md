@@ -2,9 +2,11 @@
 
 An independent open-source BioShock (2007) engine project, maintained by [roxas458](https://github.com/roxas458), based on the GPL-3.0-only [Deep Sea Runtime](https://github.com/FrostySL/deep-sea-runtime).
 
-**1.4.0-alpha — Critical Performance & Audio Optimization.** This is an experimental engine, not a complete recreation of the campaign.
+**1.4.1-alpha — Advanced Runtime & Audio Stability.** This is an experimental engine, not a complete recreation of the campaign.
 
 ## Performance
+
+1.4.1 adds optional compressed mip tail uploads in Very Low, NPC animation lookup caching, bounded spatial audio occlusion probes, and opt-in periodic profiling. See [runtime profiling and local test protocol](docs/PERFORMANCE_1_4_1.md). Actual performance and audio fidelity remain unmeasured on retail game data.
 
 Very Low profile, adjustable 3D render scale, weighted LRU audio caches, shared decode tasks, latest-request sequencing and frame timing diagnostics are introduced in 1.4.0. See [performance validation](docs/PERFORMANCE_1_4.md). Actual FPS improvement and retail audio fidelity are not yet measured.
 
@@ -37,7 +39,7 @@ pwsh -File scripts/bootstrap.ps1
 pwsh -File scripts/build.ps1
 ```
 
-On Windows x64, create the experimental player with `pwsh -File scripts/package-windows.ps1`. The output is `artifacts/preview/OpenBioShock-1.4.0-alpha-windows-x64.zip` plus its SHA-256. Extract the entire archive and run OpenBioShock.exe. The 0.9.0 Windows and Linux builds passed 617 synthetic tests and both exports succeeded. The 1.0.0-alpha prerelease was published after audited exports and headless launcher checks. 1.1.0 passed 627 synthetic tests on each OS, both audited exports and headless launcher checks. 1.2.0 passed 641 tests per OS and both audited exports. 1.3.0 builds failed with CS1579 in the GLB validator. The iteration error is corrected in 1.4.0; new builds are pending. Retail playability remains unverified.
+On Windows x64, create the experimental player with `pwsh -File scripts/package-windows.ps1`. The output is `artifacts/preview/OpenBioShock-1.4.1-alpha-windows-x64.zip` plus its SHA-256. Extract the entire archive and run OpenBioShock.exe. The 0.9.0 Windows and Linux builds passed 617 synthetic tests and both exports succeeded. The 1.0.0-alpha prerelease was published after audited exports and headless launcher checks. 1.1.0 passed 627 synthetic tests on each OS, both audited exports and headless launcher checks. 1.2.0 passed 641 tests per OS and both audited exports. 1.3.0 builds failed with CS1579 in the GLB validator. The iteration error is corrected in 1.4.0; both desktop builds passed 664 tests per OS and launcher checks. 1.4.1 builds are pending. Retail playability remains unverified.
 
 Latest published experimental downloads: [GitHub Releases](https://github.com/roxas458/OpenBioShock/releases). Remastered visuals are optional and disabled by default in new launcher configurations.
 

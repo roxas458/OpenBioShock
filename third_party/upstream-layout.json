@@ -264,7 +264,7 @@
     {
       "upstream": "game/Scripts/EnemyManager.cs",
       "destination": "game/Scripts/EnemyManager.cs",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "game/Scripts/EnemyManager.cs.uid",

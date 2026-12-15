@@ -16,3 +16,7 @@ Decoded PCM cache: up to 96 entries and 48 MiB payload; embedded streams: up to 
 5. For source-based all-map diagnostics run campaign-audit and WithGameData using locally owned original files as documented in ALPHA_ACCEPTANCE.md. Do not upload retail data.
 
 No measured FPS, RAM or VRAM reduction, real device audio, full campaign playthrough or 1.4.0 successful build is established by the code changes alone.
+
+## Verified 1.4.0 build results
+
+[Windows/Linux CI](https://github.com/roxas458/OpenBioShock/actions/runs/49431393645) completed successfully, with 664 tests per OS, zero compiler warnings/errors, and both audited exports and headless launcher checks. No retail data or gameplay performance measurements were obtained. See [1.4.1 follow-up](PERFORMANCE_1_4_1.md).

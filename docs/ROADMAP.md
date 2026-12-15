@@ -22,3 +22,7 @@ Ordered dependencies, opt-in Lua map-load event, metadata inspector and SDK exam
 ## 1.4.0 Alpha
 
 Prioritize real-device Windows/Linux gameplay profiling before further mobile or cooperative features. A user reported lag and audio glitches. Validate Very Low, scaling, audio ordering and long-session memory on original 2007 files; track defects with repeatable evidence.
+
+## 1.4.1 Alpha
+
+Validate compressed texture mip tails, animation lookup caching, spatial occlusion pacing and repeatable profiling before larger runtime changes. Do not equate synthetic tests with actual campaign performance. Mobile and co-op remain deferred until desktop playtesting.

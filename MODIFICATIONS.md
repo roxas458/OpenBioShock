@@ -171,3 +171,18 @@ Changed upstream-derived files:
 - tests/DeepSea.Tests/Program.cs
 
 Very Low render profile, 3D resolution scale, bounded audio caching, shared decoding tasks, playback sequencing and performance diagnostics. Also corrects 1.3.0 JSON iteration. Upstream attribution retained.
+
+## 1.4.1-alpha — 2026-12-15
+
+Changed upstream-derived files:
+- game/Scripts/DeepSeaApp.cs
+- game/Scripts/EnemyManager.cs
+- game/Scripts/GodotMaterialFactory.cs
+- game/Scripts/NativeRigPlayer.cs
+- game/Scripts/PlayerLauncher.cs
+- game/Scripts/WorldSoundChannel.cs
+- packaging/windows/README-RELEASE.txt
+- scripts/package-windows.ps1
+- tests/DeepSea.Tests/Program.cs
+
+Compressed mip tail uploads, animation lookup caching, spatial occlusion probe pacing, periodic performance logging and version branding. Upstream attribution retained.

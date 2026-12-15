@@ -1,3 +1,4 @@
+// Modified by OpenBioShock: cache animation intent lookup without altering animation clocks.
 using DeepSea.Core;
 using DeepSea.Packages;
 using Godot;
@@ -22,6 +23,8 @@ public sealed class EnemyManager
         public Node3D Root { get; }
         public Node3D ModelPivot { get; }
         public NativeRigPlayer? NativeRig { get; set; }
+        public NativeRigPlayer? CachedAnimationRig { get; set; }
+        public Dictionary<EnemyAnimIntent,string?> CachedAnimationNames { get; } = new();
         public Skeleton3D? AnimationSkeleton { get; set; }
         public MeshInstance3D? NativeMesh { get; init; }
         public int NativeMeshRef { get; init; }
@@ -946,9 +949,18 @@ public sealed class EnemyManager
                     : moved ? EnemyAnimIntent.Walk
                     : EnemyAnimIntent.Idle;
                 bool loop = intent is EnemyAnimIntent.Idle or EnemyAnimIntent.Walk or EnemyAnimIntent.Chase or EnemyAnimIntent.Shocked;
-                var clip = NativeAnimationResolver.ResolveEnemyClip(nativeEnemy.Rig.Clips, u.Archetype, intent, e.PawnClassName)
-                        ?? NativeAnimationResolver.ResolveEnemyClip(nativeEnemy.Rig.Clips, u.Archetype, EnemyAnimIntent.Idle, e.PawnClassName);
-                nativeEnemy.Play(clip?.Name, loop: loop, blendSeconds: 0.14f);
+                if (!ReferenceEquals(e.CachedAnimationRig, nativeEnemy))
+                {
+                    e.CachedAnimationRig = nativeEnemy;
+                    e.CachedAnimationNames.Clear();
+                }
+                if (!e.CachedAnimationNames.TryGetValue(intent, out string? clipName))
+                {
+                    var clip = NativeAnimationResolver.ResolveEnemyClip(nativeEnemy.Rig.Clips, u.Archetype, intent, e.PawnClassName)
+                            ?? NativeAnimationResolver.ResolveEnemyClip(nativeEnemy.Rig.Clips, u.Archetype, EnemyAnimIntent.Idle, e.PawnClassName);
+                    e.CachedAnimationNames[intent] = clipName = clip?.Name;
+                }
+                nativeEnemy.Play(clipName, loop: loop, blendSeconds: 0.14f);
                 nativeEnemy.Advance(dt);
             }
             else if (!e.HasSkeletalAnimations)
