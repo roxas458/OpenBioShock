@@ -1,4 +1,4 @@
-param([switch]$ExportTemplates)
+param([switch]$ExportTemplates,[switch]$AndroidTemplates)
 . "$PSScriptRoot/common.ps1"
 Push-Location $RepoRoot
 try {
@@ -32,7 +32,7 @@ try {
         -not ((Get-Item -LiteralPath $GodotConsole).UnixFileMode -band [IO.UnixFileMode]::UserExecute)) {
         Invoke-Checked chmod @('+x', $GodotConsole)
     }
-    if ($ExportTemplates) {
+    if ($ExportTemplates -or $AndroidTemplates) {
         $templateArchive = Get-PinnedArchive $pins.templates
         $templateDir = Join-Path $GodotDownloadDir 'templates'
         New-Item -ItemType Directory -Force -Path $templateDir | Out-Null
@@ -46,6 +46,7 @@ try {
                 @('windows_debug_x86_64.exe', 'windows_debug_x86_64_console.exe',
                   'windows_release_x86_64.exe', 'windows_release_x86_64_console.exe')
             }
+            if ($AndroidTemplates) { $platformTemplates += @('android_debug.apk','android_release.apk') }
             foreach ($name in (@('version.txt', 'icudt_godot.dat') + $platformTemplates)) {
                 $entry = $archive.GetEntry("templates/$name")
                 if ($null -eq $entry) { throw "Export template missing: $name" }

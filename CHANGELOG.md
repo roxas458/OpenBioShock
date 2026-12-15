@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0-alpha
+- Add manual Android ARM64 workflow with pinned Godot bootstrap, Android SDK checks, desktop compile/tests, debug export, signature and ELF validation, diagnostic artifacts.
+- Prepare local iOS Xcode-only export with explicit team ID and matching editor; no signing secrets committed.
+- Mobile launcher scrolling and stage diagnostics for import, startup, first map and lifecycle; rotating local logs.
+- Add six regression checks. Build and device execution not yet verified.
+
 ## 1.5.8-alpha
 - Disable optional Lua execution on mobile pending AOT review; desktop unchanged.
 - Add optional local OGV sidecar playback with Godot native video player and completion fallback; no native Bink decoder yet.

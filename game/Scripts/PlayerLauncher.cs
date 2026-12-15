@@ -114,9 +114,15 @@ public partial class PlayerLauncher : CenterContainer
         AddChild(panel);
         var column = new VBoxContainer { CustomMaximumSize = new Vector2(676, -1), PropagateMaximumSize = true };
         column.AddThemeConstantOverride("separation", 7);
-        panel.AddChild(column);
+        if (MobileRenderingPolicy.MobilePlatform(OS.GetName()))
+        {
+            var scroll=new ScrollContainer { CustomMinimumSize=new Vector2(620,520), SizeFlagsHorizontal=SizeFlags.ExpandFill, SizeFlagsVertical=SizeFlags.ExpandFill };
+            panel.AddChild(scroll);
+            scroll.AddChild(column);
+        }
+        else panel.AddChild(column);
         AddHeading(column, "OpenBioShock", 40);
-        column.AddChild(new Label { Text = "1.5.8 Alpha | OpenBS mobile build readiness", Modulate = Brass });
+        column.AddChild(new Label { Text = "1.6.0 Alpha | OpenBS mobile preview", Modulate = Brass });
         var browseOriginal = AddFolder(column, "BioShock (2007) PC installation", false, _originalFolder, _originalStatus);
         if (MobileRenderingPolicy.MobilePlatform(OS.GetName()) && !_smoke)
             AddMobileImport(column);
@@ -366,13 +372,15 @@ public partial class PlayerLauncher : CenterContainer
             importCancellation=cts;
             try
             {
+                MobilePreviewLog.Write("import_started");
                 _original=await MobileGameStorage.ImportArchive(this,path,message=>status.Text=message,cts.Token);
+                MobilePreviewLog.Write("import_validated");
                 status.Text="Original data imported and validated.";
                 SaveSelection();
             }
-            catch(OperationCanceledException) { status.Text="Import canceled. Previous data retained."; }
+            catch(OperationCanceledException) { MobilePreviewLog.Write("import_canceled"); status.Text="Import canceled. Previous data retained."; }
             catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException or NotSupportedException)
-            { status.Text="Import failed: "+ex.Message; }
+            { MobilePreviewLog.Write("import_failed",ex.GetType().Name); status.Text="Import failed: "+ex.Message; }
             finally { importCancellation=null; _mobileImportBusy=false; button.Disabled=false; cancel.Disabled=true; Refresh(); }
         };
     }
@@ -467,6 +475,7 @@ public partial class PlayerLauncher : CenterContainer
         SaveSelection();
         ApplySettings();
         Hide();
+        MobilePreviewLog.Write("launcher_play");
         _start(_original, _useOverlay.ButtonPressed ? _overlay : null, _useScenery.ButtonPressed, _catalog is null ? null : _catalog.Resolve(_modOrder) with { AllowScripts = _allowScripts.ButtonPressed });
     }
 }

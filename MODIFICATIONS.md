@@ -277,3 +277,7 @@ Mobile data import, safe area mapping, FSB input validation, Bink mobile guard, 
 ## 1.5.8-alpha — 2026-12-15
 
 Mobile import cancellation, guarded map preparation, native Theora sidecars, optional precompressed mobile texture cache, Lua AOT guard, export readiness diagnostics and tests. Preserve upstream attribution.
+
+## 1.6.0-alpha — 2026-12-15
+
+Added manual mobile build scripts, ARM64 APK structure check, Xcode-only preset, launcher scrolling, local stage logs and tests. Existing desktop builds remain manual. Preserve upstream notices and inventory.

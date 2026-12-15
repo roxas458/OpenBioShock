@@ -221,6 +221,7 @@ internal static class Program
         MobileRuntimeTests.Run(Check);
         MobileCompatibilityTests.Run(Check);
         MobileBuildPolicyTests.Run(Check);
+        MobilePreviewPolicyTests.Run(Check);
         EngineAuditTests.Run(Check);
         ModCatalogTests.Run(Check);
         AdvancedModTests.Run(Check);

@@ -155,6 +155,7 @@ public partial class DeepSeaApp : Node3D
         GetTree().Root.CloseRequested += OnWindowCloseRequested;
         string[] args = OS.GetCmdlineUserArgs();
         MobileGameStorage.Prepare();
+        MobilePreviewLog.Write("app_start",OS.GetName());
         string renderer = RenderingServer.GetCurrentRenderingMethod();
         System.Environment.SetEnvironmentVariable("OPENBIOSHOCK_ACTIVE_RENDERER", renderer);
         if (MobileRenderingPolicy.MobilePlatform(OS.GetName()) &&
@@ -292,7 +293,9 @@ public partial class DeepSeaApp : Node3D
             _touchOverlay = new MobileTouchOverlay { Name = "MobileTouchControls" };
             _uiLayer.AddChild(_touchOverlay);
         }
-        LoadMap(_currentMap);
+        MobilePreviewLog.Write("initial_map_start",Path.GetFileName(_currentMap));
+        try { LoadMap(_currentMap); MobilePreviewLog.Write("initial_map_loaded",Path.GetFileName(_currentMap)); }
+        catch (Exception ex) { MobilePreviewLog.Write("initial_map_failed",ex.GetType().Name); throw; }
 
         if (!IsTimedCapture && string.IsNullOrEmpty(_playtestScriptPath))
         {
@@ -1424,6 +1427,7 @@ public partial class DeepSeaApp : Node3D
         if (!IsInsideTree() || !_touchEnabled || _shuttingDown) return;
         if (what == NotificationApplicationPaused)
         {
+            MobilePreviewLog.Write("application_paused");
             ResetTouch();
             _adaptiveScale?.ResetEvidence();
             _ownsBackgroundPause = MobileRuntimePolicy.OwnsBackgroundPause(GetTree().Paused,_ownsBackgroundPause);
@@ -1432,6 +1436,7 @@ public partial class DeepSeaApp : Node3D
         }
         else if (what == NotificationApplicationResumed)
         {
+            MobilePreviewLog.Write("application_resumed");
             ResetTouch();
             _adaptiveScale?.ResetEvidence();
             _touchOverlay?.RefreshSafeArea();

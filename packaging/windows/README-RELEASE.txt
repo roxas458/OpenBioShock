@@ -63,3 +63,5 @@ Performance: select Very Low, 3D resolution Automatic (50%) or 70%, and 30 FPS o
 1.5.7: experimental mobile compatibility and data import; see docs/MOBILE_COMPATIBILITY_1_5_7.md. No mobile binaries included.
 
 1.5.8: mobile build readiness, optional Theora sidecar and precompressed texture cache, no mobile binary. See docs/MOBILE_BUILD_1_5_8.md.
+
+1.6.0: separate manual Android preview workflow and local iOS Xcode-only preparation. No mobile binaries included. See docs/MOBILE_PREVIEW_1_6_0.md.
