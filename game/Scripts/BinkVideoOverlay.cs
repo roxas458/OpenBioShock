@@ -92,6 +92,12 @@ internal sealed partial class BinkVideoOverlay : CanvasLayer
             return false;
         }
 
+        if (OperatingSystem.IsAndroid() || OperatingSystem.IsIOS())
+        {
+            GD.PushWarning("OpenBS: native mobile Bink decoder is not available; skipping movie using existing fallback.");
+            return false;
+        }
+
         string? ffmpegPath = DiscoverFfmpegPath();
         if (ffmpegPath is null)
         {

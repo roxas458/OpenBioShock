@@ -116,8 +116,10 @@ public partial class PlayerLauncher : CenterContainer
         column.AddThemeConstantOverride("separation", 7);
         panel.AddChild(column);
         AddHeading(column, "OpenBioShock", 40);
-        column.AddChild(new Label { Text = "1.5.6 Alpha | OpenBS mobile runtime", Modulate = Brass });
+        column.AddChild(new Label { Text = "1.5.7 Alpha | OpenBS mobile compatibility", Modulate = Brass });
         var browseOriginal = AddFolder(column, "BioShock (2007) PC installation", false, _originalFolder, _originalStatus);
+        if (MobileRenderingPolicy.MobilePlatform(OS.GetName()) && !_smoke)
+            AddMobileImport(column);
         column.AddChild(new HSeparator());
         AddFolder(column, "BioShock Remastered  ·  Optional visuals", true, _overlayFolder, _overlayStatus);
         column.AddChild(_useOverlay);
@@ -330,6 +332,39 @@ public partial class PlayerLauncher : CenterContainer
             DisplayServer.WindowSetMode(_fullscreen.ButtonPressed ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
     }
 
+    private void AddMobileImport(VBoxContainer column)
+    {
+        var status=new Label { Text="Import a ZIP of your own original game Content folder, or copy it into the app's game-data/original folder.", AutowrapMode=TextServer.AutowrapMode.WordSmart };
+        column.AddChild(status);
+        var button=new Button { Text="Import original game ZIP" };
+        column.AddChild(button);
+        bool android=string.Equals(OS.GetName(),"Android",StringComparison.OrdinalIgnoreCase);
+        var picker=new FileDialog
+        {
+            Title="Select original game ZIP", FileMode=FileDialog.FileModeEnum.OpenFile,
+            Access=android ? FileDialog.AccessEnum.Filesystem : FileDialog.AccessEnum.Userdata,
+            UseNativeDialog=android, FolderCreationEnabled=false
+        };
+        picker.AddFilter("*.zip","ZIP archive","application/zip");
+        AddChild(picker);
+        button.Pressed+=()=>picker.PopupCenteredClamped(new Vector2I(860,560));
+        picker.FileSelected+=async path=>
+        {
+            button.Disabled=true; _play.Disabled=true; _mobileImportBusy=true;
+            try
+            {
+                _original=await MobileGameStorage.ImportArchive(this,path,message=>status.Text=message);
+                status.Text="Original data imported and validated.";
+                SaveSelection();
+            }
+            catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException or NotSupportedException)
+            { status.Text="Import failed: "+ex.Message; }
+            finally { _mobileImportBusy=false; button.Disabled=false; Refresh(); }
+        };
+    }
+
+    private bool _mobileImportBusy;
+
     private static string ResolveFolder(ConfigFile settings, string key, Func<string?> detect)
     {
         string saved = settings.GetValue("folders", key, "").AsString();
@@ -377,7 +412,7 @@ public partial class PlayerLauncher : CenterContainer
         string? problem = InstallPreflight.CheckOriginal(_original);
         _originalStatus.Text = problem ?? "Ready to play the original campaign.";
         _originalStatus.Modulate = problem is null ? ReadyColor : AttentionColor;
-        _play.Disabled = problem is not null;
+        _play.Disabled = _mobileImportBusy || problem is not null;
 
         _overlayFolder.Text = _overlay.Length > 0 ? _overlay : "No folder selected";
         _overlayFolder.TooltipText = _overlay;

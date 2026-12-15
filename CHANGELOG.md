@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.7-alpha
+- Android native ZIP selection and Godot FileAccess copy into private storage, followed by bounded extraction and original data preflight; iOS Files export option and local archive selection.
+- Normalize touch positions and overlay anchors to mobile display safe area; reset on geometry changes and resume.
+- Harden managed FSB decoding and prohibit external FFmpeg movie process on Android/iOS; native Bink playback remains unavailable.
+- Use source-generated JSON for quicksave state; other AOT paths still need audit.
+- Trim decoded package chunks and reset water overlay after resume; no device-loss reconstruction claim.
+- Add compression capability policy and 17 synthetic checks; runtime ETC2/ASTC upload remains deferred. No build dispatched.
+
 ## 1.5.6-alpha
 - Introduce independent multitouch movement/look, jump/crouch, interaction and game-action zones; reset held input on pause, map changes and focus loss.
 - Prepare app-private original/remastered data directories, mobile launcher defaults and landscape UI. No external storage bypass or automated game asset import.

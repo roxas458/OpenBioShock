@@ -205,7 +205,10 @@ public sealed class FsbAudioCatalog
     /// <summary>Decodes an FSB3 sample directly into 16-bit PCM bytes (supports mono &amp; stereo 4-byte-interleaved IMA-ADPCM and raw PCM).</summary>
     public static DecodedPcmAudio? Decode(FsbSampleInfo info, int maxSeconds = 0)
     {
-        if (!File.Exists(info.BankPath) || info.CompressedBytes <= 0) return null;
+        if (!File.Exists(info.BankPath) || info.CompressedBytes <= 0 || info.DataOffset < 0 ||
+            info.Channels is < 1 or > 2 || info.SampleRate is < 1000 or > 192000) return null;
+        const int maxMobilePcmBytes=64*1024*1024;
+        bool mobile=OperatingSystem.IsAndroid() || OperatingSystem.IsIOS();
 
         int bytesToRead = info.CompressedBytes;
         bool isIma = (info.ModeFlags & ModeFlagImaAdpcm) != 0;
@@ -214,13 +217,17 @@ public sealed class FsbAudioCatalog
         if (maxSeconds > 0 && isIma)
         {
             int blockSize = channels * 36;
-            int maxBlocks = Math.Max(1, (info.SampleRate * maxSeconds) / 64);
-            bytesToRead = Math.Min(bytesToRead, maxBlocks * blockSize);
+            long maxBlocks = Math.Max(1L, ((long)info.SampleRate * maxSeconds) / 64);
+            bytesToRead = (int)Math.Min(bytesToRead, maxBlocks * blockSize);
         }
 
+        long decodedBytes=isIma ? (long)(bytesToRead/(channels*36))*64*channels*2 :
+            (info.ModeFlags & ModeFlagPcm8)!=0 && (info.ModeFlags & ModeFlagPcm16)==0 ? (long)bytesToRead*2 : bytesToRead;
+        if (mobile && decodedBytes>maxMobilePcmBytes) return null;
         var raw = new byte[bytesToRead];
         using (var fs = new FileStream(info.BankPath, FileMode.Open, FileAccess.Read, FileShare.Read))
         {
+            if (info.DataOffset>fs.Length || bytesToRead>fs.Length-info.DataOffset) return null;
             fs.Seek(info.DataOffset, SeekOrigin.Begin);
             int total = 0;
             while (total < bytesToRead)

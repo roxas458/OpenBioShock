@@ -6,7 +6,7 @@ namespace DeepSea.Core;
 public static class QuickSaveStore
 {
     private const long MaxBytes = 64L * 1024 * 1024;
-    private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
+    private static readonly QuickSaveJsonContext Context = new(new JsonSerializerOptions { WriteIndented = true });
 
     public static bool IsValid(PlayerSaveState? save) =>
         save is not null && !string.IsNullOrWhiteSpace(save.MapName) &&
@@ -28,7 +28,7 @@ public static class QuickSaveStore
         {
             using var stream = File.OpenRead(path);
             if (stream.Length == 0 || stream.Length > MaxBytes) return null;
-            var save = JsonSerializer.Deserialize<PlayerSaveState>(stream);
+            var save = JsonSerializer.Deserialize(stream, Context.PlayerSaveState);
             return IsValid(save) ? save : null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
@@ -57,7 +57,7 @@ public static class QuickSaveStore
         {
             using (var stream = new FileStream(pending, FileMode.CreateNew, System.IO.FileAccess.Write, FileShare.None))
             {
-                JsonSerializer.Serialize(stream, save, Options);
+                JsonSerializer.Serialize(stream, save, Context.PlayerSaveState);
                 if (stream.Length > MaxBytes) throw new InvalidDataException("Quicksave exceeds size limit.");
                 stream.Flush(flushToDisk: true);
             }

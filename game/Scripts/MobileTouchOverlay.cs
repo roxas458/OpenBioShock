@@ -1,10 +1,29 @@
 using Godot;
+using DeepSea.Core;
 
 namespace DeepSea.Game;
 
 /// <summary>Touch hints in normalized viewport coordinates; all input is routed centrally.</summary>
 public partial class MobileTouchOverlay : Control
 {
+    internal MobileSafeRect SafeRect { get; private set; } = MobileSafeRect.Full;
+
+    internal bool RefreshSafeArea()
+    {
+        var next=MobileSafeRect.Full;
+        if (MobileRenderingPolicy.MobilePlatform(OS.GetName()))
+        {
+            var screen=DisplayServer.ScreenGetSize(); var safe=DisplayServer.GetDisplaySafeArea();
+            next=MobileSafeRect.FromPixels(screen.X,screen.Y,safe.Position.X,safe.Position.Y,safe.Size.X,safe.Size.Y);
+        }
+        if (next==SafeRect) return false;
+        SafeRect=next;
+        AnchorLeft=next.Origin.X; AnchorTop=next.Origin.Y;
+        AnchorRight=next.Origin.X+next.Size.X; AnchorBottom=next.Origin.Y+next.Size.Y;
+        OffsetLeft=OffsetTop=OffsetRight=OffsetBottom=0;
+        return true;
+    }
+
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
@@ -18,6 +37,7 @@ public partial class MobileTouchOverlay : Control
         AddHint("USE",0.84f,0.64f,0.99f,0.79f);
         AddHint("CROUCH",0.67f,0.81f,0.82f,0.98f);
         AddHint("JUMP",0.84f,0.81f,0.99f,0.98f);
+        RefreshSafeArea();
     }
 
     private void AddHint(string title,float left,float top,float right,float bottom)

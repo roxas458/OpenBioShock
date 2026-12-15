@@ -269,3 +269,7 @@ Modified upstream-derived `game/project.godot`, `game/Scripts/DeepSeaApp.cs`, `G
 ## 1.5.6-alpha — 2026-12-15
 
 Modified upstream-derived mobile input integration, HUD, launcher, audio manager, project/export settings, test registration and release documentation. Added original-file sandbox adapter and pure touch/lifecycle/audio policy. Original upstream notices and inventory retained.
+
+## 1.5.7-alpha — 2026-12-15
+
+Mobile data import, safe area mapping, FSB input validation, Bink mobile guard, quicksave JSON source generation and lifecycle cleanup. Updated export presets, test registration and docs. Original upstream notices retained.

@@ -59,3 +59,5 @@ Performance: select Very Low, 3D resolution Automatic (50%) or 70%, and 30 FPS o
 1.5.5: mobile renderer diagnostic preparation; optional OPENBIOSHOCK_PORTABLE_TEXTURES=1 forces portable RGBA texture decoding. See docs/PERFORMANCE_1_5_5.md. Windows remains the desktop preview, not a mobile build.
 
 1.5.6: mobile runtime scaffolding and manual export presets; OPENBIOSHOCK_TOUCH_CONTROLS=1 enables experimental touch zones on desktop for testing. See docs/MOBILE_RUNTIME_1_5_6.md. No APK or IPA included.
+
+1.5.7: experimental mobile compatibility and data import; see docs/MOBILE_COMPATIBILITY_1_5_7.md. No mobile binaries included.

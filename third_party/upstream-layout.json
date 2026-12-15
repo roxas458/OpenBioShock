@@ -184,7 +184,7 @@
     {
       "upstream": "game/Scripts/BinkVideoOverlay.cs",
       "destination": "game/Scripts/BinkVideoOverlay.cs",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "game/Scripts/BinkVideoOverlay.cs.uid",
@@ -1289,7 +1289,7 @@
     {
       "upstream": "src/DeepSea.Packages/FsbAudioReader.cs",
       "destination": "src/DeepSea.Packages/FsbAudioReader.cs",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "src/DeepSea.Packages/GamePaths.cs",

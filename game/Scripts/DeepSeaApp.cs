@@ -1380,6 +1380,7 @@ public partial class DeepSeaApp : Node3D
     private void UpdateTouchOverlay()
     {
         if (_touchOverlay is null) return;
+        if (_touchOverlay.RefreshSafeArea()) ResetTouch();
         bool available = TouchAvailable && !_player.InputLocked;
         _touchOverlay.Visible = available;
         if (!available) ResetTouch();
@@ -1391,7 +1392,8 @@ public partial class DeepSeaApp : Node3D
         if (!TouchAvailable) { ResetTouch(); return false; }
         var size = GetViewport().GetVisibleRect().Size;
         if (size.X <= 0 || size.Y <= 0) return false;
-        System.Numerics.Vector2 Normalized(Vector2 p) => new(p.X/size.X,p.Y/size.Y);
+        var safe=_touchOverlay?.SafeRect ?? MobileSafeRect.Full;
+        System.Numerics.Vector2 Normalized(Vector2 p) => safe.Normalize(new(p.X/size.X,p.Y/size.Y));
         if (input is InputEventScreenTouch tap)
         {
             if (!tap.Pressed || tap.Canceled) _touch.End(tap.Index);
@@ -1432,6 +1434,9 @@ public partial class DeepSeaApp : Node3D
         {
             ResetTouch();
             _adaptiveScale?.ResetEvidence();
+            _touchOverlay?.RefreshSafeArea();
+            _waterPostFx?.Reset();
+            _currentLevelData?.Package.TrimDecodedChunks();
             if (_ownsBackgroundPause) GetTree().Paused = false;
             _ownsBackgroundPause = false;
         }
