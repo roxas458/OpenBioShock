@@ -243,6 +243,8 @@ public static class GodotLevelBuilder
         StaticMeshLayout BuildLayout(StaticMeshData data, StaticMeshSection[] sections, List<Vector3>? colTris = null)
         {
             var arrayMesh = new ArrayMesh();
+            if (sections.Length == 0) return new StaticMeshLayout(sections, arrayMesh);
+            bool compactSections = RenderBudget.Current.VeryLow;
             var gVerts = ToGodotVectors(data.Positions);
             var gNorms = ToGodotVectors(data.Normals);
             var gUvs = ToGodotUvs(data.Uvs);
@@ -257,7 +259,7 @@ public static class GodotLevelBuilder
                 arrays.Resize((int)Mesh.ArrayType.Max);
                 // Only static render buffers are compacted; collision uses original indices below.
                 var upload = (Positions: gVerts, Normals: gNorms, Uvs: gUvs, Indices: secIdx);
-                if (RenderBudget.Current.VeryLow && RenderSectionCompaction.TryCompact(gVerts, gNorms, gUvs, secIdx, out var compact))
+                if (compactSections && RenderSectionCompaction.TryCompact(gVerts, gNorms, gUvs, secIdx, out var compact))
                     upload = compact;
                 arrays[(int)Mesh.ArrayType.Vertex] = upload.Positions;
                 arrays[(int)Mesh.ArrayType.Normal] = upload.Normals;

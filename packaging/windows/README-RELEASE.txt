@@ -1,4 +1,4 @@
-OpenBioShock 1.4.3 Alpha | Windows x64 player preview
+OpenBioShock 1.5.0 Alpha | Windows x64 player preview
 Based on Deep Sea Runtime; downstream branding changes dated 2026-12-14.
 
 Extract the entire ZIP into a folder of its own. Double-click
@@ -27,7 +27,7 @@ This unsigned preview may trigger a Windows SmartScreen warning. To check a
 download, run the following in Command Prompt beside the ZIP and compare the
 result with the SHA-256 supplied by the distributor.
 
-    certutil -hashfile OpenBioShock-1.4.3-alpha-windows-x64.zip SHA256
+    certutil -hashfile OpenBioShock-1.5.0-alpha-windows-x64.zip SHA256
 
 Source for this build: @SOURCE@
 Copyright (c) 2026 FrostySL. Deep Sea Runtime is an independent open-source
@@ -45,3 +45,5 @@ Performance: select Very Low, 3D resolution Automatic (50%) or 70%, and 30 FPS o
 1.4.2: large package files use on-demand physical reads. Very Low adds conservative opaque BSP batching, distant NPC visual pose pacing, and shorter ordinary light fade ranges. See docs/PERFORMANCE_1_4_2.md for local testing. Real campaign performance is not yet measured.
 
 1.4.3: render-only static mesh compaction in Very Low, retired map and PCM cache trimming, opaque shader work reduction and memory profiling. See docs/PERFORMANCE_1_4_3.md. Retail performance is unverified.
+
+1.5.0: optional background campaign map preparation (OPENBIOSHOCK_ASYNC_MAP=1), memory-pressure admission and audio cache tuning. GPU scene staging remains synchronous. See docs/PERFORMANCE_1_5_0.md.

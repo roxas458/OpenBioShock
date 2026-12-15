@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0-alpha
+- Correct upstream layout flags for the two opaque shaders changed in 1.4.3; leave the pinned manifest and audit intact.
+- Add opt-in single-flight CPU map preparation for campaign transitions with memory admission, generation/ticket validation, and main-thread scene commit.
+- Keep startup, debug, quickload and deterministic capture paths synchronous; reject manual map changes during a worker operation.
+- Adapt transition PCM cache target to reported memory pressure; guard detached spatial audio nodes.
+- Skip static render conversion for empty layouts and evaluate the profile once per layout.
+- Add 12 synthetic checks. New CI, retail gameplay and real performance are pending. GPU upload staging and seamless zone streaming are not implemented.
+
 ## 1.4.3-alpha
 - Confirmed successful 1.4.2 desktop CI and both exported artifacts.
 - Compact static mesh render sections in Very Low, retaining original collision indices and material sections.

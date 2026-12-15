@@ -100,6 +100,10 @@ public partial class DeepSeaApp : Node3D
     private BinkVideoOverlay? _binkOverlay;
     private WaterPostFxOverlay? _waterPostFx;
     private readonly CampaignTransitionQueue _transitions = new();
+    private sealed record PreparedMap(BsmLevelData Data, RemasteredSceneryOverlay? Scenery);
+    private readonly StreamingPreparation<PreparedMap> _mapPreparation = new();
+    private readonly bool _asyncMapPreparation = System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_ASYNC_MAP") == "1";
+    private (string Map, long Generation, long Ticket)? _preparingTransition;
     private float _shockDamageAccum;
     private float _damageFlashTimer;
     private float _toastTimer;
@@ -108,6 +112,8 @@ public partial class DeepSeaApp : Node3D
 
     public override void _ExitTree()
     {
+        _mapPreparation.Abandon();
+        _preparingTransition = null;
         GetTree().Root.CloseRequested -= OnWindowCloseRequested;
         _binkOverlay?.StopAndCleanup();
         _waterPostFx?.Reset();
@@ -334,7 +340,7 @@ public partial class DeepSeaApp : Node3D
         _remasteredScenery &= _remasteredRoot is not null;
     }
 
-    private void LoadMap(string mapFile, PlayerSaveState? pendingRestore = null)
+    private string ResolveMapPath(string mapFile)
     {
         string mapPath = Path.IsPathRooted(mapFile)
             ? mapFile
@@ -348,11 +354,25 @@ public partial class DeepSeaApp : Node3D
         }
 
         if (!File.Exists(mapPath)) throw new FileNotFoundException("Campaign map is missing.", Path.GetFileName(mapPath));
+        return mapPath;
+    }
+
+    private static PreparedMap PrepareMap(string mapPath, BulkTextureCatalog? originalBulk,
+        BulkTextureCatalog? remasteredBulk, string? remasteredRoot, bool remasteredScenery)
+    {
+        var data = BsmLevelLoader.LoadMap(mapPath, originalBulk, remasteredBulk, decodeTextures: true);
+        var scenery = RemasteredSceneryOverlayReader.Read(data, remasteredRoot, remasteredScenery, remasteredBulk);
+        return new PreparedMap(data, scenery);
+    }
+
+    private void LoadMap(string mapFile, PlayerSaveState? pendingRestore = null, PreparedMap? prepared = null)
+    {
+        string mapPath = prepared?.Data.MapPath ?? ResolveMapPath(mapFile);
         long managedBefore = GC.GetTotalMemory(false);
-        // Parse before dismantling the active scene; missing/corrupt destination data leaves it intact.
         GD.Print($"[OpenBioShock] Loading {Path.GetFileName(mapPath)}...");
-        var data = BsmLevelLoader.LoadMap(mapPath, _origBulk, _remBulk, decodeTextures: true);
-        var scenery = RemasteredSceneryOverlayReader.Read(data, _remasteredRoot, _remasteredScenery, _remBulk);
+        var ready = prepared ?? PrepareMap(mapPath, _origBulk, _remBulk, _remasteredRoot, _remasteredScenery);
+        var data = ready.Data;
+        var scenery = ready.Scenery;
         // Stage detached render resources before committing the transition. Old scene remains until build succeeds.
         var buildSw = System.Diagnostics.Stopwatch.StartNew();
         var nextLevel = GodotLevelBuilder.Build(data, scenery, _modPlan);
@@ -761,17 +781,66 @@ public partial class DeepSeaApp : Node3D
 
     private void DispatchCampaignTransition()
     {
-        if (_worldRuntime is null) return;
+        if (_worldRuntime is null || _mapPreparation.Busy) return;
         if (_transitions.Dispatch(_worldRuntime.CutsceneDirector.IsFadeActive) is string map)
             CallDeferred(nameof(DeferredLoadMap), map, _transitions.Generation, _transitions.Ticket);
     }
 
     private void DeferredLoadMap(string nextMap, long generation, long ticket)
     {
+        if (_shuttingDown || generation != _transitions.Generation || ticket != _transitions.Ticket || _mapPreparation.Busy) return;
+        var memory = GC.GetGCMemoryInfo();
+        if (_asyncMapPreparation && !IsTimedCapture && string.IsNullOrEmpty(_playtestScriptPath) &&
+            StreamingMemoryPolicy.CanStage(memory.MemoryLoadBytes, memory.HighMemoryLoadThresholdBytes,
+                GC.GetTotalMemory(false), memory.TotalAvailableMemoryBytes))
+        {
+            try
+            {
+                string path = ResolveMapPath(nextMap);
+                // Capture data only: never call Godot APIs or access scene nodes from the worker.
+                var original = _origBulk;
+                var remastered = _remBulk;
+                string? root = _remasteredRoot;
+                bool overlay = _remasteredScenery;
+                if (_mapPreparation.TryStart(() => PrepareMap(path, original, remastered, root, overlay)))
+                {
+                    _preparingTransition = (nextMap, generation, ticket);
+                    ShowToast($"Preparing {nextMap}...");
+                    return;
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                GD.PushWarning($"Map preparation unavailable: {ex.GetType().Name}");
+            }
+        }
+        CompleteMapTransition(nextMap, generation, ticket);
+    }
+
+    private void PollMapPreparation()
+    {
+        if (!_mapPreparation.Ready || _preparingTransition is not { } request) return;
+        _preparingTransition = null;
+        PreparedMap prepared;
+        try { prepared = _mapPreparation.Take(); }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            if (_transitions.Consume(request.Generation, request.Map, request.Ticket))
+            {
+                GD.PushWarning($"Map preparation failed: {ex.GetType().Name}");
+                ShowToast("Could not read the next map. Current location retained.");
+            }
+            return;
+        }
+        CompleteMapTransition(request.Map, request.Generation, request.Ticket, prepared);
+    }
+
+    private void CompleteMapTransition(string nextMap, long generation, long ticket, PreparedMap? prepared = null)
+    {
         if (!_transitions.Consume(generation, nextMap, ticket)) return;
         var previousWorld = _worldRuntime;
         ShowToast($"Transitioning to {nextMap}...");
-        try { LoadMap(nextMap); }
+        try { LoadMap(nextMap, prepared: prepared); }
         catch (Exception ex) when (previousWorld is not null && ReferenceEquals(previousWorld, _worldRuntime) && ex is not OutOfMemoryException)
         {
             GD.PushWarning($"Map transition failed: {ex.GetType().Name}");
@@ -956,6 +1025,7 @@ public partial class DeepSeaApp : Node3D
         _debugMenu.NextLandmarkRequested += TeleportToNextLandmark;
         _debugMenu.MapSelected += map =>
         {
+            if (_mapPreparation.Busy) { ShowToast("Map preparation in progress."); return; }
             ToggleDebugMenu(false);
             LoadMap(map);
         };
@@ -1480,6 +1550,7 @@ public partial class DeepSeaApp : Node3D
 
     private void LoadQuickSave()
     {
+        if (_mapPreparation.Busy) { ShowToast("Map preparation in progress."); return; }
         if (!File.Exists(QuickSavePath) && !File.Exists(QuickSavePath + ".bak"))
         {
             ShowToast("No Quicksave found yet (press F8 to save)");
@@ -1556,6 +1627,13 @@ public partial class DeepSeaApp : Node3D
 
     public override void _Process(double delta)
     {
+        if (_shuttingDown) return;
+        // Commit at the normal frame boundary, not from a worker continuation.
+        if (_mapPreparation.Ready && !GetTree().Paused && _binkOverlay is not { IsPlaying: true })
+        {
+            PollMapPreparation();
+            return;
+        }
         long profileStart = _logPerformance ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
         float dt = (float)delta;
         _renderedFrames++;
@@ -1942,6 +2020,8 @@ public partial class DeepSeaApp : Node3D
     {
         if (_shuttingDown) return;
         _shuttingDown = true;
+        _mapPreparation.Abandon();
+        _preparingTransition = null;
         var tree = GetTree();
         ProcessMode = ProcessModeEnum.Disabled;
         if (_audio is not null) await _audio.StopPlaybackAsync();

@@ -864,7 +864,7 @@
     {
       "upstream": "game/shaders/PbrOpaque.gdshader",
       "destination": "game/shaders/PbrOpaque.gdshader",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "game/shaders/PbrOpaque.gdshader.uid",
@@ -874,7 +874,7 @@
     {
       "upstream": "game/shaders/PbrOpaque2S.gdshader",
       "destination": "game/shaders/PbrOpaque2S.gdshader",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "game/shaders/PbrOpaque2S.gdshader.uid",
