@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.8-alpha
+- Disable optional Lua execution on mobile pending AOT review; desktop unchanged.
+- Add optional local OGV sidecar playback with Godot native video player and completion fallback; no native Bink decoder yet.
+- Add opt-in precompressed ETC2/ASTC cache loading with GPU capability and payload checks; no runtime encoder.
+- Add cancelable mobile ZIP import and free-space check before extraction; reuse extraction buffer.
+- Enable memory-gated background map preparation by default on mobile, retain deterministic and opt-out paths.
+- Adjust look sensitivity to safe-area width; update mobile export versions and add read-only build readiness script.
+- Add 12 synthetic checks; compilation and device tests not run.
+
 ## 1.5.7-alpha
 - Android native ZIP selection and Godot FileAccess copy into private storage, followed by bounded extraction and original data preflight; iOS Files export option and local archive selection.
 - Normalize touch positions and overlay anchors to mobile display safe area; reset on geometry changes and resume.

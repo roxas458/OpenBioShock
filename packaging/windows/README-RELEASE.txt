@@ -61,3 +61,5 @@ Performance: select Very Low, 3D resolution Automatic (50%) or 70%, and 30 FPS o
 1.5.6: mobile runtime scaffolding and manual export presets; OPENBIOSHOCK_TOUCH_CONTROLS=1 enables experimental touch zones on desktop for testing. See docs/MOBILE_RUNTIME_1_5_6.md. No APK or IPA included.
 
 1.5.7: experimental mobile compatibility and data import; see docs/MOBILE_COMPATIBILITY_1_5_7.md. No mobile binaries included.
+
+1.5.8: mobile build readiness, optional Theora sidecar and precompressed texture cache, no mobile binary. See docs/MOBILE_BUILD_1_5_8.md.

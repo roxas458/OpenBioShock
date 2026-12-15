@@ -122,7 +122,7 @@ public partial class DeepSeaApp : Node3D
     private readonly long _warmupVideoLimit = FrameUploadBudget.VideoLimit(System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_WARMUP_VRAM_MIB"));
     private bool MapPreparationBusy => _mapPreparation.Busy || _textureWarmup is not null;
     private readonly StreamingPreparation<PreparedMap> _mapPreparation = new();
-    private readonly bool _asyncMapPreparation = System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_ASYNC_MAP") == "1";
+    private bool AsyncMapPreparation => MobileBuildPolicy.AllowAsyncMap(System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_ASYNC_MAP"),MobileRenderingPolicy.MobilePlatform(OS.GetName()),IsTimedCapture || !string.IsNullOrEmpty(_playtestScriptPath));
     private (string Map, long Generation, long Ticket)? _preparingTransition;
     private float _shockDamageAccum;
     private float _damageFlashTimer;
@@ -188,7 +188,7 @@ public partial class DeepSeaApp : Node3D
 
     private void InitializeGame(string? selectedOriginal = null, string? selectedOverlay = null, bool scenery = false, ModPlan? mods = null)
     {
-        _modPlan = mods;
+        _modPlan = mods is not null && MobileRenderingPolicy.MobilePlatform(OS.GetName()) ? mods with { AllowScripts = false } : mods;
         if (selectedOriginal is null) ParseArgs();
         else
         {
@@ -816,7 +816,7 @@ public partial class DeepSeaApp : Node3D
 
     private void RunModMapScripts(string eventName = "map_loaded")
     {
-        if (_modPlan?.AllowScripts != true) return;
+        if (_modPlan?.AllowScripts != true || !MobileBuildPolicy.AllowLua(true,MobileRenderingPolicy.MobilePlatform(OS.GetName()))) return;
         foreach (var mod in _modPlan.ActiveMods.Take(32))
         {
             if ((eventName == "save_loaded" ? mod.SaveLoadedScript : mod.ScriptPath) is not string path) continue;
@@ -845,7 +845,7 @@ public partial class DeepSeaApp : Node3D
     {
         if (_shuttingDown || generation != _transitions.Generation || ticket != _transitions.Ticket || MapPreparationBusy) return;
         var memory = GC.GetGCMemoryInfo();
-        if (_asyncMapPreparation && !IsTimedCapture && string.IsNullOrEmpty(_playtestScriptPath) &&
+        if (AsyncMapPreparation &&
             StreamingMemoryPolicy.CanStage(memory.MemoryLoadBytes, memory.HighMemoryLoadThresholdBytes,
                 GC.GetTotalMemory(false), memory.TotalAvailableMemoryBytes))
         {
@@ -1412,7 +1412,7 @@ public partial class DeepSeaApp : Node3D
         else if (input is InputEventScreenDrag drag && !_player.InputLocked)
         {
             if (_touch.Drag(drag.Index,Normalized(drag.Position)) == MobileTouchRole.Look)
-                _player.ApplyTouchLook(drag.Relative * (1440f/size.X));
+                _player.ApplyTouchLook(drag.Relative * (1440f/Math.Max(1f,size.X*safe.Size.X)));
         }
         var move = _touch.Move;
         _player.SetTouchInput(new Vector2(move.X,move.Y),_touch.Jump,_touch.Crouch);

@@ -1,0 +1,13 @@
+# OpenBS 1.5.8 — mobile build readiness
+
+CI remains manual-only. No build or export was dispatched.
+
+- AOT: quicksave metadata from 1.5.7 remains source-generated. Optional MoonSharp Lua execution is disabled on mobile; package remains referenced and full trimming/AOT compatibility is not established. Other JSON/diagnostic paths and dependencies still need compiler validation.
+- Video: on mobile, an optional local Ogg Theora file next to the original Bink file, same basename and .ogv extension, can be played by Godot VideoStreamPlayer. The original Bink file must still exist. No conversion tool or movie assets bundled; native Bink decoding remains unsupported, and missing sidecars use the existing fallback. Verify native movie audio, completion, timing and localized tracks.
+- Texture: exported Godot does not provide Image.compress runtime encoding. OPENBIOSHOCK_MOBILE_COMPRESSED_CACHE=1 opts into loading already-compressed full mip-chain raw block payloads for portable RGBA textures, excluding DXT5n. Cache filename is lowercase SHA256 of decoded image bytes plus -WIDTHxHEIGHT.etc2rgba (ETC2 RGBA8) or .astc4x4 (ASTC 4x4), inside user://texture-cache. Requires sampling support for both linear and sRGB formats. Missing/wrong-length data falls back to RGBA. No encoder/cache generation is supplied, so default gameplay continues to use RGBA; offline data provenance and visual quality remain user's responsibility.
+- Import: cancellation during copy/extraction, bounded extraction preflight free space, one reusable buffer; prior selected install remains untouched until success. Platform DriveInfo and content URI access require device validation. Interrupted process can still leave staging data.
+- Maps: existing asynchronous pure managed preparation now defaults on for Android/iOS, still guarded by memory availability, generation/ticket and deterministic path exclusions. OPENBIOSHOCK_ASYNC_MAP=0 disables it. GPU scene construction remains on main thread; no measured latency improvement.
+- Input: safe-area width used for camera drag sensitivity. Layout and hardware touch behavior remain unverified.
+- Run python scripts/check-mobile-readiness.py to inspect repository config and local tool discovery without compiling. For future APK use matching Godot .NET SDK/templates, Android SDK/NDK, Java and appropriate .NET workloads; iOS requires macOS, Xcode, signing and AOT/native dependency validation. No APK/IPA produced.
+
+References: https://docs.godotengine.org/en/stable/tutorials/io/runtime_file_loading_and_saving.html ; https://docs.godotengine.org/en/stable/classes/class_image.html ; https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html

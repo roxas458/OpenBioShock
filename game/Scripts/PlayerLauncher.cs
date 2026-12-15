@@ -116,7 +116,7 @@ public partial class PlayerLauncher : CenterContainer
         column.AddThemeConstantOverride("separation", 7);
         panel.AddChild(column);
         AddHeading(column, "OpenBioShock", 40);
-        column.AddChild(new Label { Text = "1.5.7 Alpha | OpenBS mobile compatibility", Modulate = Brass });
+        column.AddChild(new Label { Text = "1.5.8 Alpha | OpenBS mobile build readiness", Modulate = Brass });
         var browseOriginal = AddFolder(column, "BioShock (2007) PC installation", false, _originalFolder, _originalStatus);
         if (MobileRenderingPolicy.MobilePlatform(OS.GetName()) && !_smoke)
             AddMobileImport(column);
@@ -247,6 +247,12 @@ public partial class PlayerLauncher : CenterContainer
         body.AddChild(filter);
         body.AddChild(inventory);
         body.AddChild(_allowScripts);
+        if (MobileRenderingPolicy.MobilePlatform(OS.GetName()))
+        {
+            _allowScripts.ButtonPressed=false;
+            _allowScripts.Disabled=true;
+            _allowScripts.TooltipText="Lua mod execution is disabled pending mobile AOT validation.";
+        }
         body.AddChild(_modStatus);
         dialog.Confirmed += SaveSelection;
         var open = new Button { Name = "ModManager", Text = "Manage mods" };
@@ -338,6 +344,10 @@ public partial class PlayerLauncher : CenterContainer
         column.AddChild(status);
         var button=new Button { Text="Import original game ZIP" };
         column.AddChild(button);
+        var cancel=new Button { Text="Cancel import", Disabled=true };
+        column.AddChild(cancel);
+        CancellationTokenSource? importCancellation=null;
+        cancel.Pressed+=()=>importCancellation?.Cancel();
         bool android=string.Equals(OS.GetName(),"Android",StringComparison.OrdinalIgnoreCase);
         var picker=new FileDialog
         {
@@ -350,16 +360,20 @@ public partial class PlayerLauncher : CenterContainer
         button.Pressed+=()=>picker.PopupCenteredClamped(new Vector2I(860,560));
         picker.FileSelected+=async path=>
         {
-            button.Disabled=true; _play.Disabled=true; _mobileImportBusy=true;
+            if (_mobileImportBusy) return;
+            button.Disabled=true; cancel.Disabled=false; _play.Disabled=true; _mobileImportBusy=true;
+            using var cts=new CancellationTokenSource();
+            importCancellation=cts;
             try
             {
-                _original=await MobileGameStorage.ImportArchive(this,path,message=>status.Text=message);
+                _original=await MobileGameStorage.ImportArchive(this,path,message=>status.Text=message,cts.Token);
                 status.Text="Original data imported and validated.";
                 SaveSelection();
             }
+            catch(OperationCanceledException) { status.Text="Import canceled. Previous data retained."; }
             catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException or NotSupportedException)
             { status.Text="Import failed: "+ex.Message; }
-            finally { _mobileImportBusy=false; button.Disabled=false; Refresh(); }
+            finally { importCancellation=null; _mobileImportBusy=false; button.Disabled=false; cancel.Disabled=true; Refresh(); }
         };
     }
 

@@ -2,9 +2,11 @@
 
 An independent open-source BioShock (2007) engine project, maintained by [roxas458](https://github.com/roxas458), based on the GPL-3.0-only [Deep Sea Runtime](https://github.com/FrostySL/deep-sea-runtime).
 
-**1.5.7-alpha — Advanced Native Mobile Compatibility.** This is an experimental engine, not a complete recreation of the campaign.
+**1.5.8-alpha — Mobile Build Readiness & Native Runtime Stability.** This is an experimental engine, not a complete recreation of the campaign.
 
 ## Performance
+
+1.5.8 adds cancelable staged ZIP import, mobile map preparation under existing memory gates, an optional native Theora sidecar movie path, optional precompressed texture cache, conservative mobile Lua guard and read-only build readiness checks. See [mobile build readiness](docs/MOBILE_BUILD_1_5_8.md). No build dispatched.
 
 1.5.7 adds an experimental native Android ZIP picker and staged data import, iOS Files exposure, safe-area touch mapping, managed FSB guards, source-generated quicksave JSON and explicit mobile Bink fallback. See [mobile compatibility](docs/MOBILE_COMPATIBILITY_1_5_7.md). CI remains manual-only; no mobile export or device validation has been performed.
 

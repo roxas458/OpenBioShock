@@ -937,8 +937,8 @@ public sealed class GodotMaterialFactory
             }
             using var img = CreateGodotImage(decoded);
             if (img is null) return _textureCache[texRef] = null;
-            var tex = ImageTexture.CreateFromImage(img);
-            return _textureCache[texRef] = tex;
+            var tex = _portableTextures ? MobileCompressedTexture.TryLoad(decoded,img) : null;
+            return _textureCache[texRef] = tex ?? ImageTexture.CreateFromImage(img);
         }
         catch
         {

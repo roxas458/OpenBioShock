@@ -273,3 +273,7 @@ Modified upstream-derived mobile input integration, HUD, launcher, audio manager
 ## 1.5.7-alpha — 2026-12-15
 
 Mobile data import, safe area mapping, FSB input validation, Bink mobile guard, quicksave JSON source generation and lifecycle cleanup. Updated export presets, test registration and docs. Original upstream notices retained.
+
+## 1.5.8-alpha — 2026-12-15
+
+Mobile import cancellation, guarded map preparation, native Theora sidecars, optional precompressed mobile texture cache, Lua AOT guard, export readiness diagnostics and tests. Preserve upstream attribution.

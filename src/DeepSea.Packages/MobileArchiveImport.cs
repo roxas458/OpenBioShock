@@ -19,8 +19,9 @@ public static class MobileArchiveImport
         return string.Join('/',parts.Skip(content));
     }
 
-    public static string Import(string archivePath,string destination)
+    public static string Import(string archivePath,string destination,CancellationToken cancellationToken=default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         if (new FileInfo(archivePath).Length>MaxArchiveBytes) throw new InvalidDataException("Archive exceeds size limit.");
         if (Directory.Exists(destination) || File.Exists(destination)) throw new IOException("Import destination already exists.");
         Directory.CreateDirectory(destination);
@@ -28,10 +29,21 @@ public static class MobileArchiveImport
         {
             using var zip=ZipFile.OpenRead(archivePath);
             if (zip.Entries.Count>MaxEntries) throw new InvalidDataException("Too many archive entries.");
-            long total=0;
+            long total=0, expected=0;
+            foreach(var entry in zip.Entries)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if(entry.FullName.EndsWith('/') || ContentRelativePath(entry.FullName) is null) continue;
+                if(entry.Length<0 || entry.Length>MaxExpandedBytes-expected) throw new InvalidDataException("Expanded archive exceeds size limit.");
+                expected+=entry.Length;
+            }
+            var drive=new DriveInfo(Path.GetPathRoot(Path.GetFullPath(destination))!);
+            if(drive.IsReady && drive.AvailableFreeSpace<expected+256L*1024*1024) throw new IOException("Not enough free space for extracted game data.");
+            byte[] buffer=new byte[128*1024];
             var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var entry in zip.Entries)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 if (entry.FullName.EndsWith('/')) continue;
                 string? relative=ContentRelativePath(entry.FullName);
                 if (relative is null) continue;
@@ -44,15 +56,16 @@ public static class MobileArchiveImport
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
                 using var input=entry.Open();
                 using var output=new FileStream(target,FileMode.CreateNew,FileAccess.Write,FileShare.None);
-                byte[] buffer=new byte[128*1024];
                 long written=0;
                 for(int n;(n=input.Read(buffer,0,buffer.Length))>0;)
                 {
+                    cancellationToken.ThrowIfCancellationRequested();
                     if (n>entry.Length-written || n>MaxExpandedBytes-total) throw new InvalidDataException("Unexpected archive expansion.");
                     output.Write(buffer,0,n); written+=n; total+=n;
                 }
                 if (written!=entry.Length) throw new InvalidDataException("Incomplete archive entry.");
             }
+            cancellationToken.ThrowIfCancellationRequested();
             if (InstallPreflight.CheckOriginal(destination) is string issue) throw new InvalidDataException(issue);
             return destination;
         }

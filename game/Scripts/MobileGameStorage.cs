@@ -30,7 +30,7 @@ internal static class MobileGameStorage
 
     // Android's native chooser may return a content:// URI. Godot FileAccess reads it
     // using the granted access; System.IO is used only after copying to the sandbox.
-    internal static async Task<string> ImportArchive(Node owner,string selected,Action<string> progress)
+    internal static async Task<string> ImportArchive(Node owner,string selected,Action<string> progress,CancellationToken cancellationToken=default)
     {
         string parent=ProjectSettings.GlobalizePath("user://game-data/imports");
         Directory.CreateDirectory(parent);
@@ -46,6 +46,7 @@ internal static class MobileGameStorage
                 long total=0;
                 while (!source.EofReached())
                 {
+                    cancellationToken.ThrowIfCancellationRequested();
                     byte[] chunk=source.GetBuffer(1024*1024);
                     if (chunk.Length==0) break;
                     if (chunk.Length>MobileArchiveImport.MaxArchiveBytes-total) throw new InvalidDataException("Archive exceeds size limit.");
@@ -55,7 +56,8 @@ internal static class MobileGameStorage
                 }
             }
             progress("Checking and extracting game data...");
-            return await Task.Run(()=>MobileArchiveImport.Import(temp,destination));
+            cancellationToken.ThrowIfCancellationRequested();
+            return await Task.Run(()=>MobileArchiveImport.Import(temp,destination,cancellationToken),cancellationToken);
         }
         finally { File.Delete(temp); }
     }

@@ -30,6 +30,8 @@ internal sealed partial class BinkVideoOverlay : CanvasLayer
     private ColorRect? _backdrop;
     private TextureRect? _videoRect;
     private AudioStreamPlayer? _audioPlayer;
+    private VideoStreamPlayer? _mobileVideo;
+    private double _mobileStartupSeconds;
     private AudioStreamGeneratorPlayback? _audioPlayback;
     private int _audioBufferCapacityFrames;
     private Image? _frameImage;
@@ -94,7 +96,8 @@ internal sealed partial class BinkVideoOverlay : CanvasLayer
 
         if (OperatingSystem.IsAndroid() || OperatingSystem.IsIOS())
         {
-            GD.PushWarning("OpenBS: native mobile Bink decoder is not available; skipping movie using existing fallback.");
+            if (TryStartMobileVideo(bikPath)) return true;
+            GD.PushWarning("OpenBS: Bink decoder unavailable and no playable OGV sidecar; using existing movie fallback.");
             return false;
         }
 
@@ -197,6 +200,12 @@ internal sealed partial class BinkVideoOverlay : CanvasLayer
             return;
 
         double safeDelta = delta > 0.0 && double.IsFinite(delta) ? delta : 0.0;
+        if (_mobileVideo is not null)
+        {
+            _mobileStartupSeconds+=safeDelta;
+            if (syncFastForward || (!_mobileVideo.IsPlaying() && _mobileStartupSeconds>=1.0)) FinishMobileVideo();
+            return;
+        }
         PumpAudioFrames();
 
         if (!syncFastForward && _useAudioClock && !_audioFallbackToDelta)
@@ -232,8 +241,35 @@ internal sealed partial class BinkVideoOverlay : CanvasLayer
         CheckForCompletion(safeDelta, syncFastForward);
     }
 
+    private bool TryStartMobileVideo(string bikPath)
+    {
+        string sidecar=Path.ChangeExtension(bikPath,".ogv");
+        if (!File.Exists(sidecar)) return false;
+        var player=new VideoStreamPlayer { Name="MobileMovie", Stream=new VideoStreamTheora { File=sidecar }, Expand=true, MouseFilter=Control.MouseFilterEnum.Ignore };
+        AddChild(player);
+        player.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        player.Finished+=FinishMobileVideo;
+        _mobileVideo=player; _mobileStartupSeconds=0; ActiveMoviePath=bikPath; IsPlaying=true; Visible=true;
+        player.Play();
+        return true;
+    }
+
+    private void FinishMobileVideo()
+    {
+        if (_mobileVideo is null) return;
+        string? path=ActiveMoviePath;
+        StopAndCleanup();
+        if (path is not null) MovieCompleted?.Invoke(path);
+    }
+
     public void StopAndCleanup()
     {
+        if (_mobileVideo is { } mobile)
+        {
+            _mobileVideo=null;
+            mobile.Finished-=FinishMobileVideo;
+            mobile.Stop(); mobile.Stream=null; mobile.QueueFree();
+        }
         IsPlaying = false;
         ActiveMoviePath = null;
         Visible = false;
