@@ -31,13 +31,14 @@ public static class RuntimeTuning
 
     public static int FrameLimit(string? value) => int.TryParse(value, out int limit) && limit is 0 or 30 or 60 or 120 or 144 ? limit : 0;
 
-    public static int ProfileIndex(string? value) => value?.Trim().ToLowerInvariant() switch { "performance" => 0, "quality" => 2, "very-low" or "mobile-preview" => 3, _ => 1 };
+    public static int ProfileIndex(string? value) => value?.Trim().ToLowerInvariant() switch { "performance" => 0, "quality" => 2, "very-low" => 3, "mobile-preview" => 4, _ => 1 };
 
-    public static int ScaleIndex(string? value) => value switch { "100" => 1, "85" => 2, "70" => 3, "50" => 4, _ => 0 };
+    public static int ScaleIndex(string? value) => value switch { "100" => 1, "85" => 2, "70" => 3, "50" => 4, "adaptive" => 5, _ => 0 };
 
     public static float RenderScale(string? value, string? profile) => ScaleIndex(value) switch
     {
         1 => 1f, 2 => 0.85f, 3 => 0.7f, 4 => 0.5f,
+        5 => RenderBudget.FromName(profile).VeryLow || ProfileIndex(profile) == 0 ? 0.85f : 1f,
         _ => RenderBudget.FromName(profile).VeryLow ? 0.5f : ProfileIndex(profile) == 0 ? 0.85f : 1f
     };
 

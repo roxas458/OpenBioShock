@@ -7,6 +7,8 @@ public static class GeometryRenderPolicy
 {
     public const int InstanceMinimum = 3;
     public const int InstanceMaximum = 64;
+    public static int InstanceMin(bool mobile) => mobile ? 2 : InstanceMinimum;
+    public static int FallbackParticles(int amount, bool mobile) => mobile ? Math.Max(1, amount * 2 / 3) : amount;
     public const float InstanceCellMeters = 8f;
 
     public static bool TryInstanceCell(Vector3 position, float determinant, out (int X, int Y, int Z) cell)

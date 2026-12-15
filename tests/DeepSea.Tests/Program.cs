@@ -216,6 +216,7 @@ internal static class Program
         FrameUploadBudgetTests.Run(Check);
         VisibilityResidencyTests.Run(Check);
         GeometryRenderPolicyTests.Run(Check);
+        AdaptiveRenderingTests.Run(Check);
         EngineAuditTests.Run(Check);
         ModCatalogTests.Run(Check);
         AdvancedModTests.Run(Check);

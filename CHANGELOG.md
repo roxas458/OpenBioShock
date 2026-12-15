@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.4-alpha
+- Add opt-in Adaptive resolution mode (50–100%, lower profile ceiling 85%) with sustained frame-time evidence and slow recovery.
+- Expose Mobile Preview and Adaptive in launcher; update smoke expectations.
+- Generate optional simplified index LODs for eligible decorative static Remastered overlay surfaces; keep original vertex/index/collision data.
+- Allow two-instance groups in mobile-preview, reduce fallback particle counts and one water normal sample. Package particle effects, ocean shader and gameplay unchanged.
+- Add 16 synthetic checks. Manual-only CI unchanged. Compilation, visual quality and performance unverified.
+
 ## 1.5.3-alpha
 - Switch desktop CI to manual workflow_dispatch only.
 - Opt-in MultiMesh instancing for static decorative Remastered overlay placements with matching mesh/material variant and layers, positive transforms and bounded 8 m cells; exclude sky, skeletal and special materials.

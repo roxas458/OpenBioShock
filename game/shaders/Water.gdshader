@@ -7,6 +7,7 @@ uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, r
 uniform sampler2D opacity_tex : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool has_albedo = false;
+uniform bool low_cost_water = false;
 uniform bool has_opacity = false;
 uniform int opacity_ch = 0;
 uniform bool has_normal = false;
@@ -153,11 +154,11 @@ void fragment() {
         if (has_normal) {
             vec3 n1 = sample_water_normal(uv1);
             vec3 n2 = sample_water_normal(uv2);
-            vec3 n3 = sample_water_normal(uv3);
             vec2 d1 = n1.xy * 2.0 - 1.0;
             vec2 d2 = n2.xy * 2.0 - 1.0;
-            vec2 d3 = n3.xy * 2.0 - 1.0;
-            vec3 combined = normalize(vec3(d1 * 0.55 + d2 * 0.38 + d3 * 0.25, 1.0));
+            vec2 detail = vec2(0.0);
+            if (!low_cost_water) detail = (sample_water_normal(uv3).xy * 2.0 - 1.0) * 0.25;
+            vec3 combined = normalize(vec3(d1 * 0.55 + d2 * 0.38 + detail, 1.0));
             n_blend = combined * 0.5 + 0.5;
         } else {
             float t = TIME * (0.85 + wave_speed * 6.0);

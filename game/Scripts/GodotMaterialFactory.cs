@@ -339,6 +339,8 @@ public sealed class GodotMaterialFactory
         }
 
         var mat = new ShaderMaterial { Shader = _waterShader };
+        mat.SetShaderParameter("low_cost_water", GeometryRenderPolicy.MobileProfile(System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE")) ||
+            System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_LOW_COST_WATER") == "1");
         mat.SetShaderParameter("has_normal", norm is not null);
         if (norm is not null)
         {

@@ -729,7 +729,7 @@
     {
       "upstream": "game/Scripts/WorldEffectsRenderer.cs",
       "destination": "game/Scripts/WorldEffectsRenderer.cs",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "game/Scripts/WorldEffectsRenderer.cs.uid",

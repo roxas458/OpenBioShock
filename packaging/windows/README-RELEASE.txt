@@ -53,3 +53,5 @@ Performance: select Very Low, 3D resolution Automatic (50%) or 70%, and 30 FPS o
 1.5.2: opt-in visibility and texture residency preview; see docs/PERFORMANCE_1_5_2.md. Default rendering remains unchanged apart from unclaimed prewarm cache cleanup.
 
 1.5.3: opt-in decorative overlay instancing and compact shadow fade; mobile-preview light and pose tuning. See docs/PERFORMANCE_1_5_3.md.
+
+1.5.4: Adaptive 3D resolution and Mobile Preview launcher options; optional OPENBIOSHOCK_STATIC_LOD=1 and OPENBIOSHOCK_LOW_COST_WATER=1. See docs/PERFORMANCE_1_5_4.md.

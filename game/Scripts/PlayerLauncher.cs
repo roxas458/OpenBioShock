@@ -36,8 +36,8 @@ public partial class PlayerLauncher : CenterContainer
     private readonly SpinBox _sensitivity = new() { Name = "MouseSensitivity", MinValue = 0.1, MaxValue = 4, Step = 0.1 };
     private readonly SpinBox _fov = new() { Name = "CameraFov", MinValue = 50, MaxValue = 90, Step = 1 };
     private readonly CheckButton _fullscreen = new() { Text = "Fullscreen" };
-    private static readonly string[] Profiles = ["performance", "balanced", "quality", "very-low"];
-    private static readonly string[] Scales = ["auto", "100", "85", "70", "50"];
+    private static readonly string[] Profiles = ["performance", "balanced", "quality", "very-low", "mobile-preview"];
+    private static readonly string[] Scales = ["auto", "100", "85", "70", "50", "adaptive"];
     private readonly OptionButton _scale = new() { Name = "RenderScale" };
     private static readonly int[] Limits = [0, 30, 60, 120, 144];
     private readonly FileDialog _picker = new()
@@ -116,7 +116,7 @@ public partial class PlayerLauncher : CenterContainer
         column.AddThemeConstantOverride("separation", 7);
         panel.AddChild(column);
         AddHeading(column, "OpenBioShock", 40);
-        column.AddChild(new Label { Text = "1.5.3 Alpha | OpenBS geometry preview", Modulate = Brass });
+        column.AddChild(new Label { Text = "1.5.4 Alpha | OpenBS adaptive rendering", Modulate = Brass });
         var browseOriginal = AddFolder(column, "BioShock (2007) PC installation", false, _originalFolder, _originalStatus);
         column.AddChild(new HSeparator());
         AddFolder(column, "BioShock Remastered  ·  Optional visuals", true, _overlayFolder, _overlayStatus);
@@ -169,7 +169,7 @@ public partial class PlayerLauncher : CenterContainer
         if (_smoke)
         {
             bool ready = IsInsideTree() && _play.IsInsideTree() && _play.Disabled &&
-                _graphics.ItemCount == 4 && _scale.ItemCount == 5 && _fps.ItemCount == 5 && _useOverlay.Disabled &&
+                _graphics.ItemCount == 5 && _scale.ItemCount == 6 && _fps.ItemCount == 5 && _useOverlay.Disabled &&
                 !_useOverlay.ButtonPressed && !_useScenery.ButtonPressed && _originalStatus.Text.Length > 0;
             if (ready) GD.Print("OPENBS_LAUNCHER_SMOKE_OK");
             else GD.PushError("OPENBS_LAUNCHER_SMOKE_FAILED");
@@ -285,8 +285,8 @@ public partial class PlayerLauncher : CenterContainer
 
     private void AddSettings(VBoxContainer column, ConfigFile settings)
     {
-        foreach (string profile in new[] { "Performance", "Balanced", "Quality", "Very Low" }) _graphics.AddItem(profile);
-        foreach (string scale in new[] { "Automatic", "100%", "85%", "70%", "50%" }) _scale.AddItem(scale);
+        foreach (string profile in new[] { "Performance", "Balanced", "Quality", "Very Low", "Mobile Preview" }) _graphics.AddItem(profile);
+        foreach (string scale in new[] { "Automatic", "100%", "85%", "70%", "50%", "Adaptive" }) _scale.AddItem(scale);
         _scale.Select(RuntimeTuning.ScaleIndex(settings.GetValue("graphics", "scale", "auto").AsString()));
         foreach (int limit in Limits) _fps.AddItem(limit == 0 ? "Unlimited" : $"{limit} FPS");
         string profileDefault = System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE") ?? "balanced";

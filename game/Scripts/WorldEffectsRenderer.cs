@@ -323,7 +323,8 @@ public sealed class WorldEffectsRenderer
         var p = new CpuParticles3D
         {
             Mesh = quad,
-            Amount = amount,
+            Amount = GeometryRenderPolicy.FallbackParticles(amount,
+                GeometryRenderPolicy.MobileProfile(System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE"))),
             Lifetime = lifetime,
             OneShot = oneShot,
             Explosiveness = oneShot ? 0.85f : 0.15f,

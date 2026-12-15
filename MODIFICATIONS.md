@@ -257,3 +257,7 @@ Changed upstream-derived `game/Scripts/DeepSeaApp.cs`, `GodotMaterialFactory.cs`
 ## 1.5.3-alpha — 2026-12-15
 
 Changed upstream-derived `game/Scripts/RemasteredSceneryOverlayBuilder.cs`, `GodotLevelBuilder.cs`, `EnemyManager.cs`, `PlayerLauncher.cs`, `tests/DeepSea.Tests/Program.cs` and `packaging/windows/README-RELEASE.txt`. Render-only instancing, compaction, light and pose policies. Desktop CI now manual. Upstream attribution retained.
+
+## 1.5.4-alpha — 2026-12-15
+
+Changed upstream-derived `game/Scripts/DeepSeaApp.cs`, `RemasteredSceneryOverlayBuilder.cs`, `GodotMaterialFactory.cs`, `WorldEffectsRenderer.cs`, `PlayerLauncher.cs`, `game/shaders/Water.gdshader`, `tests/DeepSea.Tests/Program.cs` and `packaging/windows/README-RELEASE.txt`. Optional adaptive resolution, static LOD index generation, mobile visual budgets. Preserve upstream attribution and source inventory.

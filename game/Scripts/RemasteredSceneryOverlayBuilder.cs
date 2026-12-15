@@ -18,12 +18,14 @@ internal static class RemasteredSceneryOverlayBuilder
         var materials = new GodotMaterialFactory();
         Node3D? root = null, skyRoot = null;
         bool instanceStatic = System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_STATIC_INSTANCING") == "1";
-        int batchedPlacements = 0, batchNodes = 0;
+        bool mobile = GeometryRenderPolicy.MobileProfile(System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE"));
+        bool generateLod = System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_STATIC_LOD") == "1";
+        int batchedPlacements = 0, batchNodes = 0, lodSurfaces = 0;
         int statics = AddInstances(overlay.StaticInstances, (meshRef, skins, inSky) =>
         {
             var data = overlay.StaticMeshes[meshRef];
             return BuildMesh(data.Positions, data.Normals, data.Uvs, data.Indices, skins, inSky,
-                data.Sections.Select(s => (s.MaterialIndex, s.MaterialRef, s.FirstIndex, s.TriangleCount)));
+                data.Sections.Select(s => (s.MaterialIndex, s.MaterialRef, s.FirstIndex, s.TriangleCount)), allowLod: generateLod);
         }, allowInstancing: instanceStatic);
         int skeletals = AddInstances(overlay.SkeletalInstances, (meshRef, skins, inSky) =>
         {
@@ -40,6 +42,7 @@ internal static class RemasteredSceneryOverlayBuilder
             skyViewport!.AddChild(skyRoot);
         }
         if (instanceStatic) GD.Print($"[OpenBS instancing] placements={batchedPlacements} groups={batchNodes}");
+        if (generateLod) GD.Print($"[OpenBS lod] simplified surfaces={lodSurfaces}");
         return (statics, skeletals);
 
         int AddInstances(IReadOnlyList<RemasteredSceneryPlacement> placements,
@@ -88,7 +91,7 @@ internal static class RemasteredSceneryOverlayBuilder
                     for (int start = 0; start < list.Count; start += GeometryRenderPolicy.InstanceMaximum)
                     {
                         int n = Math.Min(GeometryRenderPolicy.InstanceMaximum, list.Count - start);
-                        if (n < GeometryRenderPolicy.InstanceMinimum)
+                        if (n < GeometryRenderPolicy.InstanceMin(mobile))
                         {
                             for (int i = 0; i < n; i++)
                                 AddSingle(root!, variant, key.Layers, list[start+i].Name, list[start+i].Transform);
@@ -125,7 +128,7 @@ internal static class RemasteredSceneryOverlayBuilder
 
         MeshVariant BuildMesh(System.Numerics.Vector3[] positions, System.Numerics.Vector3[] normals,
             System.Numerics.Vector2[] uvs, int[] indices, IReadOnlyList<int> skins, bool inSky,
-            IEnumerable<(int Slot, int MaterialRef, int Start, int Triangles)> sections)
+            IEnumerable<(int Slot, int MaterialRef, int Start, int Triangles)> sections, bool allowLod = false)
         {
             var mesh = new ArrayMesh();
             bool partialSkyPatch = inSky && SkyZoneRenderer.IsPartialSkyPatch(positions);
@@ -150,7 +153,22 @@ internal static class RemasteredSceneryOverlayBuilder
                     continue;
                 arrays[(int)Mesh.ArrayType.Index] = surfaceIndices;
                 int surface = mesh.GetSurfaceCount();
-                mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+                using var lods = new Godot.Collections.Dictionary();
+                if (allowLod && !inSky && material is not null && BspRenderBatcher.Eligible(material) &&
+                    material.OpacityTextureRef <= 0 && material.DistortionStrength <= 0)
+                {
+                    if (StaticLodSimplifier.TrySimplify(positions,normals,uvs,surfaceIndices,0.08f,out var medium))
+                        lods[medium.Error] = medium.Indices;
+                    if (StaticLodSimplifier.TrySimplify(positions,normals,uvs,surfaceIndices,0.16f,out var far) &&
+                        (lods.Count == 0 || (far.Error > medium.Error && far.Indices.Length < medium.Indices.Length)))
+                        lods[far.Error] = far.Indices;
+                }
+                if (lods.Count > 0)
+                {
+                    mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, lods: lods);
+                    lodSurfaces++;
+                }
+                else mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
                 // Use the portal renderer's dome and cloud materials in its independent world.
                 // Other surfaces (including modulating decals) keep their authored blend mode.
                 var surfaceMaterial = inSky && material?.BlendMode is MaterialBlendMode.Opaque or

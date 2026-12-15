@@ -39,6 +39,7 @@ public partial class DeepSeaApp : Node3D
     private int _smokeFrames;
     private int _renderedFrames;
     private readonly FrameTimingWindow _frameTiming = new();
+    private AdaptiveRenderScale? _adaptiveScale;
     private double _hudElapsed;
     private double _profileElapsed;
     private readonly bool _logPerformance = System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_PROFILE_LOG") == "1";
@@ -194,7 +195,13 @@ public partial class DeepSeaApp : Node3D
             return;
         }
 
-        GetViewport().Scaling3DScale = RuntimeTuning.RenderScale(System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_SCALE"), System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE"));
+        string? scaleSetting = System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_SCALE");
+        string? profile = System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE");
+        bool adaptive = scaleSetting == "adaptive" && !IsTimedCapture && string.IsNullOrEmpty(_playtestScriptPath);
+        if (adaptive)
+            _adaptiveScale = new AdaptiveRenderScale(RenderBudget.FromName(profile).VeryLow ||
+                RuntimeTuning.ProfileIndex(profile) == 0, Engine.MaxFps);
+        GetViewport().Scaling3DScale = _adaptiveScale?.Scale ?? RuntimeTuning.RenderScale(scaleSetting, profile);
         string origBdc = Path.Combine(_originalRoot, "Content", "BulkContent", "Catalog.bdc");
         if (File.Exists(origBdc)) _origBulk = new BulkTextureCatalog(origBdc);
 
@@ -610,6 +617,7 @@ public partial class DeepSeaApp : Node3D
         _lastBuildMs = buildSw.Elapsed.TotalMilliseconds;
         _steadyDeltaSum = 0;
         _frameTiming.Reset();
+        _adaptiveScale?.ResetEvidence();
         _cpuTiming.Reset();
         _profileElapsed = 0;
         _hudElapsed = 0;
@@ -1718,6 +1726,16 @@ public partial class DeepSeaApp : Node3D
         }
 
         bool blockingMovie = _binkOverlay is { IsPlaying: true };
+        if (_adaptiveScale is { } adaptiveScale)
+        {
+            if (blockingMovie || MapPreparationBusy || GetTree().Paused || _builtLevel is null)
+                adaptiveScale.ResetEvidence();
+            else if (adaptiveScale.Observe(delta))
+            {
+                GetViewport().Scaling3DScale = adaptiveScale.Scale;
+                GD.Print($"[OpenBS adaptive] scale={adaptiveScale.Scale:P0}");
+            }
+        }
         if (!blockingMovie)
         {
             _playerState.Step(dt);
