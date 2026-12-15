@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.5-alpha
+- Configure mobile renderer and Android Vulkan/iOS Metal project overrides; desktop D3D12 unchanged.
+- Detect actual rendering method and gate unsupported screen-space lighting/fog features; cap shadowed lights on limited backends.
+- Add portable texture decode policy with 256px cap, preserve DXT5n packed channels, skip speculative native upload for portable path, report estimated RGBA payload.
+- Optional mobile non-glass gloss-mask sampling reduction; glass, opacity, emissive and normal sampling retained.
+- Pace fallback particle simulation at 30 Hz and choose 30 FPS for uncapped Mobile Preview outside deterministic captures.
+- Add 16 synthetic checks. Manual-only CI unchanged. No native export or verified energy/performance gains.
+
 ## 1.5.4-alpha
 - Add opt-in Adaptive resolution mode (50–100%, lower profile ceiling 85%) with sustained frame-time evidence and slow recovery.
 - Expose Mobile Preview and Adaptive in launcher; update smoke expectations.

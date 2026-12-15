@@ -261,3 +261,7 @@ Changed upstream-derived `game/Scripts/RemasteredSceneryOverlayBuilder.cs`, `God
 ## 1.5.4-alpha — 2026-12-15
 
 Changed upstream-derived `game/Scripts/DeepSeaApp.cs`, `RemasteredSceneryOverlayBuilder.cs`, `GodotMaterialFactory.cs`, `WorldEffectsRenderer.cs`, `PlayerLauncher.cs`, `game/shaders/Water.gdshader`, `tests/DeepSea.Tests/Program.cs` and `packaging/windows/README-RELEASE.txt`. Optional adaptive resolution, static LOD index generation, mobile visual budgets. Preserve upstream attribution and source inventory.
+
+## 1.5.5-alpha — 2026-12-15
+
+Modified upstream-derived `game/project.godot`, `game/Scripts/DeepSeaApp.cs`, `GodotMaterialFactory.cs`, `WorldEffectsRenderer.cs`, `PlayerLauncher.cs`, `game/shaders/PbrTransparent.gdshader`, `PbrTransparent2S.gdshader`, `tests/DeepSea.Tests/Program.cs`, `packaging/windows/README-RELEASE.txt`. Mobile backend preparation, portable texture path, transparent shader and particle budgets. Upstream attribution retained.

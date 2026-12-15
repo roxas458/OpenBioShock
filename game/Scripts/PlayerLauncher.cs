@@ -116,7 +116,7 @@ public partial class PlayerLauncher : CenterContainer
         column.AddThemeConstantOverride("separation", 7);
         panel.AddChild(column);
         AddHeading(column, "OpenBioShock", 40);
-        column.AddChild(new Label { Text = "1.5.4 Alpha | OpenBS adaptive rendering", Modulate = Brass });
+        column.AddChild(new Label { Text = "1.5.5 Alpha | OpenBS mobile rendering", Modulate = Brass });
         var browseOriginal = AddFolder(column, "BioShock (2007) PC installation", false, _originalFolder, _originalStatus);
         column.AddChild(new HSeparator());
         AddFolder(column, "BioShock Remastered  ·  Optional visuals", true, _overlayFolder, _overlayStatus);

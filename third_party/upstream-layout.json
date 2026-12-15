@@ -884,7 +884,7 @@
     {
       "upstream": "game/shaders/PbrTransparent.gdshader",
       "destination": "game/shaders/PbrTransparent.gdshader",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "game/shaders/PbrTransparent.gdshader.uid",
@@ -894,7 +894,7 @@
     {
       "upstream": "game/shaders/PbrTransparent2S.gdshader",
       "destination": "game/shaders/PbrTransparent2S.gdshader",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "game/shaders/Projector35mm.gdshader",

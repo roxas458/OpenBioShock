@@ -151,6 +151,12 @@ public partial class DeepSeaApp : Node3D
         GetTree().AutoAcceptQuit = false;
         GetTree().Root.CloseRequested += OnWindowCloseRequested;
         string[] args = OS.GetCmdlineUserArgs();
+        string renderer = RenderingServer.GetCurrentRenderingMethod();
+        System.Environment.SetEnvironmentVariable("OPENBIOSHOCK_ACTIVE_RENDERER", renderer);
+        if (MobileRenderingPolicy.MobilePlatform(OS.GetName()) &&
+            string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE")))
+            System.Environment.SetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE", "mobile-preview");
+        GD.Print($"[OpenBS renderer] method={renderer} driver={RenderingServer.GetCurrentRenderingDriverName()} platform={OS.GetName()}");
         if (args.Length == 0 || args.SequenceEqual(new[] { "--launcher-smoke" }))
         {
             PlayerLauncher.Open(this, InitializeGame, smoke: args.Length != 0);
@@ -197,7 +203,10 @@ public partial class DeepSeaApp : Node3D
 
         string? scaleSetting = System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_SCALE");
         string? profile = System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE");
-        bool adaptive = scaleSetting == "adaptive" && !IsTimedCapture && string.IsNullOrEmpty(_playtestScriptPath);
+        bool deterministic = IsTimedCapture || !string.IsNullOrEmpty(_playtestScriptPath);
+        bool mobile = GeometryRenderPolicy.MobileProfile(profile) || MobileRenderingPolicy.MobilePlatform(OS.GetName());
+        Engine.MaxFps = MobileRenderingPolicy.EffectiveFrameLimit(Engine.MaxFps, mobile, deterministic);
+        bool adaptive = scaleSetting == "adaptive" && !deterministic;
         if (adaptive)
             _adaptiveScale = new AdaptiveRenderScale(RenderBudget.FromName(profile).VeryLow ||
                 RuntimeTuning.ProfileIndex(profile) == 0, Engine.MaxFps);
@@ -1886,7 +1895,7 @@ public partial class DeepSeaApp : Node3D
             {
                 _profileElapsed = 0;
                 var f = _frameTiming.Snapshot(); var c = _cpuTiming.Snapshot();
-                GD.Print($"[OpenBS profile] map={_currentMap} frames={f.Count} mean={f.MeanMs:F2}ms p95={f.P95Ms:F2}ms slow={f.SlowFrames} process_cpu_mean={c.MeanMs:F2}ms draw_calls={Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame):F0} managed_mib={GC.GetTotalMemory(false)/1048576.0:F1} working_set_mib={System.Environment.WorkingSet/1048576.0:F1} gc2={GC.CollectionCount(2)} vram_mib={Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed)/1048576.0:F1} mip_payload_saved_mib={_builtLevel.MaterialFactory.ReducedTextureBytes/1048576.0:F1} audio={_audio.CacheDiagnostics}");
+                GD.Print($"[OpenBS profile] map={_currentMap} frames={f.Count} mean={f.MeanMs:F2}ms p95={f.P95Ms:F2}ms slow={f.SlowFrames} process_cpu_mean={c.MeanMs:F2}ms draw_calls={Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame):F0} managed_mib={GC.GetTotalMemory(false)/1048576.0:F1} working_set_mib={System.Environment.WorkingSet/1048576.0:F1} gc2={GC.CollectionCount(2)} vram_mib={Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed)/1048576.0:F1} mip_payload_saved_mib={_builtLevel.MaterialFactory.ReducedTextureBytes/1048576.0:F1} portable_textures={_builtLevel.MaterialFactory.PortableDecodedTextures} portable_payload_mib={_builtLevel.MaterialFactory.PortableEstimatedBytes/1048576.0:F1} audio={_audio.CacheDiagnostics}");
             }
         }
 

@@ -14,9 +14,20 @@ public readonly record struct RenderBudget(int ShadowedLights, int ReflectionSte
     };
 
     public bool VeryLow => ShadowedLights == 0;
-    public bool VolumetricFog => !VeryLow;
+    public bool LimitedRenderer { get; init; }
+    public bool VolumetricFog => !VeryLow && !LimitedRenderer;
     public bool Bloom => !VeryLow;
-    public static RenderBudget Current => FromName(Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE"));
+    public static RenderBudget Current => ForBackend(Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE"),
+        Environment.GetEnvironmentVariable("OPENBIOSHOCK_ACTIVE_RENDERER"));
+    public static RenderBudget ForBackend(string? profile, string? renderer)
+    {
+        var budget = FromName(profile);
+        return MobileRenderingPolicy.LimitedBackend(renderer) ? budget with
+        {
+            AmbientOcclusion = false, ScreenIndirect = false, Reflections = false, GlobalIllumination = false,
+            ShadowedLights = Math.Min(budget.ShadowedLights, 4), LimitedRenderer = true
+        } : budget;
+    }
 }
 
 public static class RuntimeTuning

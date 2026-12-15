@@ -319,12 +319,13 @@ public sealed class WorldEffectsRenderer
         Node3D parent, Material mat, float size, int amount, float lifetime, bool oneShot,
         Vector3 gravity, Vector3 dir, float spread, float minVel, float maxVel)
     {
+        bool mobile = GeometryRenderPolicy.MobileProfile(System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE"));
         var quad = new QuadMesh { Size = new Vector2(size, size), Material = mat };
         var p = new CpuParticles3D
         {
             Mesh = quad,
-            Amount = GeometryRenderPolicy.FallbackParticles(amount,
-                GeometryRenderPolicy.MobileProfile(System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE"))),
+            Amount = GeometryRenderPolicy.FallbackParticles(amount, mobile),
+            FixedFps = mobile ? 30 : 0,
             Lifetime = lifetime,
             OneShot = oneShot,
             Explosiveness = oneShot ? 0.85f : 0.15f,

@@ -10,6 +10,7 @@ uniform sampler2D emissive_mask_tex : filter_linear_mipmap_anisotropic, repeat_e
 uniform sampler2D opacity_tex : filter_linear_mipmap_anisotropic, repeat_enable;
 
 uniform bool has_albedo = false;
+uniform bool mobile_simple_transparency = false;
 uniform bool has_normal = false;
 uniform bool normal_is_dxt5n = false;
 uniform bool has_spec_mask = false;
@@ -97,7 +98,7 @@ void fragment() {
     }
 
     float spec_m = has_spec_mask ? pick_ch(texture(spec_mask_tex, UV), spec_mask_ch) : 1.0;
-    float gloss_m = has_gloss_mask ? pick_ch(texture(gloss_mask_tex, UV), gloss_mask_ch) : 1.0;
+    float gloss_m = has_gloss_mask && (!mobile_simple_transparency || glass_fresnel > 0.001) ? pick_ch(texture(gloss_mask_tex, UV), gloss_mask_ch) : 1.0;
     ROUGHNESS = clamp(mix(0.65, base_roughness, spec_m * gloss_m), 0.06, 0.90);
     METALLIC = clamp(base_metallic * spec_m, 0.0, 0.85);
     float fres = 0.0;

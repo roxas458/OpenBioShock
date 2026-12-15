@@ -41,6 +41,9 @@ public sealed class GodotMaterialFactory
     public int CpuFallbackTextureCount { get; private set; }
     public long ReducedTextureBytes { get; private set; }
     private readonly int _mipLimit;
+    private readonly bool _portableTextures;
+    public int PortableDecodedTextures { get; private set; }
+    public long PortableEstimatedBytes { get; private set; }
     private readonly SpeculativeTextureResidency _speculative = new();
     public int ReleasedSpeculativeTextures { get; private set; }
     public int MipLimit => _mipLimit;
@@ -50,10 +53,12 @@ public sealed class GodotMaterialFactory
     public GodotMaterialFactory(ModPlan? mods = null)
     {
         _mods = mods;
-        _mipLimit = VisibilityResidencyPolicy.MipLimit(RenderBudget.Current.VeryLow,
+        _portableTextures = MobileRenderingPolicy.PortableTextures(OS.GetName(),
+            System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_PORTABLE_TEXTURES") == "1");
+        _mipLimit = MobileRenderingPolicy.TextureLimit(VisibilityResidencyPolicy.MipLimit(RenderBudget.Current.VeryLow,
             System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_ADAPTIVE_MIPS") == "1",
             Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed),
-            FrameUploadBudget.VideoLimit(System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_WARMUP_VRAM_MIB")));
+            FrameUploadBudget.VideoLimit(System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_WARMUP_VRAM_MIB"))), _portableTextures);
         _pbrOpaque = GD.Load<Shader>("res://shaders/PbrOpaque.gdshader");
         _pbrOpaque2S = GD.Load<Shader>("res://shaders/PbrOpaque2S.gdshader");
         _pbrCutout = GD.Load<Shader>("res://shaders/PbrCutout.gdshader");
@@ -481,6 +486,10 @@ public sealed class GodotMaterialFactory
         };
 
         var mat = new ShaderMaterial { Shader = shader };
+        if (shader == _pbrTransparent || shader == _pbrTransparent2S)
+            mat.SetShaderParameter("mobile_simple_transparency",
+                GeometryRenderPolicy.MobileProfile(System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE")) ||
+                MobileRenderingPolicy.LimitedBackend(RenderingServer.GetCurrentRenderingMethod()));
         if (isOpaqueBackedEmissiveSign)
             mat.SetShaderParameter("alpha_scissor", 0.06f);
         mat.SetShaderParameter("diffuse_color", new Color(m.DiffuseColor.Rf, m.DiffuseColor.Gf, m.DiffuseColor.Bf, 1f));
@@ -858,7 +867,7 @@ public sealed class GodotMaterialFactory
     // Avoid mod image decoding and CPU fallback uploads in the per-frame path.
     internal long PrewarmPayload(int texRef, BsmLevelData level)
     {
-        if (_textureCache.ContainsKey(texRef) || !level.Textures.TryGetValue(texRef, out var decoded) ||
+        if (_portableTextures || _textureCache.ContainsKey(texRef) || !level.Textures.TryGetValue(texRef, out var decoded) ||
             !decoded.HasFullMipChain || !TextureReader.IsDxt(decoded.Format) ||
             decoded.Width <= 0 || decoded.Height <= 0 || decoded.Width > 16384 || decoded.Height > 16384 ||
             _mods?.Textures.ContainsKey(decoded.FullName) == true)
@@ -915,6 +924,7 @@ public sealed class GodotMaterialFactory
                         using var custom = new Image();
                         if (ModCatalog.ValidPngHeader(bytes) && custom.LoadPngFromBuffer(bytes) == Error.Ok && !custom.IsEmpty())
                         {
+                            if (_portableTextures) FitPortableImage(custom);
                             custom.GenerateMipmaps();
                             return _textureCache[texRef] = ImageTexture.CreateFromImage(custom);
                         }
@@ -933,6 +943,16 @@ public sealed class GodotMaterialFactory
         catch
         {
             return _textureCache[texRef] = null;
+        }
+    }
+
+    private void FitPortableImage(Image image)
+    {
+        var (w,h) = MobileRenderingPolicy.FitDimensions(image.GetWidth(), image.GetHeight(), _mipLimit);
+        if (w != image.GetWidth() || h != image.GetHeight())
+        {
+            image.ClearMipmaps();
+            image.Resize(w,h,Image.Interpolation.Bilinear);
         }
     }
 
@@ -966,7 +986,9 @@ public sealed class GodotMaterialFactory
         }
 
         // Fast Path: Native hardware DXT BC1/BC2/BC3 mip-chain directly into Vulkan VRAM (0 CPU decompress, 6-8x less VRAM!)
-        if (d.HasFullMipChain && fmt is Image.Format.Dxt1 or Image.Format.Dxt3 or Image.Format.Dxt5)
+        if (d.HasFullMipChain && TextureReader.IsDxt(d.Format) &&
+            d.Width is > 0 and <= 16384 && d.Height is > 0 and <= 16384 &&
+            TextureReader.CalculateFullMipChainSize(d.Format,d.Width,d.Height) == d.Data.Length)
         {
             int width = d.Width, height = d.Height;
             if (_mipLimit > 0 && TextureMipBudget.TryGetTail(d, _mipLimit, out var tail))
@@ -978,16 +1000,37 @@ public sealed class GodotMaterialFactory
             var dxtImg = Image.CreateFromData(width, height, useMipmaps: true, fmt, data);
             if (dxtImg is not null && !dxtImg.IsEmpty())
             {
-                DirectVramDxtCount++;
                 ReducedTextureBytes += d.Data.Length - data.Length;
-                return dxtImg;
+                if (!_portableTextures)
+                {
+                    DirectVramDxtCount++;
+                    return dxtImg;
+                }
+                // On mobile avoid assuming native BC/DXT support. Decompress only the selected mip tail.
+                if (dxtImg.Decompress() == Error.Ok && !dxtImg.IsCompressed())
+                {
+                    FitPortableImage(dxtImg);
+                    if (dxtImg.GetFormat() != Image.Format.Rgba8) dxtImg.Convert(Image.Format.Rgba8);
+                    if (!dxtImg.HasMipmaps()) dxtImg.GenerateMipmaps();
+                    PortableDecodedTextures++;
+                    PortableEstimatedBytes += MobileRenderingPolicy.EstimatedRgbaMipBytes(dxtImg.GetWidth(),dxtImg.GetHeight());
+                    return dxtImg;
+                }
+                dxtImg.Dispose();
             }
         }
 
         // Fallback path for rare RGBA8/L8 inline textures
         var img = Image.CreateFromData(d.Width, d.Height, useMipmaps: false, fmt, d.HasFullMipChain && TextureReader.IsDxt(d.Format) ? d.Data.AsSpan(0, TextureReader.CalculateMipByteSize(d.Format,d.Width,d.Height)).ToArray() : data);
-        if (img is null || img.IsEmpty()) return null;
-        if (img.IsCompressed()) img.Decompress();
+        if (img is null || img.IsEmpty()) { img?.Dispose(); return null; }
+        if (img.IsCompressed() && img.Decompress() != Error.Ok) { img.Dispose(); return null; }
+        if (_portableTextures)
+        {
+            FitPortableImage(img);
+            if (img.GetFormat() != Image.Format.Rgba8) img.Convert(Image.Format.Rgba8);
+            PortableDecodedTextures++;
+            PortableEstimatedBytes += MobileRenderingPolicy.EstimatedRgbaMipBytes(img.GetWidth(),img.GetHeight());
+        }
         img.GenerateMipmaps();
         CpuFallbackTextureCount++;
         return img;
