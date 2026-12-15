@@ -34,6 +34,13 @@ public partial class GameplayHud : Control
         _vitals.OffsetLeft = 24;
         _vitals.OffsetRight = 290;
         _vitals.OffsetTop = _vitals.OffsetBottom = -24;
+        if (MobileRenderingPolicy.MobilePlatform(OS.GetName()) || System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_TOUCH_CONTROLS") == "1")
+        {
+            _vitals.SetAnchorsAndOffsetsPreset(LayoutPreset.TopLeft);
+            _vitals.GrowVertical = GrowDirection.End;
+            _vitals.OffsetLeft = 24; _vitals.OffsetRight = 290;
+            _vitals.OffsetTop = _vitals.OffsetBottom = 24;
+        }
         var meters = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         meters.AddThemeConstantOverride("separation", 2);
         _vitals.AddChild(meters);

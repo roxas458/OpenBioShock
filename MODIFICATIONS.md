@@ -265,3 +265,7 @@ Changed upstream-derived `game/Scripts/DeepSeaApp.cs`, `RemasteredSceneryOverlay
 ## 1.5.5-alpha — 2026-12-15
 
 Modified upstream-derived `game/project.godot`, `game/Scripts/DeepSeaApp.cs`, `GodotMaterialFactory.cs`, `WorldEffectsRenderer.cs`, `PlayerLauncher.cs`, `game/shaders/PbrTransparent.gdshader`, `PbrTransparent2S.gdshader`, `tests/DeepSea.Tests/Program.cs`, `packaging/windows/README-RELEASE.txt`. Mobile backend preparation, portable texture path, transparent shader and particle budgets. Upstream attribution retained.
+
+## 1.5.6-alpha — 2026-12-15
+
+Modified upstream-derived mobile input integration, HUD, launcher, audio manager, project/export settings, test registration and release documentation. Added original-file sandbox adapter and pure touch/lifecycle/audio policy. Original upstream notices and inventory retained.

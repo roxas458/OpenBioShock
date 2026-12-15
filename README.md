@@ -2,9 +2,11 @@
 
 An independent open-source BioShock (2007) engine project, maintained by [roxas458](https://github.com/roxas458), based on the GPL-3.0-only [Deep Sea Runtime](https://github.com/FrostySL/deep-sea-runtime).
 
-**1.5.5-alpha — Advanced Mobile Rendering & Shader Optimization.** This is an experimental engine, not a complete recreation of the campaign.
+**1.5.6-alpha — Native Mobile Runtime & Platform Integration.** This is an experimental engine, not a complete recreation of the campaign.
 
 ## Performance
+
+1.5.6 introduces experimental touch input, app-private original-data roots, mobile lifecycle pause/resume ownership, smaller audio cache and decode budgets, ETC2/ASTC import preparation and manual Android/iOS ARM64 export presets. See [mobile runtime](docs/MOBILE_RUNTIME_1_5_6.md). No native mobile build or runtime validation has been performed; desktop CI remains manual-only.
 
 1.5.5 prepares Godot Mobile Renderer overrides for Android/Vulkan and iOS/Metal, conservative backend feature gates, portable capped RGBA texture fallback, simplified non-glass transparency, mobile fallback-particle pacing and a 30 FPS mobile default when uncapped. See [mobile renderer validation](docs/PERFORMANCE_1_5_5.md). Desktop CI remains manual-only; no mobile export, device test or successful compilation is claimed.
 

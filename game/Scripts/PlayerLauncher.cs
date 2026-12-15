@@ -99,7 +99,7 @@ public partial class PlayerLauncher : CenterContainer
     {
         using var settings = new ConfigFile();
         if (!_smoke && Godot.FileAccess.FileExists(SettingsPath)) settings.Load(SettingsPath);
-        _original = _smoke ? "" : ResolveFolder(settings, "original", () => GamePaths.FindOriginalRoot());
+        _original = _smoke ? "" : ResolveFolder(settings, "original", () => MobileGameStorage.DefaultRoot(GamePaths.FindOriginalRoot()));
         _overlay = _smoke ? "" : ResolveFolder(settings, "overlay", () => GamePaths.FindRemasteredRoot());
         _preferOverlay = settings.GetValue("textures", "use_overlay", false).AsBool();
         _preferScenery = settings.GetValue("scenery", "use_overlay", false).AsBool();
@@ -116,7 +116,7 @@ public partial class PlayerLauncher : CenterContainer
         column.AddThemeConstantOverride("separation", 7);
         panel.AddChild(column);
         AddHeading(column, "OpenBioShock", 40);
-        column.AddChild(new Label { Text = "1.5.5 Alpha | OpenBS mobile rendering", Modulate = Brass });
+        column.AddChild(new Label { Text = "1.5.6 Alpha | OpenBS mobile runtime", Modulate = Brass });
         var browseOriginal = AddFolder(column, "BioShock (2007) PC installation", false, _originalFolder, _originalStatus);
         column.AddChild(new HSeparator());
         AddFolder(column, "BioShock Remastered  ·  Optional visuals", true, _overlayFolder, _overlayStatus);
@@ -326,7 +326,8 @@ public partial class PlayerLauncher : CenterContainer
         System.Environment.SetEnvironmentVariable("OPENBIOSHOCK_CAMERA_FOV", _fov.Value.ToString(CultureInfo.InvariantCulture));
         System.Environment.SetEnvironmentVariable("OPENBIOSHOCK_RENDER_SCALE", Scales[Math.Clamp(_scale.Selected, 0, Scales.Length - 1)]);
         Engine.MaxFps = Limits[Math.Clamp(_fps.Selected, 0, Limits.Length - 1)];
-        DisplayServer.WindowSetMode(_fullscreen.ButtonPressed ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
+        if (!MobileRenderingPolicy.MobilePlatform(OS.GetName()))
+            DisplayServer.WindowSetMode(_fullscreen.ButtonPressed ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
     }
 
     private static string ResolveFolder(ConfigFile settings, string key, Func<string?> detect)

@@ -40,12 +40,14 @@ public partial class AudioManager : Node
     private long _radioSoundId;
     private TaskCompletionSource? _resumePlayback;
 
-    private readonly WeightedLru<AudioStreamWav> _decodedCache = new(96, 48L * 1024 * 1024);
+    private static bool MobileAudio => MobileRenderingPolicy.MobilePlatform(OS.GetName()) ||
+        GeometryRenderPolicy.MobileProfile(System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE"));
+    private readonly WeightedLru<AudioStreamWav> _decodedCache = new(96, MobileRuntimePolicy.PcmCacheBytes(MobileAudio));
     private readonly Dictionary<string, Task<AudioStreamWav?>> _inFlight = new(StringComparer.OrdinalIgnoreCase);
     private readonly LatestRequest<AudioStreamPlayer> _directRequests = new();
     private long _coalesced, _shed;
     public string CacheDiagnostics => $"PCM {_decodedCache.Weight / 1048576.0:F1} MiB ({_decodedCache.Count}) | hits {_decodedCache.Hits} | evicted {_decodedCache.Evictions} | joined {_coalesced} | dropped {_shed} | decoding {_inFlight.Count}";
-    private readonly WeightedLru<AudioStream> _embeddedStreamCache = new(64, 24L * 1024 * 1024);
+    private readonly WeightedLru<AudioStream> _embeddedStreamCache = new(64, MobileRuntimePolicy.EmbeddedCacheBytes(MobileAudio));
     private readonly Dictionary<string, AudioStreamWav> _sfxBank = new(StringComparer.OrdinalIgnoreCase);
 
     private IReadOnlyList<FsbSampleInfo> _chapterMusic = Array.Empty<FsbSampleInfo>();
@@ -62,11 +64,11 @@ public partial class AudioManager : Node
     private bool _muted;
     private bool _recordingMovie;
     private readonly List<Task> _pendingDecodes = new();
-    private readonly System.Threading.SemaphoreSlim _decodeSlots = new(2, 2);
+    private readonly System.Threading.SemaphoreSlim _decodeSlots = new(MobileRuntimePolicy.DecodeSlots(MobileAudio), MobileRuntimePolicy.DecodeSlots(MobileAudio));
     private bool _exiting;
     private long _mapAudioGeneration;
-    private const int OptionalDecodeLimit = 64;
-    private const int TotalDecodeLimit = 128;
+    private readonly int _optionalDecodeLimit = MobileRuntimePolicy.OptionalQueue(MobileAudio);
+    private readonly int _totalDecodeLimit = MobileRuntimePolicy.TotalQueue(MobileAudio);
     private bool _busesInitialized;
     private bool _acousticsUpdatedThisFrame;
 
@@ -257,7 +259,8 @@ public partial class AudioManager : Node
         _embeddedStreamCache.Clear();
         // Retain hot shared FSB samples, not the whole previous chapter's PCM working set.
         var memory = GC.GetGCMemoryInfo();
-        _decodedCache.TrimToWeight(StreamingMemoryPolicy.AudioCacheTarget(memory.MemoryLoadBytes, memory.HighMemoryLoadThresholdBytes));
+        _decodedCache.TrimToWeight(MobileRuntimePolicy.RetainedPcmBytes(MobileAudio,
+            StreamingMemoryPolicy.AudioCacheTarget(memory.MemoryLoadBytes, memory.HighMemoryLoadThresholdBytes)));
         _footstepPlayer.Stop();
         _footstepPlayer.Stream = null;
         _sfxPlayer.Stop();
@@ -1172,7 +1175,7 @@ public partial class AudioManager : Node
 
         _pendingDecodes.RemoveAll(task => task.IsCompleted);
         // Shed optional sounds under load; tracked scene/radio completion callbacks are not capped here.
-        if (_pendingDecodes.Count >= TotalDecodeLimit || (decodeFailed is null && _pendingDecodes.Count >= OptionalDecodeLimit))
+        if (_pendingDecodes.Count >= _totalDecodeLimit || (decodeFailed is null && _pendingDecodes.Count >= _optionalDecodeLimit))
         {
             _shed++;
             decodeFailed?.Invoke();

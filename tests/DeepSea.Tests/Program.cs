@@ -218,6 +218,7 @@ internal static class Program
         GeometryRenderPolicyTests.Run(Check);
         AdaptiveRenderingTests.Run(Check);
         MobileRenderingPolicyTests.Run(Check);
+        MobileRuntimeTests.Run(Check);
         EngineAuditTests.Run(Check);
         ModCatalogTests.Run(Check);
         AdvancedModTests.Run(Check);

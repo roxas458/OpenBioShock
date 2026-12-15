@@ -260,6 +260,25 @@ public partial class PlayerController : CharacterBody3D
         ApplyLook();
     }
 
+    private Vector2 _touchMove;
+    private bool _touchJump, _touchCrouch;
+
+    public void SetTouchInput(Vector2 move, bool jump, bool crouch)
+    {
+        _touchMove = float.IsFinite(move.X) && float.IsFinite(move.Y) ? move.LimitLength(1f) : Vector2.Zero;
+        _touchJump = jump;
+        _touchCrouch = crouch;
+    }
+
+    public void ApplyTouchLook(Vector2 motion)
+    {
+        if (InputLocked || !float.IsFinite(motion.X) || !float.IsFinite(motion.Y)) return;
+        motion = motion.LimitLength(180f);
+        _yaw = (float)Math.IEEERemainder(_yaw - (double)motion.X * MouseSensitivity * _mouseScale, 2.0 * Math.PI);
+        _pitch = Mathf.Clamp(_pitch - motion.Y * MouseSensitivity * _mouseScale,-1.48f,1.48f);
+        ApplyLook();
+    }
+
     public override void _UnhandledInput(InputEvent @event)
     {
         if (InputLocked) return;
@@ -312,7 +331,7 @@ public partial class PlayerController : CharacterBody3D
             return;
         }
 
-        Vector2 moveInput = Vector2.Zero;
+        Vector2 moveInput = _touchMove;
         if (Input.IsKeyPressed(Key.W)) moveInput.Y -= 1f;
         if (Input.IsKeyPressed(Key.S)) moveInput.Y += 1f;
         if (Input.IsKeyPressed(Key.A)) moveInput.X -= 1f;
@@ -338,7 +357,7 @@ public partial class PlayerController : CharacterBody3D
         }
 
         _collider.Disabled = false;
-        bool wantCrouch = _hasScriptedMove ? _scriptedCrouch : (Input.IsKeyPressed(Key.Ctrl) || Input.IsKeyPressed(Key.C));
+        bool wantCrouch = _hasScriptedMove ? _scriptedCrouch : (Input.IsKeyPressed(Key.Ctrl) || Input.IsKeyPressed(Key.C) || _touchCrouch);
         UpdateCrouch(wantCrouch);
 
         float moveSpeed = _crouching ? Profile.CrouchSpeedMetersPerSec : Profile.WalkSpeedMetersPerSec;
@@ -346,7 +365,7 @@ public partial class PlayerController : CharacterBody3D
         Vector3 wishDir = _hasScriptedMove
             ? _scriptedWorldHorizontalDir
             : (Basis * new Vector3(moveInput.X, 0f, moveInput.Y)).Normalized();
-        bool wantJump = _hasScriptedMove ? _scriptedJump : Input.IsKeyPressed(Key.Space);
+        bool wantJump = _hasScriptedMove ? _scriptedJump : (Input.IsKeyPressed(Key.Space) || _touchJump);
         Vector3 vel = Velocity;
         float eyeHeight = _crouching ? Profile.EyeHeightCrouchMeters : Profile.EyeHeightStandingMeters;
         float waterFeetY = _waterSurfaceY + 0.16f - eyeHeight;

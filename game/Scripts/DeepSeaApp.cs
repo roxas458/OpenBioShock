@@ -40,6 +40,9 @@ public partial class DeepSeaApp : Node3D
     private int _renderedFrames;
     private readonly FrameTimingWindow _frameTiming = new();
     private AdaptiveRenderScale? _adaptiveScale;
+    private MobileTouchOverlay? _touchOverlay;
+    private readonly MobileTouchState _touch = new();
+    private bool _touchEnabled, _ownsBackgroundPause;
     private double _hudElapsed;
     private double _profileElapsed;
     private readonly bool _logPerformance = System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_PROFILE_LOG") == "1";
@@ -151,6 +154,7 @@ public partial class DeepSeaApp : Node3D
         GetTree().AutoAcceptQuit = false;
         GetTree().Root.CloseRequested += OnWindowCloseRequested;
         string[] args = OS.GetCmdlineUserArgs();
+        MobileGameStorage.Prepare();
         string renderer = RenderingServer.GetCurrentRenderingMethod();
         System.Environment.SetEnvironmentVariable("OPENBIOSHOCK_ACTIVE_RENDERER", renderer);
         if (MobileRenderingPolicy.MobilePlatform(OS.GetName()) &&
@@ -281,13 +285,23 @@ public partial class DeepSeaApp : Node3D
         _player.ViewModel.BindHandProfile(_handProfile);
 
         BuildUi();
+        _touchEnabled = !deterministic && (MobileRenderingPolicy.MobilePlatform(OS.GetName()) ||
+            System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_TOUCH_CONTROLS") == "1");
+        if (_touchEnabled)
+        {
+            _touchOverlay = new MobileTouchOverlay { Name = "MobileTouchControls" };
+            _uiLayer.AddChild(_touchOverlay);
+        }
         LoadMap(_currentMap);
 
         if (!IsTimedCapture && string.IsNullOrEmpty(_playtestScriptPath))
         {
             // Keep the fullscreen mode selected by the launcher.
-            if (selectedOriginal is null) DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
-            DisplayServer.WindowMoveToForeground();
+            if (!MobileRenderingPolicy.MobilePlatform(OS.GetName()))
+            {
+                if (selectedOriginal is null) DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+                DisplayServer.WindowMoveToForeground();
+            }
             Input.MouseMode = Input.MouseModeEnum.Visible;
         }
     }
@@ -627,6 +641,7 @@ public partial class DeepSeaApp : Node3D
         _steadyDeltaSum = 0;
         _frameTiming.Reset();
         _adaptiveScale?.ResetEvidence();
+        ResetTouch();
         _cpuTiming.Reset();
         _profileElapsed = 0;
         _hudElapsed = 0;
@@ -1353,9 +1368,88 @@ public partial class DeepSeaApp : Node3D
         _builtLevel.FillLight.LightEnergy = _lightingMode == 2 ? 1.6f : 0.0f;
     }
 
+    private bool TouchAvailable => _touchEnabled && !_shuttingDown && _builtLevel is not null &&
+        !GetTree().Paused && !_debugMenu.Visible && !_bugReportPopup.IsOpen && !_bugReportCaptureStarted && !IsBlockingMoviePlaying;
+
+    private void ResetTouch()
+    {
+        _touch.Reset();
+        _player?.SetTouchInput(Vector2.Zero,false,false);
+    }
+
+    private void UpdateTouchOverlay()
+    {
+        if (_touchOverlay is null) return;
+        bool available = TouchAvailable && !_player.InputLocked;
+        _touchOverlay.Visible = available;
+        if (!available) ResetTouch();
+    }
+
+    private bool HandleTouch(InputEvent input)
+    {
+        if (!_touchEnabled || input is not (InputEventScreenTouch or InputEventScreenDrag)) return false;
+        if (!TouchAvailable) { ResetTouch(); return false; }
+        var size = GetViewport().GetVisibleRect().Size;
+        if (size.X <= 0 || size.Y <= 0) return false;
+        System.Numerics.Vector2 Normalized(Vector2 p) => new(p.X/size.X,p.Y/size.Y);
+        if (input is InputEventScreenTouch tap)
+        {
+            if (!tap.Pressed || tap.Canceled) _touch.End(tap.Index);
+            else if (!_player.InputLocked)
+            {
+                switch (_touch.Begin(tap.Index,Normalized(tap.Position)))
+                {
+                    case MobileTouchRole.Pause: ResetTouch(); _pauseMenu.Open(); break;
+                    case MobileTouchRole.Interact: PerformInteract(); break;
+                    case MobileTouchRole.Primary: _handProfile.PressPrimary(); break;
+                    case MobileTouchRole.Secondary: _handProfile.PressSecondary(); break;
+                    case MobileTouchRole.NextItem: _handProfile.Scroll(+1); break;
+                }
+            }
+        }
+        else if (input is InputEventScreenDrag drag && !_player.InputLocked)
+        {
+            if (_touch.Drag(drag.Index,Normalized(drag.Position)) == MobileTouchRole.Look)
+                _player.ApplyTouchLook(drag.Relative * (1440f/size.X));
+        }
+        var move = _touch.Move;
+        _player.SetTouchInput(new Vector2(move.X,move.Y),_touch.Jump,_touch.Crouch);
+        return true;
+    }
+
+    public override void _Notification(int what)
+    {
+        if (!IsInsideTree() || !_touchEnabled || _shuttingDown) return;
+        if (what == NotificationApplicationPaused)
+        {
+            ResetTouch();
+            _adaptiveScale?.ResetEvidence();
+            _ownsBackgroundPause = MobileRuntimePolicy.OwnsBackgroundPause(GetTree().Paused,_ownsBackgroundPause);
+            if (_ownsBackgroundPause) GetTree().Paused = true;
+            if (_touchOverlay is not null) _touchOverlay.Visible = false;
+        }
+        else if (what == NotificationApplicationResumed)
+        {
+            ResetTouch();
+            _adaptiveScale?.ResetEvidence();
+            if (_ownsBackgroundPause) GetTree().Paused = false;
+            _ownsBackgroundPause = false;
+        }
+        else if (what == NotificationApplicationFocusOut || what == NotificationPaused)
+            ResetTouch();
+    }
+
     public override void _Input(InputEvent @event)
     {
+        if (_bugReportPopup is null || _debugMenu is null || _pauseMenu is null) return;
         if (_bugReportPopup.IsOpen || _bugReportCaptureStarted) return;
+        if (HandleTouch(@event))
+        {
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        // Touch-to-mouse emulation remains enabled for Godot menus; do not double-dispatch in gameplay.
+        if (_touchEnabled && TouchAvailable && @event is InputEventMouseButton) return;
 
         if (@event is InputEventMouseButton mb && mb.Pressed && !_debugMenu.Visible)
         {
@@ -1716,6 +1810,7 @@ public partial class DeepSeaApp : Node3D
     public override void _Process(double delta)
     {
         if (_shuttingDown) return;
+        UpdateTouchOverlay();
         // Commit at the normal frame boundary, not from a worker continuation.
         if (_mapPreparation.Ready && !GetTree().Paused && _binkOverlay is not { IsPlaying: true })
         {

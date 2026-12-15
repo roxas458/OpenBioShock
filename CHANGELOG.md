@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.6-alpha
+- Introduce independent multitouch movement/look, jump/crouch, interaction and game-action zones; reset held input on pause, map changes and focus loss.
+- Prepare app-private original/remastered data directories, mobile launcher defaults and landscape UI. No external storage bypass or automated game asset import.
+- Pause gameplay on mobile suspension; resume only a pause owned by lifecycle handling.
+- Bound mobile PCM/embedded audio caches, reduce decode concurrency and optional queue size; no sample truncation.
+- Enable ETC2/ASTC Godot import preparation and record future runtime compression preferences; original package textures remain portable RGBA.
+- Add experimental manual Android ARM64 and iOS ARM64 export presets; signing and .NET platform toolchains still required.
+- Add 19 synthetic checks. No build dispatched or mobile execution verified.
+
 ## 1.5.5-alpha
 - Configure mobile renderer and Android Vulkan/iOS Metal project overrides; desktop D3D12 unchanged.
 - Detect actual rendering method and gate unsupported screen-space lighting/fog features; cap shadowed lights on limited backends.

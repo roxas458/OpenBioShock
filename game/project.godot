@@ -22,6 +22,7 @@ window/size/viewport_height=900
 window/size/window_width_override=1440
 window/size/window_height_override=900
 window/stretch/mode="canvas_items"
+window/handheld/orientation=0
 
 [dotnet]
 
@@ -38,6 +39,7 @@ rendering_device/driver.android="vulkan"
 rendering_device/driver.ios="metal"
 rendering_device/driver.windows="d3d12"
 textures/default_filters/anisotropic_filtering_level=4
+textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(0.015, 0.036, 0.05, 1)
 anti_aliasing/quality/screen_space_aa=1
 
