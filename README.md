@@ -2,9 +2,11 @@
 
 An independent open-source BioShock (2007) engine project, maintained by [roxas458](https://github.com/roxas458), based on the GPL-3.0-only [Deep Sea Runtime](https://github.com/FrostySL/deep-sea-runtime).
 
-**1.5.1-alpha — Advanced GPU Streaming & Frame Pacing.** This is an experimental engine, not a complete recreation of the campaign.
+**1.5.2-alpha — Advanced Visibility & Texture Residency.** This is an experimental engine, not a complete recreation of the campaign.
 
 ## Performance
+
+1.5.2 adds opt-in Godot occlusion from exact opaque static BSP triangles, an optional finer BSP batch grid, speculative texture cache release and adaptive low-profile mip selection at map boundaries. See [visibility and residency](docs/PERFORMANCE_1_5_2.md). No retail validation or hard VRAM residency cap is claimed.
 
 1.5.1 adds opt-in main-thread incremental compressed texture prewarming, a soft per-frame and estimated VRAM budget, worker BSP batching and a mobile-preview desktop profile alias. See [GPU staging validation](docs/PERFORMANCE_1_5_1.md). Full scene assembly, GPU uploads outside the prewarm subset and real mobile rendering remain unimplemented or synchronous.
 

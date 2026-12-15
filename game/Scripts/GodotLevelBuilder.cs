@@ -184,7 +184,8 @@ public static class GodotLevelBuilder
         root.AddChild(bspRoot);
 
         var renderSurfaces = preparedBsp ?? (RenderBudget.Current.VeryLow
-            ? BspRenderBatcher.Batch(level.BspSurfaces, level.Materials)
+            ? BspRenderBatcher.Batch(level.BspSurfaces, level.Materials,
+                VisibilityResidencyPolicy.BspCellSize(System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_FINE_BSP") == "1"))
             : level.BspSurfaces);
         if (renderSurfaces.Count < level.BspSurfaces.Count)
             GD.Print($"[OpenBS] BSP render surfaces: {level.BspSurfaces.Count} -> {renderSurfaces.Count}");
@@ -199,6 +200,11 @@ public static class GodotLevelBuilder
                 mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
             bspRoot.AddChild(mi);
         }
+
+        // Opt-in only: exact visible, static, double-sided opaque BSP triangles.
+        // No guessed boxes, collision-only surfaces, moving props or material overrides.
+        if (mods is null && System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_OCCLUSION") == "1")
+            BuildExperimentalOccluder(bspRoot, level);
 
         if (level.BspCollisionTriangles.Length >= 3)
         {
@@ -1572,6 +1578,41 @@ public static class GodotLevelBuilder
         SdfgiEnabled = false,
         VolumetricFogEnabled = false,
     };
+
+    private static void BuildExperimentalOccluder(Node3D root, BsmLevelData level)
+    {
+        var vertices = new List<Vector3>();
+        var indices = new List<int>();
+        foreach (var surf in level.BspSurfaces)
+        {
+            if (indices.Count / 3 >= VisibilityResidencyPolicy.MaxOccluderTriangles) break;
+            if (surf.Group != BspGroupKind.Architecture ||
+                !level.Materials.TryGetValue(surf.MaterialRef, out var material) ||
+                !(surf.TwoSided || material.TwoSided) ||
+                !BspRenderBatcher.Eligible(material) || material.OpacityTextureRef > 0 ||
+                material.DistortionStrength > 0 || GodotMaterialFactory.IsHiddenEditorMaterial(material))
+                continue;
+            for (int i = 0; i + 2 < surf.Indices.Length &&
+                 indices.Count / 3 < VisibilityResidencyPolicy.MaxOccluderTriangles; i += 3)
+            {
+                int a = surf.Indices[i], b = surf.Indices[i+1], c = surf.Indices[i+2];
+                if ((uint)a >= (uint)surf.Vertices.Length || (uint)b >= (uint)surf.Vertices.Length ||
+                    (uint)c >= (uint)surf.Vertices.Length) continue;
+                var p = surf.Vertices[a]; var q = surf.Vertices[b]; var r = surf.Vertices[c];
+                if (!VisibilityResidencyPolicy.ValidTriangle(p, q, r)) continue;
+                int first = vertices.Count;
+                vertices.Add(new Vector3(p.X,p.Y,p.Z));
+                vertices.Add(new Vector3(q.X,q.Y,q.Z));
+                vertices.Add(new Vector3(r.X,r.Y,r.Z));
+                indices.Add(first); indices.Add(first+1); indices.Add(first+2);
+            }
+        }
+        if (indices.Count == 0) return;
+        var occluder = new ArrayOccluder3D();
+        occluder.SetArrays(vertices.ToArray(), indices.ToArray());
+        root.AddChild(new OccluderInstance3D { Name = "OpenBSExperimentalOccluder", Occluder = occluder });
+        GD.Print($"[OpenBS visibility] occluder triangles={indices.Count / 3}");
+    }
 
     private static ArrayMesh BuildArrayMesh(
         System.Numerics.Vector3[] verts,

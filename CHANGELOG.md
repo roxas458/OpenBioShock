@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.2-alpha
+- Opt-in experimental exact-triangle BSP occluders, capped at 2048 triangles; no physics changes.
+- Optional 8 m BSP render grouping instead of the default 12 m for tighter frustum bounds.
+- Track speculative texture prewarm references and drop unused cache entries; failed prewarm can retry normally.
+- Optional per-factory 512/256 mip cap in Very Low based on estimated VRAM, retaining normal quality defaults.
+- Add 14 synthetic checks. Desktop CI and retail validation pending; no mobile export or continuous texture eviction.
+
 ## 1.5.1-alpha
 - Packaging fix: derive Windows/Linux archive names, artifact paths and package labels from VERSION; preserve exact artifact validation and checksums.
 - Add opt-in frame-paced prewarm of eligible original compressed textures for asynchronous campaign transitions; reuse the same material factory when building the scene.

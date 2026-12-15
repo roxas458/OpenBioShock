@@ -375,11 +375,11 @@ public partial class DeepSeaApp : Node3D
     }
 
     private static PreparedMap PrepareMap(string mapPath, BulkTextureCatalog? originalBulk,
-        BulkTextureCatalog? remasteredBulk, string? remasteredRoot, bool remasteredScenery, bool prepareBsp = false)
+        BulkTextureCatalog? remasteredBulk, string? remasteredRoot, bool remasteredScenery, bool prepareBsp = false, float bspCellSize = BspRenderBatcher.DefaultCellSize)
     {
         var data = BsmLevelLoader.LoadMap(mapPath, originalBulk, remasteredBulk, decodeTextures: true);
         var scenery = RemasteredSceneryOverlayReader.Read(data, remasteredRoot, remasteredScenery, remasteredBulk);
-        var bsp = prepareBsp ? BspRenderBatcher.Batch(data.BspSurfaces, data.Materials) : null;
+        var bsp = prepareBsp ? BspRenderBatcher.Batch(data.BspSurfaces, data.Materials, bspCellSize) : null;
         return new PreparedMap(data, scenery, bsp);
     }
 
@@ -422,6 +422,9 @@ public partial class DeepSeaApp : Node3D
 
         _builtLevel = nextLevel;
         AddChild(_builtLevel.Root);
+        GetTree().Root.UseOcclusionCulling = _modPlan is null &&
+            System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_OCCLUSION") == "1" &&
+            _builtLevel.Root.GetNodeOrNull<OccluderInstance3D>("BspWorld/OpenBSExperimentalOccluder") is not null;
         ModSceneAssets.Attach(_builtLevel.Root, _currentMap, _modPlan);
 
         _worldRuntime = new WorldRuntimeController(
@@ -770,6 +773,8 @@ public partial class DeepSeaApp : Node3D
                  $"FX={_worldRuntime.EffectsCatalog.SoundEffects.Count}/{_worldRuntime.EffectsCatalog.VisualEffects.Count}/{_worldRuntime.EffectsCatalog.ModEffects.Count} Scripts={data.ScriptGraph.Scripts.Count} (Fired={_worldRuntime.FiredScriptActions}) | " +
                  $"Textures={_currentStats.TextureCount} (Remastered HiRes={_currentStats.RemasteredTextureCount}) | " +
                  $"Remastered scenery: static={_builtLevel.RemasteredSceneryStaticCount}, skeletal={_builtLevel.RemasteredScenerySkeletalCount}");
+        int unusedWarm = _builtLevel.MaterialFactory.ReleaseUnusedPrewarm();
+        GD.Print($"[OpenBS residency] released_unused_prewarm={unusedWarm} mip_limit={_builtLevel.MaterialFactory.MipLimit}");
         GD.Print($"[OpenBioShock] Managed heap: before={managedBefore / 1048576.0:F1} MiB, after={GC.GetTotalMemory(false) / 1048576.0:F1} MiB; renderer video memory={Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) / 1048576.0:F1} MiB (estimate)");
         UpdateHud();
         RunModMapScripts();
@@ -821,7 +826,8 @@ public partial class DeepSeaApp : Node3D
                 string? root = _remasteredRoot;
                 bool overlay = _remasteredScenery;
                 bool batchBsp = RenderBudget.Current.VeryLow;
-                if (_mapPreparation.TryStart(() => PrepareMap(path, original, remastered, root, overlay, batchBsp)))
+                float cellSize = VisibilityResidencyPolicy.BspCellSize(System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_FINE_BSP") == "1");
+                if (_mapPreparation.TryStart(() => PrepareMap(path, original, remastered, root, overlay, batchBsp, cellSize)))
                 {
                     _preparingTransition = (nextMap, generation, ticket);
                     ShowToast($"Preparing {nextMap}...");
@@ -885,7 +891,7 @@ public partial class DeepSeaApp : Node3D
                 long bytes = warm.Materials.PrewarmPayload(key, warm.Prepared.Data);
                 if (bytes <= 0 || bytes > allowance) continue;
                 // This is a main-thread Godot upload. One upload may exceed the soft time slice.
-                warm.Materials.GetTexture(key, warm.Prepared.Data);
+                warm.Materials.PrewarmTexture(key, warm.Prepared.Data);
                 warm.Budget.Record(bytes);
                 allowance -= bytes;
                 uploaded++;

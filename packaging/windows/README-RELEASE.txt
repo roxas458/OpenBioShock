@@ -49,3 +49,5 @@ Performance: select Very Low, 3D resolution Automatic (50%) or 70%, and 30 FPS o
 1.5.0: optional background campaign map preparation (OPENBIOSHOCK_ASYNC_MAP=1), memory-pressure admission and audio cache tuning. GPU scene staging remains synchronous. See docs/PERFORMANCE_1_5_0.md.
 
 1.5.1: optional compressed texture prewarm with OPENBIOSHOCK_ASYNC_MAP=1 and OPENBIOSHOCK_GPU_WARMUP=1. See docs/PERFORMANCE_1_5_1.md. Real performance not yet verified.
+
+1.5.2: opt-in visibility and texture residency preview; see docs/PERFORMANCE_1_5_2.md. Default rendering remains unchanged apart from unclaimed prewarm cache cleanup.

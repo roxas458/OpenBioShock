@@ -6,16 +6,17 @@ namespace DeepSea.Packages;
 /// Collision geometry and actor identities are untouched.</summary>
 public static class BspRenderBatcher
 {
-    private const float CellSize = 12f;
+    public const float DefaultCellSize = 12f;
     private const int MaxVertices = 16384;
     private const int MaxIndices = 49152;
-    public static List<BspRenderSurface> Batch(IReadOnlyList<BspRenderSurface> source, IReadOnlyDictionary<int,ResolvedMaterial> materials)
+    public static List<BspRenderSurface> Batch(IReadOnlyList<BspRenderSurface> source, IReadOnlyDictionary<int,ResolvedMaterial> materials, float cellSize = DefaultCellSize)
     {
+        if (!float.IsFinite(cellSize) || cellSize < 4f || cellSize > 24f) cellSize = DefaultCellSize;
         var result = new List<BspRenderSurface>();
         var groups = new Dictionary<(int Material,uint Flags,int X,int Y,int Z), List<BspRenderSurface>>();
         foreach (var surface in source)
         {
-            if (!materials.TryGetValue(surface.MaterialRef,out var mat) || !Eligible(mat) || !TryCell(surface,out var cell))
+            if (!materials.TryGetValue(surface.MaterialRef,out var mat) || !Eligible(mat) || !TryCell(surface,cellSize,out var cell))
             {
                 result.Add(surface);
                 continue;
@@ -44,13 +45,13 @@ public static class BspRenderBatcher
         return result;
     }
 
-    private static bool Eligible(ResolvedMaterial m) =>
+    public static bool Eligible(ResolvedMaterial m) =>
         m.ShaderKind==MaterialShaderKind.Standard && m.BlendMode==MaterialBlendMode.Opaque &&
         m.SequenceFrames is not {Count:>0} && m.SwitchMaterialRefs is not {Count:>0} &&
         m.DiffuseUvAnimator is null && m.EmissiveUvAnimator is null && m.EmissiveColorCycle is null &&
         !m.HasFacingColorEmission && !m.HasWindowColorEmission && m.BackFadeDistance<=0 && m.NearClipFadeDistance<=0;
 
-    private static bool TryCell(BspRenderSurface s,out (int X,int Y,int Z) cell)
+    private static bool TryCell(BspRenderSurface s,float cellSize,out (int X,int Y,int Z) cell)
     {
         cell=default;
         if(s.Group!=BspGroupKind.Architecture || s.Vertices.Length==0 || s.Vertices.Length>MaxVertices ||
@@ -59,7 +60,7 @@ public static class BspRenderBatcher
             s.Indices.Any(i=>i<0||i>=s.Vertices.Length)) return false;
         static bool Valid(Vector3 p)=>float.IsFinite(p.X)&&float.IsFinite(p.Y)&&float.IsFinite(p.Z)&&
             Math.Abs(p.X)<100000&&Math.Abs(p.Y)<100000&&Math.Abs(p.Z)<100000;
-        static (int,int,int) Cell(Vector3 p)=>((int)MathF.Floor(p.X/CellSize),(int)MathF.Floor(p.Y/CellSize),(int)MathF.Floor(p.Z/CellSize));
+        (int,int,int) Cell(Vector3 p)=>((int)MathF.Floor(p.X/cellSize),(int)MathF.Floor(p.Y/cellSize),(int)MathF.Floor(p.Z/cellSize));
         if(!Valid(s.Vertices[0])) return false;
         cell=Cell(s.Vertices[0]);
         foreach(var p in s.Vertices) if(!Valid(p)||Cell(p)!=cell) return false;

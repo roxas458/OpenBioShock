@@ -40,13 +40,20 @@ public sealed class GodotMaterialFactory
     public int DirectVramDxtCount { get; private set; }
     public int CpuFallbackTextureCount { get; private set; }
     public long ReducedTextureBytes { get; private set; }
-    private readonly bool _reduceTextureMips = RenderBudget.Current.VeryLow;
+    private readonly int _mipLimit;
+    private readonly SpeculativeTextureResidency _speculative = new();
+    public int ReleasedSpeculativeTextures { get; private set; }
+    public int MipLimit => _mipLimit;
 
     private readonly ModPlan? _mods;
 
     public GodotMaterialFactory(ModPlan? mods = null)
     {
         _mods = mods;
+        _mipLimit = VisibilityResidencyPolicy.MipLimit(RenderBudget.Current.VeryLow,
+            System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_ADAPTIVE_MIPS") == "1",
+            Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed),
+            FrameUploadBudget.VideoLimit(System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_WARMUP_VRAM_MIB")));
         _pbrOpaque = GD.Load<Shader>("res://shaders/PbrOpaque.gdshader");
         _pbrOpaque2S = GD.Load<Shader>("res://shaders/PbrOpaque2S.gdshader");
         _pbrCutout = GD.Load<Shader>("res://shaders/PbrCutout.gdshader");
@@ -856,14 +863,38 @@ public sealed class GodotMaterialFactory
             return 0;
         if (TextureReader.CalculateFullMipChainSize(decoded.Format, decoded.Width, decoded.Height) != decoded.Data.Length)
             return 0;
-        if (_reduceTextureMips && TextureMipBudget.TryGetTail(decoded, 512, out var tail))
+        if (_mipLimit > 0 && TextureMipBudget.TryGetTail(decoded, _mipLimit, out var tail))
             return decoded.Data.Length - tail.Offset;
         return decoded.Data.Length;
+    }
+
+    internal bool PrewarmTexture(int texRef, BsmLevelData level)
+    {
+        if (PrewarmPayload(texRef, level) <= 0) return false;
+        var texture = GetTexture(texRef, level);
+        if (texture is null)
+        {
+            // Speculative failure must not poison the normal lookup.
+            _textureCache.Remove(texRef);
+            return false;
+        }
+        _speculative.Mark(texRef);
+        return true;
+    }
+
+    internal int ReleaseUnusedPrewarm()
+    {
+        int count = 0;
+        foreach (int key in _speculative.Drain())
+            if (_textureCache.Remove(key)) count++;
+        ReleasedSpeculativeTextures += count;
+        return count;
     }
 
     internal ImageTexture? GetTexture(int texRef, ILevelMaterialAssets level)
     {
         if (texRef <= 0) return null;
+        _speculative.Claim(texRef);
         if (_textureCache.TryGetValue(texRef, out var cached))
             return cached;
 
@@ -936,7 +967,7 @@ public sealed class GodotMaterialFactory
         if (d.HasFullMipChain && fmt is Image.Format.Dxt1 or Image.Format.Dxt3 or Image.Format.Dxt5)
         {
             int width = d.Width, height = d.Height;
-            if (_reduceTextureMips && TextureMipBudget.TryGetTail(d, 512, out var tail))
+            if (_mipLimit > 0 && TextureMipBudget.TryGetTail(d, _mipLimit, out var tail))
             {
                 width = tail.Width;
                 height = tail.Height;

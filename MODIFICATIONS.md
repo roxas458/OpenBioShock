@@ -249,3 +249,7 @@ Optional incremental texture prewarm, CPU BSP batching, spatial audio assignment
 ### 1.5.1 packaging correction
 
 Updated `scripts/package-windows.ps1` and `packaging/windows/README-RELEASE.txt` (upstream-derived) together with downstream desktop packaging and CI. Archive and artifact names derive from VERSION, preserving source and checksum verification.
+
+## 1.5.2-alpha — 2026-12-15
+
+Changed upstream-derived `game/Scripts/DeepSeaApp.cs`, `GodotMaterialFactory.cs`, `GodotLevelBuilder.cs`, `PlayerLauncher.cs`, `tests/DeepSea.Tests/Program.cs` and `packaging/windows/README-RELEASE.txt`. Optional occluders, finer render-only BSP grouping and speculative texture residency. Original sources and attribution preserved.
