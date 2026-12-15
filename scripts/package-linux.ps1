@@ -5,7 +5,7 @@ $build = Join-Path $RepoRoot ('tmp/linux-' + [guid]::NewGuid().ToString('N'))
 $source = Join-Path $build 'source'
 $stage = Join-Path $build 'player'
 $output = Join-Path $RepoRoot 'artifacts/preview'
-$name = 'OpenBioShock-1.4.1-alpha-linux-x64.tar.gz'
+$name = 'OpenBioShock-1.4.2-alpha-linux-x64.tar.gz'
 $oldData = $env:XDG_DATA_HOME
 Push-Location $RepoRoot
 try {
@@ -41,7 +41,7 @@ try {
         if ($env:GITHUB_SHA -cne $revision -or -not $env:GITHUB_REPOSITORY) { throw 'Checkout mismatch.' }
         $reference = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/tree/$revision"
     }
-    [IO.File]::WriteAllText((Join-Path $stage 'README-RELEASE.txt'),"OpenBioShock 1.4.1 Alpha — Linux x64 experimental preview`nSource for this build: $reference`nBased on Deep Sea Runtime. Original BioShock (2007) files required; not included.`nRun ./OpenBioShock.x86_64 from the extracted directory.`n")
+    [IO.File]::WriteAllText((Join-Path $stage 'README-RELEASE.txt'),"OpenBioShock 1.4.2 Alpha — Linux x64 experimental preview`nSource for this build: $reference`nBased on Deep Sea Runtime. Original BioShock (2007) files required; not included.`nRun ./OpenBioShock.x86_64 from the extracted directory.`n")
     $notices = New-Item -ItemType Directory -Path (Join-Path $stage 'notices')
     Invoke-Checked $GodotConsole ($args + @('--script',(Join-Path $source 'packaging/windows/write-godot-notices.gd'),'--',(Join-Path $notices 'GODOT.txt')))
     Copy-Item -LiteralPath (Join-Path $source 'licenses/MoonSharp.txt') -Destination (Join-Path $notices 'MOONSHARP.txt')

@@ -1,3 +1,4 @@
+// Modified by OpenBioShock: reuse physics queries and pace remote visual poses.
 // Modified by OpenBioShock: cache animation intent lookup without altering animation clocks.
 using DeepSea.Core;
 using DeepSea.Packages;
@@ -61,6 +62,9 @@ public sealed class EnemyManager
         public bool LootSpawned { get; set; }
         public bool Grounded { get; set; }
         public float GroundTimer { get; set; }
+        public PhysicsRayQueryParameters3D? SightQuery { get; set; }
+        public PhysicsRayQueryParameters3D? GroundQuery { get; set; }
+        public PoseUpdateClock PoseClock { get; } = new();
 
         public EnemyVisual(
             EnemyAiUnit unit, int actorExportRef, string actorName, string label, string pawnClassName, string? attachTag, bool isScriptedActor,
@@ -89,6 +93,7 @@ public sealed class EnemyManager
     private readonly List<EnemyVisual> _enemies = new();
     private readonly FacingEmissionEffectRenderer _facingEmission = new();
     private readonly Godot.Collections.Array<Rid> _allHitRids = new();
+    private readonly bool _lowCostPoses = RenderBudget.Current.VeryLow;
     private readonly Dictionary<Rid, EnemyVisual> _byHitRid = new();
     private readonly Dictionary<string, EnemyVisual> _byId = new(StringComparer.OrdinalIgnoreCase);
     private int _dynamicSpawnCounter;
@@ -876,10 +881,11 @@ public sealed class EnemyManager
             bool visible = !playerNoclip && dist < 20f;
             if (visible && dist > 3.5f)
             {
-                var q = PhysicsRayQueryParameters3D.Create(
-                    e.Root.GlobalPosition + new Vector3(0, 1.35f, 0),
-                    playerPos + new Vector3(0, 1.25f, 0), ScriptedPropSurfaces.GameTraceMask);
-                q.Exclude = new Godot.Collections.Array<Rid> { e.HitBody.GetRid() };
+                var q = e.SightQuery ??= PhysicsRayQueryParameters3D.Create(
+                    Vector3.Zero, Vector3.Zero, ScriptedPropSurfaces.GameTraceMask,
+                    new Godot.Collections.Array<Rid> { e.HitBody.GetRid() });
+                q.From = e.Root.GlobalPosition + new Vector3(0, 1.35f, 0);
+                q.To = playerPos + new Vector3(0, 1.25f, 0);
                 var hit = spaceState.IntersectRay(q);
                 if (hit.Count > 0 && hit.TryGetValue("position", out var hp))
                 {
@@ -903,9 +909,10 @@ public sealed class EnemyManager
                     // when looking for the tread under an ordinary locomotion step.
                     var probe = nextPos;
                     if (steering && e.Grounded) probe.Y = prevPos.Y;
-                    var fq = PhysicsRayQueryParameters3D.Create(
-                        probe + new Vector3(0f, 1.05f, 0f),
-                        probe + new Vector3(0f, -3.6f, 0f), ScriptedPropSurfaces.GameRayMask);
+                    var fq = e.GroundQuery ??= PhysicsRayQueryParameters3D.Create(
+                        Vector3.Zero, Vector3.Zero, ScriptedPropSurfaces.GameRayMask);
+                    fq.From = probe + new Vector3(0f, 1.05f, 0f);
+                    fq.To = probe + new Vector3(0f, -3.6f, 0f);
                     fq.Exclude = _allHitRids;
                     var fhit = spaceState.IntersectRay(fq);
                     if (fhit.Count > 0 && fhit.TryGetValue("position", out var fpos))
@@ -961,7 +968,10 @@ public sealed class EnemyManager
                     e.CachedAnimationNames[intent] = clipName = clip?.Name;
                 }
                 nativeEnemy.Play(clipName, loop: loop, blendSeconds: 0.14f);
-                nativeEnemy.Advance(dt);
+                bool reducePose = _lowCostPoses && dist >= 18f && !u.HasScriptedMoveGoal &&
+                    !u.IsPassiveScriptedAi && !u.ScriptedLock && !e.IsScriptedActor &&
+                    intent is EnemyAnimIntent.Idle or EnemyAnimIntent.Walk or EnemyAnimIntent.Chase;
+                nativeEnemy.Advance(dt, e.PoseClock.ShouldSample(dt, reducePose));
             }
             else if (!e.HasSkeletalAnimations)
             {

@@ -1,3 +1,4 @@
+// Modified by OpenBioShock: optional loop pose sampling while preserving playback time.
 // Modified by OpenBioShock: exact active-clip fast path.
 // Modified by OpenBioShock, 2026-12-14: runtime tuning and robustness.
 using DeepSea.Core;
@@ -304,7 +305,7 @@ internal sealed class NativeRigPlayer
         _blendDuration = 0f;
     }
 
-    public void Advance(float dt)
+    public void Advance(float dt, bool samplePose = true)
     {
         if (!Active || !_playing || _clip is null || !float.IsFinite(dt) || dt <= 0f)
             return;
@@ -328,7 +329,7 @@ internal sealed class NativeRigPlayer
         if (_loop)
         {
             _time = RuntimeTuning.AdvanceLoop(_time, dt, _rate, duration);
-            ApplyPose();
+            if (samplePose || _blendDuration > 0f) ApplyPose();
             return;
         }
         _time += dt * _rate;

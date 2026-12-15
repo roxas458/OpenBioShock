@@ -26,3 +26,7 @@ Prioritize real-device Windows/Linux gameplay profiling before further mobile or
 ## 1.4.1 Alpha
 
 Validate compressed texture mip tails, animation lookup caching, spatial occlusion pacing and repeatable profiling before larger runtime changes. Do not equate synthetic tests with actual campaign performance. Mobile and co-op remain deferred until desktop playtesting.
+
+## 1.4.2 Alpha
+
+Initial archive read streaming and bounded render batches, not seamless zone streaming. Verify file-backed reads and long gameplay sessions, including memory trends and audio overload behavior, before expanding the runtime.

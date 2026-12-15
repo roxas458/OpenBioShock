@@ -1,3 +1,4 @@
+// Modified by OpenBioShock: conservative BSP batching and low-profile light fade.
 // Modified by OpenBioShock: optional mod resource plan.
 // Modified by OpenBioShock, 2026-12-14: engine audit and reliability.
 // Modified by OpenBioShock, 2026-12-14: runtime tuning and robustness.
@@ -179,7 +180,12 @@ public static class GodotLevelBuilder
         var bspRoot = new Node3D { Name = "BspWorld" };
         root.AddChild(bspRoot);
 
-        foreach (var surf in level.BspSurfaces)
+        var renderSurfaces = RenderBudget.Current.VeryLow
+            ? BspRenderBatcher.Batch(level.BspSurfaces, level.Materials)
+            : level.BspSurfaces;
+        if (renderSurfaces.Count < level.BspSurfaces.Count)
+            GD.Print($"[OpenBS] BSP render surfaces: {level.BspSurfaces.Count} -> {renderSurfaces.Count}");
+        foreach (var surf in renderSurfaces)
         {
             if (level.Materials.TryGetValue(surf.MaterialRef, out var rm) && GodotMaterialFactory.IsHiddenEditorMaterial(rm))
                 continue;
@@ -737,6 +743,11 @@ public static class GodotLevelBuilder
             float distanceFadeLength = isExtendedLight
                 ? MathF.Max(18f, distanceFadeBegin * 0.25f)
                 : 10f;
+            if (renderBudget.VeryLow && !bypassDistanceFade && !isExtendedLight && !isDirectional)
+            {
+                distanceFadeBegin = 22f;
+                distanceFadeLength = 8f;
+            }
             var compactFixture = isNightOceanCompactFixture
                 ? Ue2PbrMaterialRules.ComputeNightOceanCompactFixtureLight(l.RangeMeters, l.Brightness)
                 : default;

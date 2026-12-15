@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.2-alpha
+- Confirmed 1.4.1 Windows/Linux builds, 675 synthetic checks per OS and exported launcher checks.
+- Read packages larger than 16 MiB on demand with positional I/O and existing decoded chunk LRU; retain small packages in memory.
+- Reuse NPC physics ray query objects; pace distant ordinary loop poses in Very Low without changing AI timesteps.
+- Batch eligible opaque BSP geometry within spatial cells, keeping collision and actor identity unchanged.
+- Shorten ordinary local light fade in Very Low; preserve long-range and hero lights.
+- Key decoded audio by physical sample location and bound total pending playback requests.
+- Add 15 synthetic checks. New builds, actual draw-call savings and long retail sessions remain unverified.
+
 ## 1.4.1-alpha
 - Confirmed 1.4.0 Windows and Linux builds, 664 tests per OS, and exported launcher checks.
 - Limit eligible complete power-of-two DXT uploads to 512 pixels in Very Low, preserving compression and mip levels.

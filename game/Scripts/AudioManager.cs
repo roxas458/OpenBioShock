@@ -1,3 +1,4 @@
+// Modified by OpenBioShock: physical sample identity and bounded backlog.
 // Modified by OpenBioShock, 2026-12-15: bounded audio caches and request sequencing.
 // Modified by OpenBioShock: optional PCM WAV effect overrides.
 // Modified by OpenBioShock, 2026-12-14: engine audit and reliability.
@@ -65,6 +66,7 @@ public partial class AudioManager : Node
     private bool _exiting;
     private long _mapAudioGeneration;
     private const int OptionalDecodeLimit = 64;
+    private const int TotalDecodeLimit = 128;
     private bool _busesInitialized;
     private bool _acousticsUpdatedThisFrame;
 
@@ -1157,7 +1159,7 @@ public partial class AudioManager : Node
         Action? decodeFailed = null)
     {
         if (_exiting) { decodeFailed?.Invoke(); return Task.CompletedTask; }
-        string cacheKey = $"{sample.BankName}:{sample.SampleName}:{maxSeconds}:{loop}";
+        string cacheKey = $"{sample.BankPath}\u001f{sample.DataOffset}\u001f{sample.CompressedBytes}\u001f{maxSeconds}\u001f{loop}";
         if (_decodedCache.TryGetValue(cacheKey, out var cached))
         {
             if (!_muted) play(cached);
@@ -1167,7 +1169,12 @@ public partial class AudioManager : Node
 
         _pendingDecodes.RemoveAll(task => task.IsCompleted);
         // Shed optional sounds under load; tracked scene/radio completion callbacks are not capped here.
-        if (decodeFailed is null && _pendingDecodes.Count >= OptionalDecodeLimit) { _shed++; return Task.CompletedTask; }
+        if (_pendingDecodes.Count >= TotalDecodeLimit || (decodeFailed is null && _pendingDecodes.Count >= OptionalDecodeLimit))
+        {
+            _shed++;
+            decodeFailed?.Invoke();
+            return Task.CompletedTask;
+        }
         var playback = DecodeStreamAsync(sample, play, cacheKey, loop, maxSeconds, decodeFailed);
         _pendingDecodes.Add(playback);
         return playback;

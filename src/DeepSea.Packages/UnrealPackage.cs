@@ -1,3 +1,4 @@
+// Modified by OpenBioShock: file-backed large package reads.
 // Modified by OpenBioShock, 2026-12-14: engine audit and reliability.
 // Modified by OpenBioShock, 2026-12-14: cross-platform optimization.
 using System.Buffers.Binary;
@@ -34,7 +35,8 @@ public sealed class UnrealPackage
     public const uint FlagCompressed = 0x00020000;
     internal const int ChunkSize = 32768;
 
-    private readonly byte[] _fileBytes;
+    private readonly PackageByteSource _source;
+    public bool UsesFileBackedStorage => _source.IsFileBacked;
     private readonly int[]? _chunkOffsets;
     private readonly int _virtualStart;
     private readonly int _virtualLimit;
@@ -56,11 +58,13 @@ public sealed class UnrealPackage
     {
         FilePath = Path.GetFullPath(filePath);
         PackageName = Path.GetFileNameWithoutExtension(FilePath);
-        _fileBytes = File.ReadAllBytes(FilePath);
-        if (_fileBytes.Length < 64)
+        _source = new PackageByteSource(FilePath);
+        try
+        {
+        if (_source.Length < 64)
             throw new InvalidDataException($"Truncated package: {FilePath}");
 
-        var hdr = _fileBytes.AsSpan();
+        var hdr = _source.Read(0, 64).AsSpan();
         uint magic = BinaryPrimitives.ReadUInt32LittleEndian(hdr[0..4]);
         if (magic != Magic)
             throw new InvalidDataException($"Invalid Unreal package magic 0x{magic:X8} in {FilePath}");
@@ -80,19 +84,20 @@ public sealed class UnrealPackage
 
         // Skip GUID (16 bytes at 36..52), read generation count at 52..56
         int genCount = BinaryPrimitives.ReadInt32LittleEndian(hdr[52..56]);
-        if (genCount < 0 || genCount > (_fileBytes.Length - 56) / 8)
+        if (genCount < 0 || genCount > (_source.Length - 56) / 8)
             throw new InvalidDataException("Invalid package generation count.");
         _virtualStart = 56 + genCount * 8;
 
         if ((PackageFlags & FlagCompressed) != 0)
         {
-            if (_virtualStart > _fileBytes.Length - 4) throw new InvalidDataException("Missing chunk table.");
-            int chunkCount = BinaryPrimitives.ReadInt32LittleEndian(hdr.Slice(_virtualStart, 4));
-            if (chunkCount <= 0 || chunkCount > (_fileBytes.Length - _virtualStart - 4) / 4)
+            if (_virtualStart > _source.Length - 4) throw new InvalidDataException("Missing chunk table.");
+            int chunkCount = BinaryPrimitives.ReadInt32LittleEndian(_source.Read(_virtualStart, 4));
+            if (chunkCount <= 0 || chunkCount > (_source.Length - _virtualStart - 4) / 4)
                 throw new InvalidDataException($"Invalid compressed chunk table ({chunkCount}) in {FilePath}");
             _chunkOffsets = new int[chunkCount];
+            byte[] offsets = _source.Read(_virtualStart + 4, checked(chunkCount * 4));
             for (int i = 0; i < chunkCount; i++)
-                _chunkOffsets[i] = BinaryPrimitives.ReadInt32LittleEndian(hdr.Slice(_virtualStart + 4 + i * 4, 4));
+                _chunkOffsets[i] = BinaryPrimitives.ReadInt32LittleEndian(offsets.AsSpan(i * 4, 4));
             var lastChunk = GetDecompressedChunk(chunkCount - 1);
             long virtualLimit = (long)_virtualStart + (long)(chunkCount - 1) * ChunkSize + lastChunk.Length;
             if (virtualLimit > int.MaxValue) throw new InvalidDataException("Package virtual size exceeds reader limit.");
@@ -101,7 +106,7 @@ public sealed class UnrealPackage
         else
         {
             _chunkOffsets = null;
-            _virtualLimit = _fileBytes.Length;
+            _virtualLimit = _source.Length;
         }
 
         // Reject malformed table metadata before allocating lists or reading table slices.
@@ -159,6 +164,8 @@ public sealed class UnrealPackage
             exports.Add(new ExportEntry(i + 1, classIdx, superIdx, outer, name, flags, flags2, size, offset));
         }
         Exports = exports;
+        }
+        catch { _source.Dispose(); throw; }
     }
 
     internal static void ValidateTable(int count, int offset, int minimumEntrySize, int limit)
@@ -176,9 +183,7 @@ public sealed class UnrealPackage
 
         if (_chunkOffsets is null)
         {
-            var raw = new byte[count];
-            Buffer.BlockCopy(_fileBytes, offset, raw, 0, count);
-            return raw;
+            return _source.Read(offset, count);
         }
 
         var result = new byte[count];
@@ -189,7 +194,7 @@ public sealed class UnrealPackage
             if (cur < _virtualStart)
             {
                 int copy = Math.Min(_virtualStart - cur, count - written);
-                Buffer.BlockCopy(_fileBytes, cur, result, written, copy);
+                _source.ReadInto(cur, result.AsSpan(written, copy));
                 written += copy;
             }
             else
@@ -215,12 +220,12 @@ public sealed class UnrealPackage
         if (_chunkOffsets is null || (uint)chunkIdx >= (uint)_chunkOffsets.Length)
             throw new InvalidDataException("Invalid compressed chunk index.");
         int physical = _chunkOffsets[chunkIdx];
-        if (physical < 0 || physical > _fileBytes.Length - 4)
+        if (physical < 0 || physical > _source.Length - 4)
             throw new InvalidDataException("Invalid compressed chunk offset.");
-        int compressedSize = BinaryPrimitives.ReadInt32LittleEndian(_fileBytes.AsSpan(physical, 4));
-        if (compressedSize <= 0 || compressedSize > _fileBytes.Length - physical - 4)
+        int compressedSize = BinaryPrimitives.ReadInt32LittleEndian(_source.Read(physical, 4));
+        if (compressedSize <= 0 || compressedSize > _source.Length - physical - 4)
             throw new InvalidDataException("Invalid compressed chunk size.");
-        using var ms = new MemoryStream(_fileBytes, physical + 4, compressedSize, writable: false);
+        using var ms = new MemoryStream(_source.Read(physical + 4, compressedSize), writable: false);
         using var zlib = new ZLibStream(ms, CompressionMode.Decompress);
         byte[] decoded = new byte[ChunkSize];
         int length = 0;

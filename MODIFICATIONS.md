@@ -186,3 +186,18 @@ Changed upstream-derived files:
 - tests/DeepSea.Tests/Program.cs
 
 Compressed mip tail uploads, animation lookup caching, spatial occlusion probe pacing, periodic performance logging and version branding. Upstream attribution retained.
+
+## 1.4.2-alpha — 2026-12-15
+
+Changed upstream-derived files:
+- game/Scripts/AudioManager.cs
+- game/Scripts/EnemyManager.cs
+- game/Scripts/GodotLevelBuilder.cs
+- game/Scripts/NativeRigPlayer.cs
+- game/Scripts/PlayerLauncher.cs
+- packaging/windows/README-RELEASE.txt
+- scripts/package-windows.ps1
+- src/DeepSea.Packages/UnrealPackage.cs
+- tests/DeepSea.Tests/Program.cs
+
+File-backed large package reads, remote visual pose pacing, physics query reuse, bounded opaque BSP render batching, ordinary light fade tuning, audio backlog and sample identity fixes. Original attribution retained.
