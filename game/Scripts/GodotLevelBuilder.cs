@@ -708,7 +708,8 @@ public static class GodotLevelBuilder
 
         int placedLights = 0, shadowedLights = 0;
         const int MaxLights = 1200;
-        int MaxShadowedLights = RenderBudget.Current.ShadowedLights;
+        var renderBudget = RenderBudget.Current;
+        int MaxShadowedLights = renderBudget.ShadowedLights;
         var heroBeaconLights = new List<Light3D>();
         var rotatingLights = new List<RotatingLightNode>();
 
@@ -774,7 +775,7 @@ public static class GodotLevelBuilder
                     Name = l.ActorName,
                     LightColor = color,
                     LightEnergy = energy,
-                    ShadowEnabled = true,
+                    ShadowEnabled = !renderBudget.VeryLow,
                     ShadowBlur = 1.4f,
                     DirectionalShadowMaxDistance = 120f,
                     Visible = initialEnabled
@@ -1485,7 +1486,7 @@ public static class GodotLevelBuilder
             TonemapExposure = 1.14f,
             TonemapWhite = 5.5f,
 
-            GlowEnabled = true,
+            GlowEnabled = budget.Bloom,
             GlowNormalized = true,
             GlowIntensity = 0.56f,
             GlowStrength = 0.88f,
@@ -1515,7 +1516,10 @@ public static class GodotLevelBuilder
             SdfgiMinCellSize = 0.4f,
             SdfgiEnergy = 0.6f,
 
-            VolumetricFogEnabled = true,
+            VolumetricFogEnabled = budget.VolumetricFog,
+            FogEnabled = !budget.VolumetricFog,
+            FogLightColor = fogColor,
+            FogDensity = 0.0085f,
             VolumetricFogDensity = 0.0085f,
             VolumetricFogAlbedo = fogColor,
             VolumetricFogEmission = new Color(fogColor.R * 0.18f, fogColor.G * 0.22f, fogColor.B * 0.20f),

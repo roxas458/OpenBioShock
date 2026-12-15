@@ -38,7 +38,7 @@ public static class ModAssetRules
                 if (root.TryGetProperty(key,out var arr) && arr.GetArrayLength()>128) return false;
             if (!root.TryGetProperty("meshes",out var meshes) || meshes.GetArrayLength()==0) return false;
             if (root.TryGetProperty("accessors",out var acc))
-                foreach(var a in acc) if(a.GetProperty("count").GetInt64() is <1 or >100000) return false;
+                foreach(var a in acc.EnumerateArray()) if(a.GetProperty("count").GetInt64() is <1 or >100000) return false;
             // Do not allow arbitrary node graphs in the initial importer.
             if (!root.TryGetProperty("nodes",out var nodes) || nodes.GetArrayLength()!=1 || nodes[0].TryGetProperty("children",out _)) return false;
             // Initial subset allows numeric PBR materials, not embedded compressed images.

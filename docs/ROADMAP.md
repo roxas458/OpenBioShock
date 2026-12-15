@@ -18,3 +18,7 @@ Initial data-only texture overlay SDK and launcher manager. Next: verify on reta
 ## 1.2.0 Alpha
 
 Ordered dependencies, opt-in Lua map-load event, metadata inspector and SDK examples. Next gates: successful desktop builds, on-device tests with original BioShock (2007), texture replacement and script logs. Model importing remains a design, not an implemented feature. Expand APIs only after validating game state and script resource limits.
+
+## 1.4.0 Alpha
+
+Prioritize real-device Windows/Linux gameplay profiling before further mobile or cooperative features. A user reported lag and audio glitches. Validate Very Low, scaling, audio ordering and long-session memory on original 2007 files; track defects with repeatable evidence.

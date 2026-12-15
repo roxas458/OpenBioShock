@@ -1,3 +1,4 @@
+// Modified by OpenBioShock, 2026-12-15: bounded audio caches and request sequencing.
 // Modified by OpenBioShock: optional PCM WAV effect overrides.
 // Modified by OpenBioShock, 2026-12-14: engine audit and reliability.
 // Modified by OpenBioShock, 2026-12-14: cross-platform optimization.
@@ -38,8 +39,12 @@ public partial class AudioManager : Node
     private long _radioSoundId;
     private TaskCompletionSource? _resumePlayback;
 
-    private readonly Dictionary<string, AudioStreamWav> _decodedCache = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, AudioStream> _embeddedStreamCache = new(StringComparer.OrdinalIgnoreCase);
+    private readonly WeightedLru<AudioStreamWav> _decodedCache = new(96, 48L * 1024 * 1024);
+    private readonly Dictionary<string, Task<AudioStreamWav?>> _inFlight = new(StringComparer.OrdinalIgnoreCase);
+    private readonly LatestRequest<AudioStreamPlayer> _directRequests = new();
+    private long _coalesced, _shed;
+    public string CacheDiagnostics => $"PCM {_decodedCache.Weight / 1048576.0:F1} MiB ({_decodedCache.Count}) | hits {_decodedCache.Hits} | evicted {_decodedCache.Evictions} | joined {_coalesced} | dropped {_shed} | decoding {_inFlight.Count}";
+    private readonly WeightedLru<AudioStream> _embeddedStreamCache = new(64, 24L * 1024 * 1024);
     private readonly Dictionary<string, AudioStreamWav> _sfxBank = new(StringComparer.OrdinalIgnoreCase);
 
     private IReadOnlyList<FsbSampleInfo> _chapterMusic = Array.Empty<FsbSampleInfo>();
@@ -238,6 +243,7 @@ public partial class AudioManager : Node
     public void OnMapLoaded(string mapName, UnrealPackage? mapPackage = null, string? localizedMapPath = null)
     {
         _mapAudioGeneration++;
+        _directRequests.Clear();
         _currentChapter = mapName.Length > 0 && char.IsDigit(mapName[0]) ? mapName[0].ToString() : "1";
         _currentAmbientKey = "";
         _currentMusicKey = "";
@@ -245,8 +251,12 @@ public partial class AudioManager : Node
         _diaryIndex = 0;
         CurrentMusicName = "None";
         CurrentAmbientName = "None";
-        _embeddedStreamCache.Clear();
         StopWorldChannels();
+        _embeddedStreamCache.Clear();
+        _footstepPlayer.Stop();
+        _footstepPlayer.Stream = null;
+        _sfxPlayer.Stop();
+        _sfxPlayer.Stream = null;
         if (_musicPlayer is not null)
         {
             _musicPlayer.Stop();
@@ -640,8 +650,8 @@ public partial class AudioManager : Node
             AudioStream? built = BuildGodotStream(decoded, looping);
             if (built is not null)
             {
-                if (_embeddedStreamCache.Count > 48) _embeddedStreamCache.Clear();
-                _embeddedStreamCache[cacheKey] = built;
+                long estimatedBytes = (long)Math.Clamp(built.GetLength() * 192000.0, 0, 25 * 1024 * 1024);
+                _embeddedStreamCache.Put(cacheKey, built, estimatedBytes);
                 stream = built;
                 displayName = LocalizationReader.MakeReadable(decoded.Name);
                 return true;
@@ -913,7 +923,7 @@ public partial class AudioManager : Node
                 byte[] bytes = System.IO.File.ReadAllBytes(path);
                 if (!ModAssetRules.ValidWav(bytes)) continue;
                 var stream = AudioStreamWav.LoadFromBuffer(bytes);
-                if (stream is not null) _sfxBank[key] = stream;
+                if (stream is not null) { _sfxBank[key].Dispose(); _sfxBank[key] = stream; }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
             { GD.PushWarning("OpenBS sound override could not be loaded: " + key); }
@@ -925,6 +935,7 @@ public partial class AudioManager : Node
         if (_exiting || _muted) return;
         if (_sfxBank.TryGetValue(name, out var wav))
         {
+            _directRequests.Begin(_sfxPlayer);
             _sfxPlayer.PitchScale = 1.0f;
             _sfxPlayer.Stream = wav;
             _sfxPlayer.Play();
@@ -1032,6 +1043,7 @@ public partial class AudioManager : Node
         if (_sfxBank.TryGetValue(fallbackKey, out var wav) || _sfxBank.TryGetValue("step", out wav))
         {
             _footstepPlayer.PitchScale = 0.94f + Random.Shared.NextSingle() * 0.12f;
+            _directRequests.Begin(_footstepPlayer);
             _footstepPlayer.Stream = wav;
             _footstepPlayer.Play();
         }
@@ -1092,6 +1104,7 @@ public partial class AudioManager : Node
         _sfxPlayer.PitchScale = open ? 1.0f : 0.9f;
         if (_sfxBank.TryGetValue("door_slide", out var fallback))
         {
+            _directRequests.Begin(_sfxPlayer);
             _sfxPlayer.Stream = fallback;
             _sfxPlayer.Play();
         }
@@ -1131,9 +1144,10 @@ public partial class AudioManager : Node
     private void DecodeAndPlayAsync(FsbSampleInfo sample, AudioStreamPlayer player, bool loop, int maxSeconds)
     {
         long generation = _mapAudioGeneration;
+        long ticket = _directRequests.Begin(player);
         DecodeAndPlayAsync(sample, stream =>
         {
-            if (_exiting || generation != _mapAudioGeneration || !GodotObject.IsInstanceValid(player)) return;
+            if (_exiting || generation != _mapAudioGeneration || !_directRequests.IsCurrent(player, ticket) || !GodotObject.IsInstanceValid(player)) return;
             player.Stream = stream;
             player.Play();
         }, loop, maxSeconds);
@@ -1142,7 +1156,7 @@ public partial class AudioManager : Node
     private Task DecodeAndPlayAsync(FsbSampleInfo sample, Action<AudioStream> play, bool loop, int maxSeconds,
         Action? decodeFailed = null)
     {
-        if (_exiting) return Task.CompletedTask;
+        if (_exiting) { decodeFailed?.Invoke(); return Task.CompletedTask; }
         string cacheKey = $"{sample.BankName}:{sample.SampleName}:{maxSeconds}:{loop}";
         if (_decodedCache.TryGetValue(cacheKey, out var cached))
         {
@@ -1153,32 +1167,20 @@ public partial class AudioManager : Node
 
         _pendingDecodes.RemoveAll(task => task.IsCompleted);
         // Shed optional sounds under load; tracked scene/radio completion callbacks are not capped here.
-        if (decodeFailed is null && _pendingDecodes.Count >= OptionalDecodeLimit) return Task.CompletedTask;
+        if (decodeFailed is null && _pendingDecodes.Count >= OptionalDecodeLimit) { _shed++; return Task.CompletedTask; }
         var playback = DecodeStreamAsync(sample, play, cacheKey, loop, maxSeconds, decodeFailed);
         _pendingDecodes.Add(playback);
         return playback;
     }
 
-    private async Task DecodeStreamAsync(FsbSampleInfo sample, Action<AudioStream> play, string cacheKey, bool loop,
-        int maxSeconds, Action? decodeFailed)
+    private async Task<AudioStreamWav?> BuildDecodedStreamAsync(FsbSampleInfo sample, string cacheKey, bool loop, int maxSeconds)
     {
-        bool prepared = false;
+        await _decodeSlots.WaitAsync();
         try
         {
-            // Only PCM decoding runs on the worker. The continuation uses Godot's main-thread context.
-            await _decodeSlots.WaitAsync();
-            if (_exiting) { _decodeSlots.Release(); return; }
-            var decodeTask = Task.Run(() => FsbAudioCatalog.Decode(sample, maxSeconds));
-            try { await decodeTask; }
-            finally { _decodeSlots.Release(); }
-            var decoded = decodeTask.GetAwaiter().GetResult();
-            // A worker can finish after the scene has paused, before the next audio request is submitted.
-            while (!_exiting && GetTree().Paused)
-            {
-                _resumePlayback ??= new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-                await _resumePlayback.Task;
-            }
-            if (_exiting || decoded is null || decoded.Pcm16Bytes.Length == 0) return;
+            if (_exiting) return null;
+            var decoded = await Task.Run(() => FsbAudioCatalog.Decode(sample, maxSeconds));
+            if (_exiting || decoded is null || decoded.Pcm16Bytes.Length == 0) return null;
             var wav = new AudioStreamWav
             {
                 Format = AudioStreamWav.FormatEnum.Format16Bits,
@@ -1188,13 +1190,40 @@ public partial class AudioManager : Node
                 LoopMode = loop ? AudioStreamWav.LoopModeEnum.Forward : AudioStreamWav.LoopModeEnum.Disabled,
                 LoopEnd = decoded.Pcm16Bytes.Length / (decoded.Channels * 2)
             };
-            if (_decodedCache.Count > 24) _decodedCache.Clear();
-            _decodedCache[cacheKey] = wav;
-            if (!_muted)
+            _decodedCache.Put(cacheKey, wav, decoded.Pcm16Bytes.LongLength);
+            return wav;
+        }
+        finally { _decodeSlots.Release(); }
+    }
+
+    private async Task DecodeStreamAsync(FsbSampleInfo sample, Action<AudioStream> play, string cacheKey, bool loop,
+        int maxSeconds, Action? decodeFailed)
+    {
+        bool prepared = false;
+        long generation = _mapAudioGeneration;
+        try
+        {
+            if (!_inFlight.TryGetValue(cacheKey, out var work))
             {
-                play(wav);
-                prepared = true;
+                work = BuildDecodedStreamAsync(sample, cacheKey, loop, maxSeconds);
+                _inFlight.Add(cacheKey, work);
             }
+            else _coalesced++;
+            AudioStreamWav? wav;
+            try { wav = await work; }
+            finally
+            {
+                if (_inFlight.TryGetValue(cacheKey, out var current) && ReferenceEquals(current, work))
+                    _inFlight.Remove(cacheKey);
+            }
+            while (!_exiting && generation == _mapAudioGeneration && GetTree().Paused)
+            {
+                _resumePlayback ??= new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                await _resumePlayback.Task;
+            }
+            if (_exiting || generation != _mapAudioGeneration || wav is null || _muted) return;
+            play(wav);
+            prepared = true;
         }
         catch (Exception ex)
         {

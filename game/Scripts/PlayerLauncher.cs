@@ -36,7 +36,9 @@ public partial class PlayerLauncher : CenterContainer
     private readonly SpinBox _sensitivity = new() { Name = "MouseSensitivity", MinValue = 0.1, MaxValue = 4, Step = 0.1 };
     private readonly SpinBox _fov = new() { Name = "CameraFov", MinValue = 50, MaxValue = 90, Step = 1 };
     private readonly CheckButton _fullscreen = new() { Text = "Fullscreen" };
-    private static readonly string[] Profiles = ["performance", "balanced", "quality"];
+    private static readonly string[] Profiles = ["performance", "balanced", "quality", "very-low"];
+    private static readonly string[] Scales = ["auto", "100", "85", "70", "50"];
+    private readonly OptionButton _scale = new() { Name = "RenderScale" };
     private static readonly int[] Limits = [0, 30, 60, 120, 144];
     private readonly FileDialog _picker = new()
     {
@@ -114,7 +116,7 @@ public partial class PlayerLauncher : CenterContainer
         column.AddThemeConstantOverride("separation", 7);
         panel.AddChild(column);
         AddHeading(column, "OpenBioShock", 40);
-        column.AddChild(new Label { Text = "1.3.0 Alpha | OpenBS asset preview", Modulate = Brass });
+        column.AddChild(new Label { Text = "1.4.0 Alpha | OpenBS performance preview", Modulate = Brass });
         var browseOriginal = AddFolder(column, "BioShock (2007) PC installation", false, _originalFolder, _originalStatus);
         column.AddChild(new HSeparator());
         AddFolder(column, "BioShock Remastered  ·  Optional visuals", true, _overlayFolder, _overlayStatus);
@@ -167,7 +169,7 @@ public partial class PlayerLauncher : CenterContainer
         if (_smoke)
         {
             bool ready = IsInsideTree() && _play.IsInsideTree() && _play.Disabled &&
-                _graphics.ItemCount == 3 && _fps.ItemCount == 5 && _useOverlay.Disabled &&
+                _graphics.ItemCount == 4 && _scale.ItemCount == 5 && _fps.ItemCount == 5 && _useOverlay.Disabled &&
                 !_useOverlay.ButtonPressed && !_useScenery.ButtonPressed && _originalStatus.Text.Length > 0;
             if (ready) GD.Print("OPENBS_LAUNCHER_SMOKE_OK");
             else GD.PushError("OPENBS_LAUNCHER_SMOKE_FAILED");
@@ -283,7 +285,9 @@ public partial class PlayerLauncher : CenterContainer
 
     private void AddSettings(VBoxContainer column, ConfigFile settings)
     {
-        foreach (string profile in new[] { "Performance", "Balanced", "Quality" }) _graphics.AddItem(profile);
+        foreach (string profile in new[] { "Performance", "Balanced", "Quality", "Very Low" }) _graphics.AddItem(profile);
+        foreach (string scale in new[] { "Automatic", "100%", "85%", "70%", "50%" }) _scale.AddItem(scale);
+        _scale.Select(RuntimeTuning.ScaleIndex(settings.GetValue("graphics", "scale", "auto").AsString()));
         foreach (int limit in Limits) _fps.AddItem(limit == 0 ? "Unlimited" : $"{limit} FPS");
         string profileDefault = System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE") ?? "balanced";
         _graphics.Select(RuntimeTuning.ProfileIndex(settings.GetValue("graphics", "profile", profileDefault).AsString()));
@@ -302,11 +306,13 @@ public partial class PlayerLauncher : CenterContainer
             grid.AddChild(control);
         }
         Add("Quality", _graphics);
+        Add("3D resolution", _scale);
         Add("Frame limit", _fps);
         Add("Mouse scale", _sensitivity);
         Add("Vertical FOV", _fov);
         column.AddChild(_fullscreen);
         _graphics.ItemSelected += _ => SaveSelection();
+        _scale.ItemSelected += _ => SaveSelection();
         _fps.ItemSelected += _ => SaveSelection();
         _sensitivity.ValueChanged += _ => SaveSelection();
         _fov.ValueChanged += _ => SaveSelection();
@@ -315,9 +321,10 @@ public partial class PlayerLauncher : CenterContainer
 
     private void ApplySettings()
     {
-        System.Environment.SetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE", Profiles[Math.Clamp(_graphics.Selected, 0, 2)]);
+        System.Environment.SetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE", Profiles[Math.Clamp(_graphics.Selected, 0, Profiles.Length - 1)]);
         System.Environment.SetEnvironmentVariable("OPENBIOSHOCK_MOUSE_SCALE", _sensitivity.Value.ToString(CultureInfo.InvariantCulture));
         System.Environment.SetEnvironmentVariable("OPENBIOSHOCK_CAMERA_FOV", _fov.Value.ToString(CultureInfo.InvariantCulture));
+        System.Environment.SetEnvironmentVariable("OPENBIOSHOCK_RENDER_SCALE", Scales[Math.Clamp(_scale.Selected, 0, Scales.Length - 1)]);
         Engine.MaxFps = Limits[Math.Clamp(_fps.Selected, 0, Limits.Length - 1)];
         DisplayServer.WindowSetMode(_fullscreen.ButtonPressed ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
     }
@@ -393,7 +400,8 @@ public partial class PlayerLauncher : CenterContainer
         settings.SetValue("folders", "overlay", _overlay);
         settings.SetValue("textures", "use_overlay", _preferOverlay);
         settings.SetValue("scenery", "use_overlay", _preferScenery);
-        settings.SetValue("graphics", "profile", Profiles[Math.Clamp(_graphics.Selected, 0, 2)]);
+        settings.SetValue("graphics", "profile", Profiles[Math.Clamp(_graphics.Selected, 0, Profiles.Length - 1)]);
+        settings.SetValue("graphics", "scale", Scales[Math.Clamp(_scale.Selected, 0, Scales.Length - 1)]);
         settings.SetValue("graphics", "fps", Limits[Math.Clamp(_fps.Selected, 0, Limits.Length - 1)].ToString(CultureInfo.InvariantCulture));
         settings.SetValue("graphics", "fullscreen", _fullscreen.ButtonPressed);
         settings.SetValue("controls", "mouse", _sensitivity.Value.ToString(CultureInfo.InvariantCulture));

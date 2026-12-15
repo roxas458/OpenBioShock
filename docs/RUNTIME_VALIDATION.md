@@ -19,3 +19,7 @@ Water refraction distortion fades near screen edges. Animation blends use smooth
 5. For source-based checks, set OPENBIOSHOCK_ORIGINAL_ROOT and run campaign-audit and the WithGameData suite described in CAMPAIGN_VALIDATION.md.
 
 No retail game files are available to the CI runner. A complete campaign playthrough and measured performance gains are not established.
+
+## 1.4.0
+
+See [performance and audio validation](PERFORMANCE_1_4.md) for updated graphics profiles, diagnostics and the repeatable local test matrix.

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0-alpha
+- Corrected 1.3.0 CS1579 JSON array enumeration error.
+- Added Very Low profile with no budgeted local/directional shadows, no volumetric fog, bloom or expensive screen effects.
+- Added persisted 3D resolution selection with automatic profile scaling.
+- Replaced wholesale audio cache clears on capacity with weighted LRU eviction and shared in-flight decoding.
+- Added direct channel request sequencing, map generation checks and old channel cleanup.
+- Added recent frame-time, estimated VRAM and audio cache diagnostics; reduced periodic HUD updates to 10 Hz.
+- Added 13 synthetic checks. New builds, actual performance gains and original campaign audio remain unverified.
+
 ## 1.3.0-alpha
 - Confirmed 1.2.0 builds and 641 synthetic tests per desktop OS.
 - Added restricted static GLB decorative placements and basic PBR materials.

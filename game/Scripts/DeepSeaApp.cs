@@ -37,6 +37,8 @@ public partial class DeepSeaApp : Node3D
     private bool _shuttingDown;
     private int _smokeFrames;
     private int _renderedFrames;
+    private readonly FrameTimingWindow _frameTiming = new();
+    private double _hudElapsed;
     private double _steadyDeltaSum;
     private int _steadyFrameCount;
     private double _lastBuildMs;
@@ -165,6 +167,7 @@ public partial class DeepSeaApp : Node3D
             return;
         }
 
+        GetViewport().Scaling3DScale = RuntimeTuning.RenderScale(System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_SCALE"), System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE"));
         string origBdc = Path.Combine(_originalRoot, "Content", "BulkContent", "Catalog.bdc");
         if (File.Exists(origBdc)) _origBulk = new BulkTextureCatalog(origBdc);
 
@@ -559,6 +562,8 @@ public partial class DeepSeaApp : Node3D
         buildSw.Stop();
         _lastBuildMs = buildSw.Elapsed.TotalMilliseconds;
         _steadyDeltaSum = 0;
+        _frameTiming.Reset();
+        _hudElapsed = 0;
         _steadyFrameCount = 0;
         _projectorFovBlend = 0f;
         ApplyLightingPreset();
@@ -1545,6 +1550,7 @@ public partial class DeepSeaApp : Node3D
     {
         float dt = (float)delta;
         _renderedFrames++;
+        _frameTiming.Add(delta);
         if (_renderedFrames > 15 && delta > 0.0001 && delta < 0.5)
         {
             _steadyDeltaSum += delta;
@@ -1691,7 +1697,8 @@ public partial class DeepSeaApp : Node3D
             if (_toastTimer <= 0f) _toastLabel.Text = "";
         }
 
-        if (_renderedFrames % 4 == 0) UpdateHud();
+        _hudElapsed += double.IsFinite(delta) && delta > 0 ? delta : 0;
+        if (_hudElapsed >= 0.10) { _hudElapsed = 0; UpdateHud(); }
 
         if (_playtestAdapter is { IsFinished: true })
         {
@@ -1935,7 +1942,8 @@ public partial class DeepSeaApp : Node3D
     {
         if (_currentStats is null || _builtLevel is null) return;
         _gameplayHud.UpdateVitals(_playerState);
-        _promptLabel.Text = _worldRuntime?.CurrentPrompt ?? "";
+        string prompt = _worldRuntime?.CurrentPrompt ?? "";
+        if (_promptLabel.Text != prompt) _promptLabel.Text = prompt;
         UpdatePromptLabelVisibility();
         if (!_telemetryPanel.Visible) return;
 
@@ -1970,7 +1978,10 @@ public partial class DeepSeaApp : Node3D
         string audioLine = !string.IsNullOrEmpty(_audio.CurrentVoiceName)
             ? $"Diary: {_audio.CurrentVoiceName}"
             : $"Music: {_audio.CurrentMusicName}";
+        var timing = _frameTiming.Snapshot();
         _telemetryLabel.Text =
+            $"3D scale {GetViewport().Scaling3DScale:P0} | Mean {timing.MeanMs:F1} ms | P95 {timing.P95Ms:F1} ms | >33ms {timing.SlowFrames}/{timing.Count} | VRAM {Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed)/1048576:F0} MiB\n" +
+            $"Audio: {_audio.CacheDiagnostics}\n" +
             $"OpenBioShock (Forward+ {driverName}) | Map: {_currentStats.MapName} | FPS: {displayFps:F0} (Load {_currentStats.LoadMilliseconds:F0}ms + GPU {_lastBuildMs:F0}ms)\n" +
             $"Mode: {modeLabel} | Enemies: {_enemyManager?.AliveCount ?? 0}/{_enemyManager?.TotalCount ?? 0} (Anim {_enemyManager?.AnimatedCount ?? 0}) | Doors: {_worldRuntime?.DoorCount ?? 0} ({_worldRuntime?.AuthenticMeshDoorCount ?? 0} real) | Scripts: {_worldRuntime?.FiredScriptActions ?? 0}\n" +
             $"Meshes: {_builtLevel.RenderedMeshInstances} | Lights: {_builtLevel.PlacedLights} | Setpieces: {_worldRuntime?.AnimatedSetpieceCount ?? 0} | VFX: {_worldRuntime?.EffectsRenderer.ActiveVisualCount ?? 0}\n" +

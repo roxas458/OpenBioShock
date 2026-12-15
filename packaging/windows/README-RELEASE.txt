@@ -1,4 +1,4 @@
-OpenBioShock 1.3.0 Alpha | Windows x64 player preview
+OpenBioShock 1.4.0 Alpha | Windows x64 player preview
 Based on Deep Sea Runtime; downstream branding changes dated 2026-12-14.
 
 Extract the entire ZIP into a folder of its own. Double-click
@@ -27,7 +27,7 @@ This unsigned preview may trigger a Windows SmartScreen warning. To check a
 download, run the following in Command Prompt beside the ZIP and compare the
 result with the SHA-256 supplied by the distributor.
 
-    certutil -hashfile OpenBioShock-1.3.0-alpha-windows-x64.zip SHA256
+    certutil -hashfile OpenBioShock-1.4.0-alpha-windows-x64.zip SHA256
 
 Source for this build: @SOURCE@
 Copyright (c) 2026 FrostySL. Deep Sea Runtime is an independent open-source
@@ -37,3 +37,5 @@ You supply all commercial game data. BioShock and its assets belong to their
 respective owners. This project has no affiliation with 2K or Take-Two.
 
 Experimental mods: use Manage mods > Open folder in the launcher. See sdk/README.md in the source repository. Only PNG texture replacements are implemented.
+
+Performance: select Very Low, 3D resolution Automatic (50%) or 70%, and 30 FPS on weaker PCs. Disable optional Remastered visuals. See docs/PERFORMANCE_1_4.md in the source repository. This is a technical preview; real performance and audio fidelity remain unverified.
