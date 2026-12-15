@@ -6,7 +6,7 @@ namespace DeepSea.Game;
 
 internal static class RemasteredSceneryOverlayBuilder
 {
-    private sealed record MeshVariant(ArrayMesh Mesh, IReadOnlyList<int> Skins, bool CastsShadow);
+    private sealed record MeshVariant(ArrayMesh Mesh, IReadOnlyList<int> Skins, bool CastsShadow, bool InstanceEligible);
 
     internal static (int Static, int Skeletal) Attach(Node3D levelRoot, RemasteredSceneryOverlay? overlay,
         SkyZoneInfoData? skyZone, SubViewport? skyViewport)
@@ -17,12 +17,14 @@ internal static class RemasteredSceneryOverlayBuilder
         // Export indices are local to the Remastered package, including material and texture keys.
         var materials = new GodotMaterialFactory();
         Node3D? root = null, skyRoot = null;
+        bool instanceStatic = System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_STATIC_INSTANCING") == "1";
+        int batchedPlacements = 0, batchNodes = 0;
         int statics = AddInstances(overlay.StaticInstances, (meshRef, skins, inSky) =>
         {
             var data = overlay.StaticMeshes[meshRef];
             return BuildMesh(data.Positions, data.Normals, data.Uvs, data.Indices, skins, inSky,
                 data.Sections.Select(s => (s.MaterialIndex, s.MaterialRef, s.FirstIndex, s.TriangleCount)));
-        });
+        }, allowInstancing: instanceStatic);
         int skeletals = AddInstances(overlay.SkeletalInstances, (meshRef, skins, inSky) =>
         {
             var data = overlay.SkeletalMeshes[meshRef];
@@ -37,10 +39,11 @@ internal static class RemasteredSceneryOverlayBuilder
             skyRoot.Position = ToGodot(skyZone.Position - sourceOrigin);
             skyViewport!.AddChild(skyRoot);
         }
+        if (instanceStatic) GD.Print($"[OpenBS instancing] placements={batchedPlacements} groups={batchNodes}");
         return (statics, skeletals);
 
         int AddInstances(IReadOnlyList<RemasteredSceneryPlacement> placements,
-            Func<int, IReadOnlyList<int>, bool, MeshVariant> buildMesh)
+            Func<int, IReadOnlyList<int>, bool, MeshVariant> buildMesh, bool allowInstancing = false)
         {
             int count = 0;
             foreach (var group in placements.GroupBy(p => (p.MeshRef,
@@ -48,6 +51,7 @@ internal static class RemasteredSceneryOverlayBuilder
                              SkyZoneRenderer.IsSkyZonePosition(p.Position, overlay.SkyZonePosition))))
             {
                 var variants = new List<MeshVariant>();
+                var batches = new Dictionary<(int Variant, uint Layers, int X, int Y, int Z), List<(string Name, Transform3D Transform)>>();
                 foreach (var placement in group)
                 {
                     var basis = new Basis(ToGodot(placement.BasisX), ToGodot(placement.BasisY), ToGodot(placement.BasisZ));
@@ -67,19 +71,56 @@ internal static class RemasteredSceneryOverlayBuilder
 
                     var target = group.Key.InSky ? skyRoot ??= new Node3D { Name = "RemasteredSceneryOverlay" }
                         : root ??= new Node3D { Name = "RemasteredSceneryOverlay" };
-                    target.AddChild(new MeshInstance3D
+                    uint layers = Ue2PbrMaterialRules.ComputeSpecialLitActorLayers(placement.SpecialLitChannel);
+                    if (allowInstancing && !group.Key.InSky && variant.InstanceEligible &&
+                        GeometryRenderPolicy.TryInstanceCell(placement.Position, basis.Determinant(), out var cell))
                     {
-                        Name = placement.ActorName,
-                        Transform = transform,
-                        Layers = Ue2PbrMaterialRules.ComputeSpecialLitActorLayers(placement.SpecialLitChannel),
-                        Mesh = variant.Mesh,
-                        CastShadow = variant.CastsShadow ? GeometryInstance3D.ShadowCastingSetting.On
-                            : GeometryInstance3D.ShadowCastingSetting.Off
-                    });
+                        var key = (variants.IndexOf(variant), layers, cell.X, cell.Y, cell.Z);
+                        if (!batches.TryGetValue(key, out var list)) batches[key] = list = new();
+                        list.Add((placement.ActorName, transform));
+                    }
+                    else AddSingle(target, variant, layers, placement.ActorName, transform);
                     count++;
+                }
+                foreach (var (key, list) in batches)
+                {
+                    var variant = variants[key.Variant];
+                    for (int start = 0; start < list.Count; start += GeometryRenderPolicy.InstanceMaximum)
+                    {
+                        int n = Math.Min(GeometryRenderPolicy.InstanceMaximum, list.Count - start);
+                        if (n < GeometryRenderPolicy.InstanceMinimum)
+                        {
+                            for (int i = 0; i < n; i++)
+                                AddSingle(root!, variant, key.Layers, list[start+i].Name, list[start+i].Transform);
+                            continue;
+                        }
+                        var multimesh = new MultiMesh
+                        {
+                            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
+                            Mesh = variant.Mesh,
+                            InstanceCount = n
+                        };
+                        for (int i = 0; i < n; i++) multimesh.SetInstanceTransform(i, list[start+i].Transform);
+                        root!.AddChild(new MultiMeshInstance3D
+                        {
+                            Name = $"OpenBSBatch_{batchNodes}",
+                            Multimesh = multimesh, Layers = key.Layers,
+                            CastShadow = variant.CastsShadow ? GeometryInstance3D.ShadowCastingSetting.On
+                                : GeometryInstance3D.ShadowCastingSetting.Off
+                        });
+                        batchNodes++;
+                        batchedPlacements += n;
+                    }
                 }
             }
             return count;
+        }
+
+        static void AddSingle(Node3D target, MeshVariant variant, uint layers, string name, Transform3D transform)
+        {
+            target.AddChild(new MeshInstance3D { Name = name, Transform = transform, Layers = layers,
+                Mesh = variant.Mesh, CastShadow = variant.CastsShadow ? GeometryInstance3D.ShadowCastingSetting.On
+                    : GeometryInstance3D.ShadowCastingSetting.Off });
         }
 
         MeshVariant BuildMesh(System.Numerics.Vector3[] positions, System.Numerics.Vector3[] normals,
@@ -89,6 +130,7 @@ internal static class RemasteredSceneryOverlayBuilder
             var mesh = new ArrayMesh();
             bool partialSkyPatch = inSky && SkyZoneRenderer.IsPartialSkyPatch(positions);
             bool castsShadow = false;
+            bool instanceEligible = !inSky;
             using var arrays = new Godot.Collections.Array();
             arrays.Resize((int)Mesh.ArrayType.Max);
             arrays[(int)Mesh.ArrayType.Vertex] = Array.ConvertAll(positions, ToGodot);
@@ -101,6 +143,8 @@ internal static class RemasteredSceneryOverlayBuilder
                 if (overlay.Materials.TryGetValue(materialRef, out var material) && GodotMaterialFactory.IsHiddenEditorMaterial(material))
                     continue;
 
+                if (material is null || !BspRenderBatcher.Eligible(material) || material.OpacityTextureRef > 0 || material.DistortionStrength > 0)
+                    instanceEligible = false;
                 var surfaceIndices = indices.AsSpan(section.Start, section.Triangles * 3).ToArray();
                 if (Array.Exists(surfaceIndices, i => (uint)i >= (uint)positions.Length))
                     continue;
@@ -118,7 +162,7 @@ internal static class RemasteredSceneryOverlayBuilder
                     material.BlendMode is not (MaterialBlendMode.Translucent or MaterialBlendMode.Additive)))
                     castsShadow = true;
             }
-            return new MeshVariant(mesh, skins, castsShadow && !inSky);
+            return new MeshVariant(mesh, skins, castsShadow && !inSky, instanceEligible);
         }
     }
 

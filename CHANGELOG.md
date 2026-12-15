@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.3-alpha
+- Switch desktop CI to manual workflow_dispatch only.
+- Opt-in MultiMesh instancing for static decorative Remastered overlay placements with matching mesh/material variant and layers, positive transforms and bounded 8 m cells; exclude sky, skeletal and special materials.
+- Compact unused BSP render vertices in Very Low; collision arrays unchanged.
+- Mobile-preview uses shorter local-light fade and lower distant ordinary visual pose sampling rate. Optional compact local shadow fade; extended/hero lights retained.
+- Add LOD-band groundwork and 17 synthetic checks. No generated LOD meshes or original-campaign actor instancing. Compilation and retail performance unverified.
+
 ## 1.5.2-alpha
 - Opt-in experimental exact-triangle BSP occluders, capped at 2048 triangles; no physics changes.
 - Optional 8 m BSP render grouping instead of the default 12 m for tighter frustum bounds.

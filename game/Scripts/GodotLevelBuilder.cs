@@ -730,6 +730,8 @@ public static class GodotLevelBuilder
         int placedLights = 0, shadowedLights = 0;
         const int MaxLights = 1200;
         var renderBudget = RenderBudget.Current;
+        bool mobilePreview = GeometryRenderPolicy.MobileProfile(System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE"));
+        bool compactShadows = System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_COMPACT_SHADOWS") == "1";
         int MaxShadowedLights = renderBudget.ShadowedLights;
         var heroBeaconLights = new List<Light3D>();
         var rotatingLights = new List<RotatingLightNode>();
@@ -760,8 +762,8 @@ public static class GodotLevelBuilder
                 : 10f;
             if (renderBudget.VeryLow && !bypassDistanceFade && !isExtendedLight && !isDirectional)
             {
-                distanceFadeBegin = 22f;
-                distanceFadeLength = 8f;
+                distanceFadeBegin = GeometryRenderPolicy.LocalLightFadeBegin(mobilePreview, 22f);
+                distanceFadeLength = GeometryRenderPolicy.LocalLightFadeLength(mobilePreview, 8f);
             }
             var compactFixture = isNightOceanCompactFixture
                 ? Ue2PbrMaterialRules.ComputeNightOceanCompactFixtureLight(l.RangeMeters, l.Brightness)
@@ -843,7 +845,7 @@ public static class GodotLevelBuilder
                     Visible = initialEnabled,
                     DistanceFadeEnabled = !bypassDistanceFade,
                     DistanceFadeBegin = distanceFadeBegin,
-                    DistanceFadeShadow = 18f,
+                    DistanceFadeShadow = GeometryRenderPolicy.LocalShadowFade(compactShadows, isExtendedLight, bypassDistanceFade),
                     DistanceFadeLength = distanceFadeLength,
                 };
                 var dir = ToGodot(l.Direction);
@@ -879,7 +881,7 @@ public static class GodotLevelBuilder
                     Visible = initialEnabled,
                     DistanceFadeEnabled = !bypassDistanceFade,
                     DistanceFadeBegin = distanceFadeBegin,
-                    DistanceFadeShadow = 18f,
+                    DistanceFadeShadow = GeometryRenderPolicy.LocalShadowFade(compactShadows, isExtendedLight, bypassDistanceFade),
                     DistanceFadeLength = distanceFadeLength,
                 };
                 lightsRoot.AddChild(omni);
@@ -1621,7 +1623,12 @@ public static class GodotLevelBuilder
         int[] indices,
         Material mat)
     {
-        var arrays = new Godot.Collections.Array();
+        // Render-only compaction preserves the original collision arrays.
+        if (RenderBudget.Current.VeryLow && RenderSectionCompaction.TryCompact(verts, norms, uvs, indices, out var compact))
+        {
+            verts = compact.Positions; norms = compact.Normals; uvs = compact.Uvs; indices = compact.Indices;
+        }
+        using var arrays = new Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = ToGodotVectors(verts);
         arrays[(int)Mesh.ArrayType.Normal] = ToGodotVectors(norms);

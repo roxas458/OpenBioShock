@@ -253,3 +253,7 @@ Updated `scripts/package-windows.ps1` and `packaging/windows/README-RELEASE.txt`
 ## 1.5.2-alpha — 2026-12-15
 
 Changed upstream-derived `game/Scripts/DeepSeaApp.cs`, `GodotMaterialFactory.cs`, `GodotLevelBuilder.cs`, `PlayerLauncher.cs`, `tests/DeepSea.Tests/Program.cs` and `packaging/windows/README-RELEASE.txt`. Optional occluders, finer render-only BSP grouping and speculative texture residency. Original sources and attribution preserved.
+
+## 1.5.3-alpha — 2026-12-15
+
+Changed upstream-derived `game/Scripts/RemasteredSceneryOverlayBuilder.cs`, `GodotLevelBuilder.cs`, `EnemyManager.cs`, `PlayerLauncher.cs`, `tests/DeepSea.Tests/Program.cs` and `packaging/windows/README-RELEASE.txt`. Render-only instancing, compaction, light and pose policies. Desktop CI now manual. Upstream attribution retained.

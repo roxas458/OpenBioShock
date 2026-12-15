@@ -554,7 +554,7 @@
     {
       "upstream": "game/Scripts/RemasteredSceneryOverlayBuilder.cs",
       "destination": "game/Scripts/RemasteredSceneryOverlayBuilder.cs",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "game/Scripts/RemasteredSceneryOverlayBuilder.cs.uid",

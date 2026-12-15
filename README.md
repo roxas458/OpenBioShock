@@ -2,9 +2,11 @@
 
 An independent open-source BioShock (2007) engine project, maintained by [roxas458](https://github.com/roxas458), based on the GPL-3.0-only [Deep Sea Runtime](https://github.com/FrostySL/deep-sea-runtime).
 
-**1.5.2-alpha — Advanced Visibility & Texture Residency.** This is an experimental engine, not a complete recreation of the campaign.
+**1.5.3-alpha — Advanced Geometry & Render Pipeline Optimization.** This is an experimental engine, not a complete recreation of the campaign.
 
 ## Performance
+
+1.5.3 adds opt-in spatial MultiMesh instancing for eligible noninteractive Remastered overlay static models, render-only BSP vertex compaction, mobile-preview light and pose tuning, optional shorter shadow fade and a testable LOD-band policy. See [geometry validation](docs/PERFORMANCE_1_5_3.md). CI is manual-only; no 1.5.3 build or retail validation has been run.
 
 1.5.2 adds opt-in Godot occlusion from exact opaque static BSP triangles, an optional finer BSP batch grid, speculative texture cache release and adaptive low-profile mip selection at map boundaries. See [visibility and residency](docs/PERFORMANCE_1_5_2.md). No retail validation or hard VRAM residency cap is claimed.
 

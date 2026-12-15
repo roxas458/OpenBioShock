@@ -94,6 +94,7 @@ public sealed class EnemyManager
     private readonly FacingEmissionEffectRenderer _facingEmission = new();
     private readonly Godot.Collections.Array<Rid> _allHitRids = new();
     private readonly bool _lowCostPoses = RenderBudget.Current.VeryLow;
+    private readonly bool _mobilePoses = GeometryRenderPolicy.MobileProfile(System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE"));
     private readonly Dictionary<Rid, EnemyVisual> _byHitRid = new();
     private readonly Dictionary<string, EnemyVisual> _byId = new(StringComparer.OrdinalIgnoreCase);
     private int _dynamicSpawnCounter;
@@ -971,7 +972,7 @@ public sealed class EnemyManager
                 bool reducePose = _lowCostPoses && dist >= 18f && !u.HasScriptedMoveGoal &&
                     !u.IsPassiveScriptedAi && !u.ScriptedLock && !e.IsScriptedActor &&
                     intent is EnemyAnimIntent.Idle or EnemyAnimIntent.Walk or EnemyAnimIntent.Chase;
-                nativeEnemy.Advance(dt, e.PoseClock.ShouldSample(dt, reducePose));
+                nativeEnemy.Advance(dt, e.PoseClock.ShouldSample(dt, reducePose, GeometryRenderPolicy.PoseRate(_mobilePoses, dist)));
             }
             else if (!e.HasSkeletalAnimations)
             {

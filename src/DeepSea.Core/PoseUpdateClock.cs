@@ -5,7 +5,7 @@ public sealed class PoseUpdateClock
 {
     private float _elapsed;
     private bool _reduced;
-    public bool ShouldSample(float dt, bool reduced)
+    public bool ShouldSample(float dt, bool reduced, float samplesPerSecond = 15f)
     {
         if (!reduced || !_reduced)
         {
@@ -15,7 +15,8 @@ public sealed class PoseUpdateClock
         }
         if (!float.IsFinite(dt) || dt <= 0) return false;
         _elapsed += dt;
-        if (_elapsed < 1f/15f) return false;
+        float rate = float.IsFinite(samplesPerSecond) ? Math.Clamp(samplesPerSecond, 10f, 15f) : 15f;
+        if (_elapsed < 1f/rate) return false;
         _elapsed = 0;
         return true;
     }
