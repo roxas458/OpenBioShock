@@ -245,3 +245,7 @@ Changed upstream-derived files:
 - tests/DeepSea.Tests/Program.cs
 
 Optional incremental texture prewarm, CPU BSP batching, spatial audio assignment reduction. Attribution and pinned manifest preserved.
+
+### 1.5.1 packaging correction
+
+Updated `scripts/package-windows.ps1` and `packaging/windows/README-RELEASE.txt` (upstream-derived) together with downstream desktop packaging and CI. Archive and artifact names derive from VERSION, preserving source and checksum verification.

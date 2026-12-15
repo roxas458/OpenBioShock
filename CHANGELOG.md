@@ -1,6 +1,7 @@
 # Changelog
 
 ## 1.5.1-alpha
+- Packaging fix: derive Windows/Linux archive names, artifact paths and package labels from VERSION; preserve exact artifact validation and checksums.
 - Add opt-in frame-paced prewarm of eligible original compressed textures for asynchronous campaign transitions; reuse the same material factory when building the scene.
 - Limit prewarm to 16 MiB of estimated payload, 120 eligible frame ticks, two uploads per tick and a configurable soft VRAM threshold.
 - Perform Very Low BSP render batching in the CPU preparation worker; collision remains unchanged.
