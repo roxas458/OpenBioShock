@@ -157,6 +157,8 @@ public partial class DeepSeaApp : Node3D
         MobileGameStorage.Prepare();
         MobilePreviewLog.Write("app_start",OS.GetName());
         string renderer = RenderingServer.GetCurrentRenderingMethod();
+        MobilePreviewLog.Write("renderer",renderer);
+        MobilePreviewLog.Write("driver",RenderingServer.GetCurrentRenderingDriverName());
         System.Environment.SetEnvironmentVariable("OPENBIOSHOCK_ACTIVE_RENDERER", renderer);
         if (MobileRenderingPolicy.MobilePlatform(OS.GetName()) &&
             string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE")))
@@ -206,11 +208,11 @@ public partial class DeepSeaApp : Node3D
             return;
         }
 
-        string? scaleSetting = System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_SCALE");
+        string? scaleSetting = System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_SCALE") ?? IosPreviewPolicy.DefaultScale(OS.GetName());
         string? profile = System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE");
         bool deterministic = IsTimedCapture || !string.IsNullOrEmpty(_playtestScriptPath);
         bool mobile = GeometryRenderPolicy.MobileProfile(profile) || MobileRenderingPolicy.MobilePlatform(OS.GetName());
-        Engine.MaxFps = MobileRenderingPolicy.EffectiveFrameLimit(Engine.MaxFps, mobile, deterministic);
+        Engine.MaxFps = MobileRenderingPolicy.EffectiveFrameLimit(IosPreviewPolicy.FrameCap(OS.GetName(),Engine.MaxFps,deterministic), mobile, deterministic);
         bool adaptive = scaleSetting == "adaptive" && !deterministic;
         if (adaptive)
             _adaptiveScale = new AdaptiveRenderScale(RenderBudget.FromName(profile).VeryLow ||
@@ -893,7 +895,7 @@ public partial class DeepSeaApp : Node3D
             return;
         }
         if (request.Generation != _transitions.Generation || request.Ticket != _transitions.Ticket) return;
-        if (_gpuWarmup)
+        if (IosPreviewPolicy.AllowWarmup(_gpuWarmup,OS.GetName()))
         {
             _textureWarmup = new TextureWarmup(prepared, new GodotMaterialFactory(_modPlan),
                 request.Map, request.Generation, request.Ticket);
@@ -1848,6 +1850,7 @@ public partial class DeepSeaApp : Node3D
             {
                 GetViewport().Scaling3DScale = adaptiveScale.Scale;
                 GD.Print($"[OpenBS adaptive] scale={adaptiveScale.Scale:P0}");
+                MobilePreviewLog.Write("render_scale",((int)Math.Round(adaptiveScale.Scale*100)).ToString(System.Globalization.CultureInfo.InvariantCulture));
             }
         }
         if (!blockingMovie)

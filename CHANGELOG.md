@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.1-alpha
+- Add manual iOS ARM64 GitHub Actions workflow, pinned macOS Godot .NET bootstrap, iOS workload, Xcode device compile and unsigned IPA structural checks.
+- Set iOS 16 minimum for Metal, adaptive resolution default and 30 FPS uncapped target; disable speculative GPU warmup on iOS and gate SDFGI on backend support.
+- Validate portable compressed-cache input and log actual backend and adaptive changes.
+- Add nine pure regression checks. No build, IPA, signing or device test yet.
+
 ## 1.6.0-alpha
 - Add manual Android ARM64 workflow with pinned Godot bootstrap, Android SDK checks, desktop compile/tests, debug export, signature and ELF validation, diagnostic artifacts.
 - Prepare local iOS Xcode-only export with explicit team ID and matching editor; no signing secrets committed.

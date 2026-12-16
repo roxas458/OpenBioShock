@@ -1674,7 +1674,7 @@
     {
       "upstream": "toolchain.json",
       "destination": "toolchain.json",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "tools/DeepSea.Inspector/DeepSea.Inspector.csproj",

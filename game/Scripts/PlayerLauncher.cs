@@ -122,7 +122,7 @@ public partial class PlayerLauncher : CenterContainer
         }
         else panel.AddChild(column);
         AddHeading(column, "OpenBioShock", 40);
-        column.AddChild(new Label { Text = "1.6.0 Alpha | OpenBS mobile preview", Modulate = Brass });
+        column.AddChild(new Label { Text = "1.6.1 Alpha | OpenBS iOS preview", Modulate = Brass });
         var browseOriginal = AddFolder(column, "BioShock (2007) PC installation", false, _originalFolder, _originalStatus);
         if (MobileRenderingPolicy.MobilePlatform(OS.GetName()) && !_smoke)
             AddMobileImport(column);
@@ -301,7 +301,7 @@ public partial class PlayerLauncher : CenterContainer
     {
         foreach (string profile in new[] { "Performance", "Balanced", "Quality", "Very Low", "Mobile Preview" }) _graphics.AddItem(profile);
         foreach (string scale in new[] { "Automatic", "100%", "85%", "70%", "50%", "Adaptive" }) _scale.AddItem(scale);
-        _scale.Select(RuntimeTuning.ScaleIndex(settings.GetValue("graphics", "scale", "auto").AsString()));
+        _scale.Select(RuntimeTuning.ScaleIndex(settings.GetValue("graphics", "scale", IosPreviewPolicy.DefaultScale(OS.GetName())).AsString()));
         foreach (int limit in Limits) _fps.AddItem(limit == 0 ? "Unlimited" : $"{limit} FPS");
         string profileDefault = System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE") ?? "balanced";
         _graphics.Select(RuntimeTuning.ProfileIndex(settings.GetValue("graphics", "profile", profileDefault).AsString()));

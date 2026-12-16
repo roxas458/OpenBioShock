@@ -1,0 +1,57 @@
+name: OpenBS iOS ARM64 experimental preview
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      OPENBS_APPLE_TEAM_ID: ${{ vars.OPENBS_APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          global-json-file: global.json
+      - name: Toolchain and source checks
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          dotnet --info
+          python3 scripts/verify_upstream.py
+          python3 scripts/check-mobile-readiness.py
+      - name: Restore iOS workload
+        run: |
+          dotnet workload install ios
+          dotnet workload list
+      - name: Compile desktop target and run pure tests
+        run: |
+          dotnet build OpenBioShock.sln -c Release
+          dotnet run --project tests/DeepSea.Tests/DeepSea.Tests.csproj -c Release --no-build
+      - name: Bootstrap pinned Godot iOS toolchain
+        run: python3 scripts/bootstrap-ios.py
+      - name: Export Xcode and build unsigned device package
+        run: bash scripts/package-ios-unsigned.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: OpenBioShock-ios-arm64-unsigned-preview
+          path: |
+            artifacts/mobile/*-unsigned.ipa
+            artifacts/mobile/*.sha256
+            artifacts/mobile/IOS-SOURCE.txt
+            artifacts/mobile/*.md
+            artifacts/mobile/LICENSE
+            artifacts/mobile/notices/
+            artifacts/mobile/*.log
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: ios-xcode-project-and-diagnostics
+          path: |
+            artifacts/mobile/ios-project/
+            artifacts/mobile/*.log
+          if-no-files-found: warn

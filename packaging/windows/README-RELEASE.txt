@@ -65,3 +65,5 @@ Performance: select Very Low, 3D resolution Automatic (50%) or 70%, and 30 FPS o
 1.5.8: mobile build readiness, optional Theora sidecar and precompressed texture cache, no mobile binary. See docs/MOBILE_BUILD_1_5_8.md.
 
 1.6.0: separate manual Android preview workflow and local iOS Xcode-only preparation. No mobile binaries included. See docs/MOBILE_PREVIEW_1_6_0.md.
+
+1.6.1: separate manual iOS ARM64 workflow; unsigned IPA requires Apple signing. See docs/IOS_PREVIEW_1_6_1.md.

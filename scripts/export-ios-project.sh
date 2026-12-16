@@ -25,11 +25,12 @@ old='application/app_store_team_id=""'
 if s.count(old)!=1: raise SystemExit("Expected empty local team ID")
 p.write_text(s.replace(old,'application/app_store_team_id="'+os.environ["OPENBS_APPLE_TEAM_ID"]+'"'))
 PY
-out="$PWD/artifacts/mobile/ios-$version-$(date +%Y%m%d-%H%M%S)"
+out="$PWD/artifacts/mobile/ios-project"
 mkdir "$out"
 "$GODOT_MONO" --headless --path "$scratch/game" --editor --import --log-file "$out/import.log"
 "$GODOT_MONO" --headless --path "$scratch/game" --export-debug "iOS ARM64 Experimental" "$out/OpenBioShock.ipa" --log-file "$out/export.log"
 if grep -Eq '^(SCRIPT )?ERROR:' "$out/export.log"; then exit 1; fi
-find "$out" -name '*.xcodeproj' -print | grep -q .
+project="$(find "$out" -name '*.xcodeproj' -type d -print -quit)"
+[[ -n "$project" ]] || { echo "No Xcode project exported"; exit 1; }
 printf 'Revision: %s\nVersion: %s\nXcode project only, not a signed IPA.\n' "$revision" "$version" > "$out/SOURCE.txt"
 echo "Exported Xcode project: $out"

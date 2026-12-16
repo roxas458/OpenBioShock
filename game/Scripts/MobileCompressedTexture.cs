@@ -12,7 +12,8 @@ internal static class MobileCompressedTexture
     {
         if (!MobileCompatibilityPolicy.RuntimeCompressionCandidate(true,source.Format==PackagePixelFormat.Dxt5n,
             System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_MOBILE_COMPRESSED_CACHE")=="1",true)) return null;
-        bool astc=MobileRuntimePolicy.PreferredTextureFamily(OS.GetName())=="ASTC";
+        bool astc=IosPreviewPolicy.IsIos(OS.GetName());
+        if (rgba.GetFormat()!=Image.Format.Rgba8 || !rgba.HasMipmaps()) return null;
         var rd=RenderingServer.GetRenderingDevice();
         if (rd is null) return null;
         // Godot RenderingDevice DataFormat: ETC2 RGBA8 UNORM/SRGB=150/151, ASTC 4x4 UNORM/SRGB=156/157.
@@ -32,7 +33,8 @@ internal static class MobileCompressedTexture
             byte[] payload=File.ReadAllBytes(path);
             if(payload.LongLength!=bytes) return null;
             // Godot Image.Format values are named in the managed bindings.
-            using var compressed=Image.CreateFromData(w,h,true,astc?Image.Format.Astc4X4:Image.Format.Etc2Rgba8,payload);
+            // FORMAT_ASTC_4x4=35; FORMAT_ETC2_RGBA8=31 (Godot 4.7 Image.Format).
+            using var compressed=Image.CreateFromData(w,h,true,(Image.Format)(astc?35:31),payload);
             if(compressed is null || compressed.IsEmpty() || !compressed.IsCompressed()) return null;
             return ImageTexture.CreateFromImage(compressed);
         }

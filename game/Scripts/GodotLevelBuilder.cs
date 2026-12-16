@@ -1527,7 +1527,7 @@ public static class GodotLevelBuilder
             SsaoRadius = 1.0f,
             SsaoIntensity = 1.55f,
 
-            SsilEnabled = budget.ScreenIndirect && !enableSdfgi,
+            SsilEnabled = budget.ScreenIndirect && !IosPreviewPolicy.AllowSdfgi(enableSdfgi,budget),
             SsilRadius = 4.0f,
             SsilIntensity = 0.45f,
 
@@ -1537,7 +1537,7 @@ public static class GodotLevelBuilder
             SsrFadeOut = 2.0f,
             SsrDepthTolerance = 0.35f,
 
-            SdfgiEnabled = enableSdfgi,
+            SdfgiEnabled = IosPreviewPolicy.AllowSdfgi(enableSdfgi,budget),
             SdfgiUseOcclusion = enableSdfgi,
             SdfgiBounceFeedback = 0.35f,
             SdfgiCascades = 3,

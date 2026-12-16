@@ -281,3 +281,7 @@ Mobile import cancellation, guarded map preparation, native Theora sidecars, opt
 ## 1.6.0-alpha — 2026-12-15
 
 Added manual mobile build scripts, ARM64 APK structure check, Xcode-only preset, launcher scrolling, local stage logs and tests. Existing desktop builds remain manual. Preserve upstream notices and inventory.
+
+## 1.6.1-alpha — 2026-12-16
+
+Manual iOS build pipeline and bootstrap, unsigned IPA validation, conservative Metal settings, diagnostic changes, version and tests. Upstream attribution retained.
