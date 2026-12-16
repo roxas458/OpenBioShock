@@ -285,3 +285,7 @@ Added manual mobile build scripts, ARM64 APK structure check, Xcode-only preset,
 ## 1.6.1-alpha — 2026-12-16
 
 Manual iOS build pipeline and bootstrap, unsigned IPA validation, conservative Metal settings, diagnostic changes, version and tests. Upstream attribution retained.
+
+## 1.6.2-alpha — 2026-12-16
+
+Manual iOS export hardening, IPA validation, optional shader baking, diagnostics and version. Original upstream notices retained.

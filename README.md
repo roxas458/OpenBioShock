@@ -2,7 +2,7 @@
 
 An independent open-source BioShock (2007) engine project, maintained by [roxas458](https://github.com/roxas458), based on the GPL-3.0-only [Deep Sea Runtime](https://github.com/FrostySL/deep-sea-runtime).
 
-**1.6.1-alpha — iOS Native Build & Metal Compatibility.** This is an experimental engine, not a complete recreation of the campaign.
+**1.6.2-alpha — First iOS Compilation Preparation.** This is an experimental engine, not a complete recreation of the campaign.
 
 ## Performance
 

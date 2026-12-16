@@ -11,9 +11,17 @@ bash scripts/export-ios-project.sh
 out="$PWD/artifacts/mobile"
 project="$(find "$out/ios-project" -name '*.xcodeproj' -type d -print -quit)"
 [[ -n "$project" ]]
-xcodebuild -project "$project" -list | tee "$out/ios-targets.log"
-# Godot's generated project uses the export basename as the application scheme.
-xcodebuild -project "$project" -scheme OpenBioShock -configuration Debug -sdk iphoneos \
+xcodebuild -project "$project" -list -json > "$out/ios-targets.json"
+scheme="$(python3 - "$out/ios-targets.json" <<'PY'
+import json,sys
+data=json.load(open(sys.argv[1]))["project"]
+schemes=data.get("schemes",[])
+if "OpenBioShock" in schemes: print("OpenBioShock")
+elif len(schemes)==1: print(schemes[0])
+else: raise SystemExit("Cannot identify unique app scheme: "+str(schemes))
+PY
+)"
+xcodebuild -project "$project" -scheme "$scheme" -configuration Debug -sdk iphoneos \
   -destination 'generic/platform=iOS' -derivedDataPath "$PWD/tmp/ios-derived" \
   ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
   build 2>&1 | tee "$out/ios-xcodebuild.log"
@@ -28,8 +36,9 @@ trap 'rm -rf "$stage"' EXIT
 mkdir "$stage/Payload"
 ditto "$app" "$stage/Payload/OpenBioShock.app"
 name="OpenBioShock-$version-ios-arm64-unsigned.ipa"
-(cd "$stage" && /usr/bin/zip -qry "$out/$name" Payload)
-python3 scripts/verify-ios-package.py "$out/$name"
+(cd "$stage" && /usr/bin/zip -qry "$stage/$name" Payload)
+python3 scripts/verify-ios-package.py "$stage/$name" "$version"
+mv "$stage/$name" "$out/$name"
 (cd "$out" && shasum -a 256 "$name" > "$name.sha256")
 printf 'Source: %s\nVersion: %s\nUNSIGNED. Requires valid Apple signing before installation.\n' "$(git rev-parse HEAD)" "$version" > "$out/IOS-SOURCE.txt"
 mkdir -p "$out/notices"

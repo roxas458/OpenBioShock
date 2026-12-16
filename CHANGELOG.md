@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.2-alpha
+- Verify official Godot macOS archive pins, correct release repository URL, discover Xcode scheme from project metadata.
+- Validate ARM64 device Mach-O load commands and IPA bundle/PCK/version before publishing; add five synthetic Python checks.
+- Optional Metal shader baking for manual export, disabled by default; preserve export diagnostics.
+- First real iOS compilation still requires manual workflow dispatch; no IPA or device run verified.
+
 ## 1.6.1-alpha
 - Add manual iOS ARM64 GitHub Actions workflow, pinned macOS Godot .NET bootstrap, iOS workload, Xcode device compile and unsigned IPA structural checks.
 - Set iOS 16 minimum for Metal, adaptive resolution default and 30 FPS uncapped target; disable speculative GPU warmup on iOS and gate SDFGI on backend support.

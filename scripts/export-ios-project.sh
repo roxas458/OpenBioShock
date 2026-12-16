@@ -23,13 +23,19 @@ p=pathlib.Path(sys.argv[1])
 s=p.read_text()
 old='application/app_store_team_id=""'
 if s.count(old)!=1: raise SystemExit("Expected empty local team ID")
-p.write_text(s.replace(old,'application/app_store_team_id="'+os.environ["OPENBS_APPLE_TEAM_ID"]+'"'))
+s=s.replace(old,'application/app_store_team_id="'+os.environ["OPENBS_APPLE_TEAM_ID"]+'"')
+# Keep optional shader baking confined to the iOS preset in this isolated source snapshot.
+if os.environ.get("OPENBS_IOS_SHADER_BAKE")=="1":
+    marker="[preset.3.options]"
+    if s.count(marker)!=1: raise SystemExit("iOS preset missing")
+    s=s.replace(marker,marker+"\nshader_baker/enabled=true",1)
+p.write_text(s)
 PY
 out="$PWD/artifacts/mobile/ios-project"
 mkdir "$out"
 "$GODOT_MONO" --headless --path "$scratch/game" --editor --import --log-file "$out/import.log"
 "$GODOT_MONO" --headless --path "$scratch/game" --export-debug "iOS ARM64 Experimental" "$out/OpenBioShock.ipa" --log-file "$out/export.log"
-if grep -Eq '^(SCRIPT )?ERROR:' "$out/export.log"; then exit 1; fi
+if grep -Eq '^(SCRIPT )?ERROR:' "$out/import.log" "$out/export.log"; then exit 1; fi
 project="$(find "$out" -name '*.xcodeproj' -type d -print -quit)"
 [[ -n "$project" ]] || { echo "No Xcode project exported"; exit 1; }
 printf 'Revision: %s\nVersion: %s\nXcode project only, not a signed IPA.\n' "$revision" "$version" > "$out/SOURCE.txt"

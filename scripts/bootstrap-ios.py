@@ -32,7 +32,7 @@ editor=fetch(pins["engineMac"])
 target=cache/"editor"
 target.mkdir(exist_ok=True)
 subprocess.run(["ditto","-x","-k",str(editor),str(target)],check=True)
-candidates=list(target.glob("**/*.app/Contents/MacOS/Godot"))
+candidates=[p for p in target.glob("**/*.app/Contents/MacOS/*") if p.is_file() and p.name.lower()=="godot"]
 if len(candidates)!=1: raise RuntimeError("Expected one Godot editor executable")
 godot=candidates[0]
 if subprocess.check_output([str(godot),"--version"],text=True).strip()!=pins["godotVersion"]:
