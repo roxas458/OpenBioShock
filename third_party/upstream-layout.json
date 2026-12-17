@@ -1009,7 +1009,7 @@
     {
       "upstream": "scripts/play.ps1",
       "destination": "scripts/play.ps1",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "scripts/test.ps1",

@@ -2,7 +2,11 @@
 
 An independent open-source BioShock (2007) engine project, maintained by [roxas458](https://github.com/roxas458), based on the GPL-3.0-only [Deep Sea Runtime](https://github.com/FrostySL/deep-sea-runtime).
 
-**1.6.2-alpha — First iOS Compilation Preparation.** This is an experimental engine, not a complete recreation of the campaign.
+**1.7.0-alpha — Desktop Runtime Stability & Engine Audit.** This is an experimental engine, not a complete recreation of the campaign.
+
+## Desktop development
+
+Windows and Linux are the priority. Godot and C# remain the engine foundation. The 1.7.0 source includes bounded package reads, safer asynchronous preparation, NPC/script guards, synchronized quicksave access, optional safe graphics, and expanded campaign audit metrics. See [desktop audit and next UI milestone](docs/DESKTOP_AUDIT_1_7_0.md). Mobile development is deferred; existing mobile code is retained. No build has been dispatched for 1.7.0.
 
 ## Performance
 

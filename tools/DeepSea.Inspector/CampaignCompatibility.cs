@@ -20,6 +20,8 @@ internal static class CampaignCompatibility
             : null;
         foreach (string map in maps)
         {
+            long managedBefore = GC.GetTotalMemory(false);
+            var timer = System.Diagnostics.Stopwatch.StartNew();
             try
             {
                 var level = BsmLevelLoader.LoadMap(Path.Combine(root, "Content", "Maps", map),
@@ -32,6 +34,9 @@ internal static class CampaignCompatibility
                 unsupportedTotal += unsupported.Sum(x => x.Count);
                 results.Add(new {
                     Map = map, Status = "parsed", level.Stats.LoadMilliseconds,
+                    AuditMilliseconds = timer.ElapsedMilliseconds,
+                    ManagedBeforeBytes = managedBefore, ManagedAfterBytes = GC.GetTotalMemory(false),
+                    DecodedTextureBytes = level.Textures.Values.Sum(t => t.Data.LongLength),
                     BspSurfaces = level.BspSurfaces.Count, StaticMeshes = level.StaticMeshes.Count,
                     SkeletalMeshes = level.SkeletalMeshes.Count, Materials = level.Materials.Count,
                     DecodedTextures = level.Textures.Count, SoundZones = level.SoundZones.Count,
@@ -39,11 +44,14 @@ internal static class CampaignCompatibility
                     Actions = actions.Length, SupportedActions = actions.Length - unsupported.Sum(x => x.Count),
                     UnsupportedActionCount = unsupported.Sum(x => x.Count), UnsupportedActions = unsupported
                 });
+                level.Package.TrimDecodedChunks();
             }
             catch (Exception ex) when (ex is not OutOfMemoryException and not OperationCanceledException)
             {
                 failures++;
-                results.Add(new { Map = map, Status = "failed", ErrorType = ex.GetType().Name });
+                results.Add(new { Map = map, Status = "failed", ErrorType = ex.GetType().Name,
+                    AuditMilliseconds = timer.ElapsedMilliseconds, ManagedBeforeBytes = managedBefore,
+                    ManagedAfterBytes = GC.GetTotalMemory(false) });
             }
         }
         Console.WriteLine(JsonSerializer.Serialize(new {

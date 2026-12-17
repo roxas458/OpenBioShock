@@ -1188,6 +1188,7 @@ public partial class AudioManager : Node
 
     private async Task<AudioStreamWav?> BuildDecodedStreamAsync(FsbSampleInfo sample, string cacheKey, bool loop, int maxSeconds)
     {
+        long generation = _mapAudioGeneration;
         await _decodeSlots.WaitAsync();
         try
         {
@@ -1203,7 +1204,9 @@ public partial class AudioManager : Node
                 LoopMode = loop ? AudioStreamWav.LoopModeEnum.Forward : AudioStreamWav.LoopModeEnum.Disabled,
                 LoopEnd = decoded.Pcm16Bytes.Length / (decoded.Channels * 2)
             };
-            _decodedCache.Put(cacheKey, wav, decoded.Pcm16Bytes.LongLength);
+            // Old chapter work must not refill the just-trimmed cache.
+            if (generation == _mapAudioGeneration)
+                _decodedCache.Put(cacheKey, wav, decoded.Pcm16Bytes.LongLength);
             return wav;
         }
         finally { _decodeSlots.Release(); }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.0-alpha
+- Desktop-first stability pass: compact index overflow checks, bounded package metadata and chunk reads, retired map staging and audio cache generation guards.
+- Validate NPC coordinates and script dependencies/timing; serialize quicksave access.
+- Optional safe graphics on D3D12/Vulkan and additional campaign audit metrics.
+- Add 27 synthetic checks; manual desktop build and real retail validation pending.
+- Plan original main menu and interface reconstruction for 1.8.0; mobile work deferred.
+
 ## 1.6.2-alpha
 - Verify official Godot macOS archive pins, correct release repository URL, discover Xcode scheme from project metadata.
 - Validate ARM64 device Mach-O load commands and IPA bundle/PCK/version before publishing; add five synthetic Python checks.

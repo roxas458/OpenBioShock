@@ -289,3 +289,7 @@ Manual iOS build pipeline and bootstrap, unsigned IPA validation, conservative M
 ## 1.6.2-alpha — 2026-12-16
 
 Manual iOS export hardening, IPA validation, optional shader baking, diagnostics and version. Original upstream notices retained.
+
+## 1.7.0-alpha — 2026-12-17
+
+Desktop-first audit: bounded package reads, staging lifetime, script/NPC guards, save synchronization, conservative renderer opt-in, campaign metrics and synthetic regression checks. Upstream attribution retained. No automatic builds.

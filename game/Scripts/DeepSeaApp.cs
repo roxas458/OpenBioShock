@@ -144,6 +144,7 @@ public partial class DeepSeaApp : Node3D
         _bugReportScreenshot?.Dispose();
         _bugReportScreenshot = null;
         _builtLevel = null;
+        _currentLevelData?.Package.TrimDecodedChunks();
         _currentLevelData = null;
         _worldRuntime = null;
         _enemyManager = null;
@@ -163,7 +164,7 @@ public partial class DeepSeaApp : Node3D
         if (MobileRenderingPolicy.MobilePlatform(OS.GetName()) &&
             string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE")))
             System.Environment.SetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE", "mobile-preview");
-        GD.Print($"[OpenBS renderer] method={renderer} driver={RenderingServer.GetCurrentRenderingDriverName()} platform={OS.GetName()}");
+        GD.Print($"[OpenBS renderer] method={renderer} driver={RenderingServer.GetCurrentRenderingDriverName()} platform={OS.GetName()} safeGraphics={System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_SAFE_GRAPHICS") == "1"}");
         if (args.Length == 0 || args.SequenceEqual(new[] { "--launcher-smoke" }))
         {
             PlayerLauncher.Open(this, InitializeGame, smoke: args.Length != 0);
@@ -894,7 +895,11 @@ public partial class DeepSeaApp : Node3D
             }
             return;
         }
-        if (request.Generation != _transitions.Generation || request.Ticket != _transitions.Ticket) return;
+        if (request.Generation != _transitions.Generation || request.Ticket != _transitions.Ticket)
+        {
+            prepared.Data.Package.TrimDecodedChunks();
+            return;
+        }
         if (IosPreviewPolicy.AllowWarmup(_gpuWarmup,OS.GetName()))
         {
             _textureWarmup = new TextureWarmup(prepared, new GodotMaterialFactory(_modPlan),
@@ -909,6 +914,7 @@ public partial class DeepSeaApp : Node3D
         if (_textureWarmup is not { } warm) return false;
         if (warm.Generation != _transitions.Generation || warm.Ticket != _transitions.Ticket)
         {
+            warm.Prepared.Data.Package.TrimDecodedChunks();
             _textureWarmup = null;
             return false;
         }

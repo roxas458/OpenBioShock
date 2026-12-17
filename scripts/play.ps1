@@ -8,12 +8,15 @@ param(
     [int]$SmokeFrames = 0,
     [int]$Landmark = -1,
     [ValidateSet('d3d12', 'vulkan')][string]$Driver = '',
-    [switch]$RemasteredScenery
+    [switch]$RemasteredScenery,
+    [switch]$SafeGraphics
 )
 . "$PSScriptRoot/common.ps1"
 if (-not $Driver) { $Driver = $DefaultRenderingDriver }
+$oldSafeGraphics = $env:OPENBIOSHOCK_SAFE_GRAPHICS
 Push-Location $RepoRoot
 try {
+    if ($SafeGraphics) { $env:OPENBIOSHOCK_SAFE_GRAPHICS = '1' }
     Assert-Toolchain
     if (-not $SkipBuild) {
         Invoke-Checked dotnet @('build', 'game/DeepSea.Game.csproj', '-c', 'Debug')
@@ -36,4 +39,7 @@ try {
     $godotArgs = @(Get-GodotPlayerArgs $Driver) + $userArgs
     & $GodotConsole @godotArgs
     if ($null -ne $LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "Godot exited with code $LASTEXITCODE" }
-} finally { Pop-Location }
+} finally {
+    $env:OPENBIOSHOCK_SAFE_GRAPHICS = $oldSafeGraphics
+    Pop-Location
+}
