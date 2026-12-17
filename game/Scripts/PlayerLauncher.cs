@@ -104,7 +104,13 @@ public partial class PlayerLauncher : CenterContainer
 
     public override void _Ready()
     {
-        if (!_smoke) ClassicUiPreferences.Load();
+        if (!_smoke)
+        {
+            ClassicUiPreferences.Load();
+            // The gameplay mixer may have left a scene fade on the shared bus.
+            AudioServer.SetBusVolumeDb(0,0f);
+            AudioServer.SetBusMute(0,false);
+        }
         using var settings = new ConfigFile();
         if (!_smoke && Godot.FileAccess.FileExists(SettingsPath)) settings.Load(SettingsPath);
         _original = _smoke ? "" : ResolveFolder(settings, "original", () => MobileGameStorage.DefaultRoot(GamePaths.FindOriginalRoot()));

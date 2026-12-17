@@ -129,6 +129,8 @@ public partial class DeepSeaApp : Node3D
     private float _toastTimer;
     private float _projectorFovBlend;
     private Label _wheelLabel = null!;
+    private PanelContainer _wheelPanel = null!;
+    private static bool _returnToLauncher;
 
     public override void _ExitTree()
     {
@@ -165,10 +167,12 @@ public partial class DeepSeaApp : Node3D
             string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE")))
             System.Environment.SetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE", "mobile-preview");
         GD.Print($"[OpenBS renderer] method={renderer} driver={RenderingServer.GetCurrentRenderingDriverName()} platform={OS.GetName()} safeGraphics={System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_SAFE_GRAPHICS") == "1"}");
-        if (args.Length == 0) ClassicUiPreferences.Load();
-        if (args.Length == 0 || args.SequenceEqual(new[] { "--launcher-smoke" }))
+        bool returningToLauncher = _returnToLauncher;
+        _returnToLauncher = false;
+        if (args.Length == 0 || returningToLauncher) ClassicUiPreferences.Load();
+        if (returningToLauncher || args.Length == 0 || args.SequenceEqual(new[] { "--launcher-smoke" }))
         {
-            PlayerLauncher.Open(this, InitializeGame, smoke: args.Length != 0);
+            PlayerLauncher.Open(this, InitializeGame, smoke: !returningToLauncher && args.Length != 0);
             return;
         }
         if (!args.Any(a => a is "--capture-preset" or "--read-camera" or "--write-camera"))
@@ -1113,17 +1117,20 @@ public partial class DeepSeaApp : Node3D
             HorizontalAlignment = HorizontalAlignment.Center,
             MouseFilter = Control.MouseFilterEnum.Ignore
         };
-        _wheelLabel = new Label
+        _wheelPanel = new PanelContainer
         {
-            // Upper left, clear of the centred interaction prompt and the health/EVE bars at the bottom left.
-            AnchorLeft = 0f, AnchorRight = 0f, AnchorTop = 0.2f, AnchorBottom = 0.2f,
-            OffsetLeft = 40, OffsetRight = 340, OffsetTop = 0, OffsetBottom = 180,
+            Name = "ClassicSelectionPanel",
+            AnchorLeft = 0f, AnchorRight = 0f, AnchorTop = 0.26f, AnchorBottom = 0.26f,
+            OffsetLeft = 24, OffsetRight = 334, OffsetTop = 0, OffsetBottom = 180,
             Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore
         };
+        _wheelPanel.AddThemeStyleboxOverride("panel",ClassicMenuStyle.Frame("10272ce8"));
+        _uiLayer.AddChild(_wheelPanel);
+        _wheelLabel = new Label { MouseFilter = Control.MouseFilterEnum.Ignore };
         _wheelLabel.AddThemeFontSizeOverride("font_size", 18);
         _wheelLabel.AddThemeColorOverride("font_color", new Color(0.95f, 0.85f, 0.55f));
         _wheelLabel.AddThemeColorOverride("font_shadow_color", new Color(0f, 0f, 0f, 0.9f));
-        _uiLayer.AddChild(_wheelLabel);
+        _wheelPanel.AddChild(_wheelLabel);
 
         _toastLabel.AddThemeFontSizeOverride("font_size", 16);
         _toastLabel.AddThemeColorOverride("font_color", new Color(0.55f, 0.95f, 0.88f));
@@ -1197,6 +1204,7 @@ public partial class DeepSeaApp : Node3D
     {
         _gameplayHudVisible = visible;
         _gameplayHud.SetGameplayVisible(visible);
+        if (!visible && _wheelPanel is not null) _wheelPanel.Hide();
         _crosshair.Visible = visible;
         UpdatePromptLabelVisibility();
         _trainingLabel.Visible = visible;
@@ -1293,8 +1301,8 @@ public partial class DeepSeaApp : Node3D
     /// <summary>Hold Shift (original LaunchPCWeaponSelection) to list weapon and plasmid slots with the active ones marked.</summary>
     private void UpdateSelectionWheel()
     {
-        bool show = Input.IsKeyPressed(Key.Shift) && Input.MouseMode == Input.MouseModeEnum.Captured && !_debugMenu.Visible;
-        if (show != _wheelLabel.Visible) _wheelLabel.Visible = show;
+        bool show = _gameplayHudVisible && Input.IsKeyPressed(Key.Shift) && Input.MouseMode == Input.MouseModeEnum.Captured && !_debugMenu.Visible;
+        if (show != _wheelPanel.Visible) _wheelPanel.Visible = show;
         if (!show) return;
         var sb = new System.Text.StringBuilder("WEAPONS\n");
         foreach (var w in _playerState.OwnedWeapons)
@@ -2263,7 +2271,8 @@ public partial class DeepSeaApp : Node3D
         {
             if (_audio is not null) await _audio.StopPlaybackAsync();
             await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);
-            if (tree.ReloadCurrentScene()!=Error.Ok) tree.Quit(1);
+            _returnToLauncher=true;
+            if (tree.ReloadCurrentScene()!=Error.Ok) { _returnToLauncher=false; tree.Quit(1); }
         }
         catch(Exception ex)
         {

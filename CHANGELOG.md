@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.0-alpha
+- Separate installation setup and classic-style main menu with New Game, Continue, Load Game, Options, Credits and Exit.
+- Validate saved map and mod compatibility, start new campaigns at Lighthouse, expose current quicksave and backup separately.
+- Procedural menu animation and experimental local FSB menu-music discovery; no bundled retail media.
+- Restyle pause/HUD/selection panel; add return-to-menu, volume and subtitle preferences.
+- Add 17 synthetic checks; full visual fidelity, difficulty parity, save slots, controller gameplay and desktop build validation remain pending.
+
 ## 1.7.0-alpha
 - Desktop-first stability pass: compact index overflow checks, bounded package metadata and chunk reads, retired map staging and audio cache generation guards.
 - Validate NPC coordinates and script dependencies/timing; serialize quicksave access.

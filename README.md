@@ -2,7 +2,11 @@
 
 An independent open-source BioShock (2007) engine project, maintained by [roxas458](https://github.com/roxas458), based on the GPL-3.0-only [Deep Sea Runtime](https://github.com/FrostySL/deep-sea-runtime).
 
-**1.7.0-alpha — Desktop Runtime Stability & Engine Audit.** This is an experimental engine, not a complete recreation of the campaign.
+**1.8.0-alpha — Classic Main Menu & Interface Foundation.** This is an experimental engine, not a complete recreation of the campaign.
+
+## Classic interface
+
+The 1.8.0 source separates initial installation setup from a classic-inspired main menu, starts New Game at Lighthouse, exposes validated OpenBS saves, adds pause-menu options and return-to-menu, and introduces persistent volume/subtitle settings. This is an initial reconstruction, not exact 2007 visual or functional parity. See [implementation and validation checklist](docs/CLASSIC_INTERFACE_1_8_0.md). No new build dispatched.
 
 ## Desktop development
 

@@ -293,3 +293,7 @@ Manual iOS export hardening, IPA validation, optional shader baking, diagnostics
 ## 1.7.0-alpha — 2026-12-17
 
 Desktop-first audit: bounded package reads, staging lifetime, script/NPC guards, save synchronization, conservative renderer opt-in, campaign metrics and synthetic regression checks. Upstream attribution retained. No automatic builds.
+
+## 1.8.0-alpha — 2026-12-17
+
+Classic interface foundation: independent menu styles/animation, setup and main menu separation, validated startup save, pause return, persistent audio/subtitles, HUD layout, optional local menu audio and synthetic checks. Original attribution retained. No retail assets or automatic builds.

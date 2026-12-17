@@ -105,7 +105,7 @@ public partial class PauseMenu : CanvasLayer
         _resume.GrabFocus();
     }
 
-    public override void _Input(InputEvent input)
+    public override void _UnhandledInput(InputEvent input)
     {
         if (Visible && input.IsActionPressed("ui_cancel") && !input.IsEcho())
         {
