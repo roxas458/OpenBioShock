@@ -41,7 +41,11 @@ public sealed class ConfigIniArchive
 
     public ConfigIniArchive(string ibfPath)
     {
-        var bytes = File.ReadAllBytes(ibfPath);
+        const int maxArchiveBytes=128*1024*1024;
+        using var stream=File.OpenRead(ibfPath);
+        if(stream.Length>maxArchiveBytes)throw new InvalidDataException("INI archive exceeds size budget.");
+        var bytes=new byte[(int)stream.Length];
+        stream.ReadExactly(bytes);
         int pos = 0;
         while (pos < bytes.Length - 6)
         {
@@ -54,7 +58,7 @@ public sealed class ConfigIniArchive
             pos += charCount * 2;
             int dataLen = BitConverter.ToInt32(bytes, pos);
             pos += 4;
-            if (dataLen < 0 || pos + dataLen > bytes.Length)
+            if (dataLen < 0 || dataLen > bytes.Length-pos)
                 break;
 
             string text = Encoding.UTF8.GetString(bytes, pos, dataLen);

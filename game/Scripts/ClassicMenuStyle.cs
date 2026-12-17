@@ -19,6 +19,17 @@ internal static class ClassicMenuStyle
         };
     }
 
+    internal static void LinkFocus(VBoxContainer parent)
+    {
+        var buttons=parent.GetChildren().OfType<Button>().Where(b=>!b.Disabled && b.Visible).ToArray();
+        for(int i=0;i<buttons.Length;i++)
+        {
+            var b=buttons[i];
+            b.FocusNeighborTop=b.GetPathTo(buttons[(i+buttons.Length-1)%buttons.Length]);
+            b.FocusNeighborBottom=b.GetPathTo(buttons[(i+1)%buttons.Length]);
+        }
+    }
+
     internal static Button Action(string name, string text)
     {
         var button = new Button { Name = name, Text = text, CustomMinimumSize = new Vector2(300,44),
@@ -32,6 +43,9 @@ internal static class ClassicMenuStyle
         button.AddThemeColorOverride("font_hover_color", Colors.White);
         button.AddThemeColorOverride("font_focus_color", Colors.White);
         button.AddThemeFontSizeOverride("font_size", 22);
+        if(ClassicLocalAssets.Font is { } font) button.AddThemeFontOverride("font",font);
+        button.Text=ClassicLocalAssets.Text(name,text);
+        if(ClassicLocalAssets.Icon(name) is { } icon) button.Icon=icon;
         return button;
     }
 }

@@ -123,6 +123,7 @@ public partial class PauseMenu : CanvasLayer
         var back=ClassicMenuStyle.Action("Back","Back");
         _slots.AddChild(back);
         back.Pressed+=CloseSlots;
+        ClassicMenuStyle.LinkFocus(_slots);
         foreach(Node child in _slots.GetChildren())
             if(child is Button { Disabled:false } button){button.GrabFocus();break;}
     }
@@ -152,6 +153,7 @@ public partial class PauseMenu : CanvasLayer
         GetTree().Paused = true;
         Input.MouseMode = Input.MouseModeEnum.Visible;
         Visible = true;
+        ClassicMenuStyle.LinkFocus(_actions);
         _resume.GrabFocus();
     }
 

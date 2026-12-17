@@ -58,6 +58,8 @@ public partial class PlayerLauncher : CenterContainer
     private Label _menuStatus = null!;
     private bool _starting;
     private ClassicMenuMusic? _menuMusic;
+    private ClassicMenuBackdrop? _backdrop;
+    private string? _boundRoot;
     private static string SaveDirectory => ProjectSettings.GlobalizePath("user://saves");
     private ModCatalog? _catalog;
     private readonly CheckButton _allowScripts = new() { Text = "Run trusted Lua scripts this session (experimental)" };
@@ -517,6 +519,7 @@ public partial class PlayerLauncher : CenterContainer
 
     private void FocusFirst()
     {
+        ClassicMenuStyle.LinkFocus(_menuActions);
         foreach (Node child in _menuActions.GetChildren())
             if (child is Button { Disabled: false } button) { button.GrabFocus(); break; }
     }
@@ -542,7 +545,10 @@ public partial class PlayerLauncher : CenterContainer
             CustomMaximumSize=new Vector2(340,-1), Modulate=Brass };
         column.AddChild(_menuStatus);
         if (!MobileRenderingPolicy.MobilePlatform(OS.GetName()))
-            layout.AddChild(new ClassicMenuBackdrop { Name="UnderwaterBackdrop" });
+        {
+            _backdrop=new ClassicMenuBackdrop { Name="UnderwaterBackdrop" };
+            layout.AddChild(_backdrop);
+        }
         if (!_smoke && !MobileRenderingPolicy.MobilePlatform(OS.GetName()))
         {
             _menuMusic=new ClassicMenuMusic();
@@ -578,6 +584,12 @@ public partial class PlayerLauncher : CenterContainer
         SaveSelection();
         _setupPanel.Hide();
         _mainPanel.Show();
+        if(_boundRoot!=_original)
+        {
+            ClassicLocalAssets.Load(_original);
+            _boundRoot=_original;
+        }
+        _backdrop?.RefreshMedia();
         _menuMusic?.Start(_original);
         PopulateMain();
         FocusFirst();
@@ -586,6 +598,7 @@ public partial class PlayerLauncher : CenterContainer
     private void ShowSetup()
     {
         _menuMusic?.Stop();
+        _backdrop?.StopMedia();
         _mainPanel.Hide();
         _setupPanel.Show();
         _graphics.GrabFocus();
@@ -657,6 +670,7 @@ public partial class PlayerLauncher : CenterContainer
         SaveSelection();
         ApplySettings();
         _menuMusic?.Stop();
+        _backdrop?.StopMedia();
         Hide();
         MobilePreviewLog.Write("launcher_play");
         _start(_original, _useOverlay.ButtonPressed ? _overlay : null, _useScenery.ButtonPressed, SelectedMods(), save);

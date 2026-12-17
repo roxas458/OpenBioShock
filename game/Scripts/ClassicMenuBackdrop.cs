@@ -7,6 +7,7 @@ public partial class ClassicMenuBackdrop : Control
 {
     private double _time;
     private double _accum;
+    private VideoStreamPlayer? _movie;
 
     public override void _Ready()
     {
@@ -14,9 +15,31 @@ public partial class ClassicMenuBackdrop : Control
         CustomMinimumSize = new Vector2(390,500);
     }
 
+    internal void RefreshMedia()
+    {
+        if(_movie is not null)
+        {
+            _movie.Stop();
+            RemoveChild(_movie);
+            _movie.QueueFree();
+            _movie=null;
+        }
+        if(ClassicLocalAssets.Movie is string path)
+        {
+            _movie=new VideoStreamPlayer { Stream=new VideoStreamTheora { File=path },Expand=true,Loop=true,
+                VolumeDb=-80f,MouseFilter=MouseFilterEnum.Ignore };
+            AddChild(_movie);
+            _movie.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            if(IsVisibleInTree())_movie.Play();
+        }
+        QueueRedraw();
+    }
+
+    internal void StopMedia()=>_movie?.Stop();
+
     public override void _Process(double delta)
     {
-        if (!IsVisibleInTree()) return;
+        if (!IsVisibleInTree() || _movie is not null || ClassicLocalAssets.Background is not null) return;
         _time += Math.Clamp(delta,0,0.1);
         _accum += delta;
         if (_accum < 1.0/24.0) return;
@@ -27,6 +50,11 @@ public partial class ClassicMenuBackdrop : Control
     public override void _Draw()
     {
         float w=Size.X, h=Size.Y;
+        if(ClassicLocalAssets.Background is { } texture)
+        {
+            DrawTextureRect(texture,new Rect2(Vector2.Zero,Size),false);
+            return;
+        }
         DrawRect(new Rect2(Vector2.Zero,Size),new Color("102c33"));
         for(int i=0;i<18;i++)
         {

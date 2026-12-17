@@ -226,6 +226,7 @@ internal static class Program
         DesktopAuditTests.Run(Check);
         ClassicMenuTests.Run(Check);
         ClassicSlotTests.Run(Check);
+        ClassicAssetTests.Run(Check);
         EngineAuditTests.Run(Check);
         ModCatalogTests.Run(Check);
         AdvancedModTests.Run(Check);
