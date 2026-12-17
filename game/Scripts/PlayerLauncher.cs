@@ -59,7 +59,6 @@ public partial class PlayerLauncher : CenterContainer
     private bool _starting;
     private ClassicMenuMusic? _menuMusic;
     private ClassicMenuBackdrop? _backdrop;
-    private string? _boundRoot;
     private static string SaveDirectory => ProjectSettings.GlobalizePath("user://saves");
     private ModCatalog? _catalog;
     private readonly CheckButton _allowScripts = new() { Text = "Run trusted Lua scripts this session (experimental)" };
@@ -139,7 +138,7 @@ public partial class PlayerLauncher : CenterContainer
         }
         else panel.AddChild(column);
         AddHeading(column, "Setup & Options", 32);
-        column.AddChild(new Label { Text = "OpenBioShock 1.8.0 Alpha", Modulate = Brass });
+        column.AddChild(new Label { Text = "OpenBioShock 1.8.1 Alpha", Modulate = Brass });
         var browseOriginal = AddFolder(column, "BioShock (2007) PC installation", false, _originalFolder, _originalStatus);
         if (MobileRenderingPolicy.MobilePlatform(OS.GetName()) && !_smoke)
             AddMobileImport(column);
@@ -584,11 +583,7 @@ public partial class PlayerLauncher : CenterContainer
         SaveSelection();
         _setupPanel.Hide();
         _mainPanel.Show();
-        if(_boundRoot!=_original)
-        {
-            ClassicLocalAssets.Load(_original);
-            _boundRoot=_original;
-        }
+        ClassicLocalAssets.Load(_original);
         _backdrop?.RefreshMedia();
         _menuMusic?.Start(_original);
         PopulateMain();

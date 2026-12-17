@@ -19,7 +19,6 @@ namespace DeepSea.Game;
 public partial class DeepSeaApp : Node3D
 {
     private static string SaveDirectory => ProjectSettings.GlobalizePath("user://saves");
-    private static string QuickSavePath => ClassicSaveSlots.FilePath(SaveDirectory,0);
 
     private ModPlan? _modPlan;
     private string _originalRoot = "";
@@ -1167,7 +1166,7 @@ public partial class DeepSeaApp : Node3D
         };
         _uiLayer.AddChild(_debugMenu);
 
-        _pauseMenu = new PauseMenu { Name = "PauseMenu" };
+        _pauseMenu = new PauseMenu { Name = "PauseMenu", InventorySource=()=>_playerState };
         _pauseMenu.QuitRequested += OnWindowCloseRequested;
         _pauseMenu.SaveRequested += SaveSlot;
         _pauseMenu.LoadRequested += LoadSlot;

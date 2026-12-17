@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.1-alpha
+- Three manual save slots, backup recovery, confirmation and latest compatible continue selection.
+- Read-only inventory overview and menu focus wrapping.
+- Optional local-only UI font, PNG, OGV and LBF bindings with bounded file reads; UI schema discovery.
+- Add 16 synthetic checks. Retail visual/difficulty parity and Windows/Linux manual builds pending.
+
 ## 1.8.0-alpha
 - Separate installation setup and classic-style main menu with New Game, Continue, Load Game, Options, Credits and Exit.
 - Validate saved map and mod compatibility, start new campaigns at Lighthouse, expose current quicksave and backup separately.

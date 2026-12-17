@@ -297,3 +297,7 @@ Desktop-first audit: bounded package reads, staging lifetime, script/NPC guards,
 ## 1.8.0-alpha — 2026-12-17
 
 Classic interface foundation: independent menu styles/animation, setup and main menu separation, validated startup save, pause return, persistent audio/subtitles, HUD layout, optional local menu audio and synthetic checks. Original attribution retained. No retail assets or automatic builds.
+
+## 1.8.1-alpha — 2026-12-17
+
+Bounded local classic UI asset/locale bindings, original config schema discovery, manual save slots, read-only inventory and focus navigation. No retail assets added. No automatic builds.

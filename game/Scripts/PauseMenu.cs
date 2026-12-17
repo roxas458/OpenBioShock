@@ -16,6 +16,9 @@ public partial class PauseMenu : CanvasLayer
     private Button? _slotOrigin;
     private ConfirmationDialog _overwrite = null!;
     private int _pendingSlot;
+    private VBoxContainer _inventory = null!;
+    private Button _inventoryButton = null!;
+    public Func<PlayerState?>? InventorySource {get;set;}
 
     public event Action? QuitRequested;
     public event Action<int>? SaveRequested;
@@ -67,6 +70,9 @@ public partial class PauseMenu : CanvasLayer
         var load = ClassicMenuStyle.Action("Load","Load Game");
         actions.AddChild(load);
         load.Pressed += () => ShowSlots(false,load);
+        _inventoryButton=ClassicMenuStyle.Action("Inventory","Inventory");
+        actions.AddChild(_inventoryButton);
+        _inventoryButton.Pressed+=ShowInventory;
         _optionsButton=ClassicMenuStyle.Action("Options","Options");
         actions.AddChild(_optionsButton);
         _optionsButton.Pressed+=ShowOptions;
@@ -90,6 +96,8 @@ public partial class PauseMenu : CanvasLayer
         _overwrite=new ConfirmationDialog { Title="Overwrite save",DialogText="Replace this save slot?" };
         AddChild(_overwrite);
         _overwrite.Confirmed+=()=>{Resume();SaveRequested?.Invoke(_pendingSlot);};
+        _inventory=new VBoxContainer {Visible=false,CustomMinimumSize=new Vector2(420,0)};
+        stack.AddChild(_inventory);
     }
 
     private void ShowSlots(bool writing,Button origin)
@@ -133,6 +141,36 @@ public partial class PauseMenu : CanvasLayer
         _slots.Hide(); _actions.Show(); _slotOrigin?.GrabFocus();
     }
 
+    private void ShowInventory()
+    {
+        if(InventorySource?.Invoke() is not PlayerState state)return;
+        _actions.Hide(); _inventory.Show();
+        foreach(Node child in _inventory.GetChildren()){_inventory.RemoveChild(child);child.QueueFree();}
+        var title=new Label {Text="INVENTORY",Modulate=ClassicMenuStyle.Gold};
+        title.AddThemeFontSizeOverride("font_size",28);
+        _inventory.AddChild(title);
+        var list=new ItemList {CustomMinimumSize=new Vector2(420,320),FocusMode=Control.FocusModeEnum.All};
+        _inventory.AddChild(list);
+        list.AddItem($"Health  {state.Health:F0} / {state.MaxHealth:F0}");
+        list.AddItem($"EVE  {state.Eve:F0} / {state.MaxEve:F0}");
+        list.AddItem($"Medkits  {state.MedKits}");
+        list.AddItem($"EVE hypos  {state.EveHypos}");
+        list.AddItem($"Money  {state.Dollars}");
+        list.AddItem($"ADAM  {state.Adam}");
+        list.AddItem($"Audio diaries  {state.AudioDiariesFound}");
+        foreach(var item in state.ItemCounts.OrderBy(x=>x.Key,StringComparer.OrdinalIgnoreCase).Take(256))
+            list.AddItem(DeepSea.Packages.LocalizationReader.MakeReadable(item.Key)+"  × "+item.Value);
+        var back=ClassicMenuStyle.Action("Back","Back");
+        _inventory.AddChild(back);
+        back.Pressed+=CloseInventory;
+        back.GrabFocus();
+    }
+
+    private void CloseInventory()
+    {
+        _inventory.Hide(); _actions.Show(); _inventoryButton.GrabFocus();
+    }
+
     private void ShowOptions()
     {
         _actions.Hide(); _options.Show();
@@ -148,7 +186,7 @@ public partial class PauseMenu : CanvasLayer
     public void Open()
     {
         if (Visible) return;
-        _options.Hide(); _slots.Hide(); _actions.Show();
+        _options.Hide(); _slots.Hide(); _inventory.Hide(); _actions.Show();
         _previousMouseMode = Input.MouseMode;
         GetTree().Paused = true;
         Input.MouseMode = Input.MouseModeEnum.Visible;
@@ -164,6 +202,7 @@ public partial class PauseMenu : CanvasLayer
             GetViewport().SetInputAsHandled();
             if (_options.Visible) CloseOptions();
             else if (_slots.Visible) CloseSlots();
+            else if (_inventory.Visible) CloseInventory();
             else Resume();
         }
     }

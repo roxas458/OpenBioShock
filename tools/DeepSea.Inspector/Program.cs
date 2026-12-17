@@ -49,6 +49,9 @@ internal static class Program
                     Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(level.Textures.Values.OrderBy(t => t.FullName, StringComparer.OrdinalIgnoreCase).Select(t => new { t.FullName, t.Width, t.Height, Format = t.Format.ToString(), t.ExportRef }), new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
                     return 0;
                 }
+            case "ui-audit":
+                return ClassicUiAudit.Run(originalRoot);
+
             case "campaign-audit":
                 return CampaignCompatibility.Run(originalRoot, args.Contains("--decode-textures"), args.Contains("--strict-scripts"));
 
@@ -352,7 +355,7 @@ internal static class Program
     private static void PrintHelp()
     {
         Console.WriteLine("Usage: OpenBioShock inspector <command> [map.bsm] [options]");
-        Console.WriteLine("Commands: mod-audit --mods-root PATH [--enabled id,id], list-textures [--map NAME], campaign-audit [--decode-textures] [--strict-scripts], list-maps, inspect, audit-geometry, test-maps, scan-actions, audit, diagnose, dump-shaders, inspect-phase2, test-phase2");
+        Console.WriteLine("Commands: mod-audit --mods-root PATH [--enabled id,id], list-textures [--map NAME], ui-audit, campaign-audit [--decode-textures] [--strict-scripts], list-maps, inspect, audit-geometry, test-maps, scan-actions, audit, diagnose, dump-shaders, inspect-phase2, test-phase2");
         Console.WriteLine("Options: --original-root <path>, --remastered-root <path>, --texture-mode original, --no-remastered-textures, --all, --details, --metadata-only");
     }
 

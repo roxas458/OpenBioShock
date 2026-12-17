@@ -8,6 +8,7 @@ public partial class ClassicMenuBackdrop : Control
     private double _time;
     private double _accum;
     private VideoStreamPlayer? _movie;
+    private double _movieGrace;
 
     public override void _Ready()
     {
@@ -24,6 +25,7 @@ public partial class ClassicMenuBackdrop : Control
             _movie.QueueFree();
             _movie=null;
         }
+        _movieGrace=0;
         if(ClassicLocalAssets.Movie is string path)
         {
             _movie=new VideoStreamPlayer { Stream=new VideoStreamTheora { File=path },Expand=true,Loop=true,
@@ -39,7 +41,15 @@ public partial class ClassicMenuBackdrop : Control
 
     public override void _Process(double delta)
     {
-        if (!IsVisibleInTree() || _movie is not null || ClassicLocalAssets.Background is not null) return;
+        if (!IsVisibleInTree()) return;
+        if(_movie is not null)
+        {
+            _movieGrace+=Math.Clamp(delta,0,0.1);
+            if(_movie.IsPlaying() || _movieGrace<2) return;
+            RemoveChild(_movie); _movie.QueueFree(); _movie=null;
+            QueueRedraw();
+        }
+        if(ClassicLocalAssets.Background is not null)return;
         _time += Math.Clamp(delta,0,0.1);
         _accum += delta;
         if (_accum < 1.0/24.0) return;

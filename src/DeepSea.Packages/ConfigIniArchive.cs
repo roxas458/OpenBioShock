@@ -87,6 +87,17 @@ public sealed class ConfigIniArchive
     public string? GetRawText(string fileName) =>
         _files.TryGetValue(fileName, out var txt) ? txt : null;
 
+    public IReadOnlyList<string> GetSectionNames(string fileName)
+    {
+        if(!_parsed.TryGetValue(fileName,out var sections))
+        {
+            if(!_files.TryGetValue(fileName,out var raw))return Array.Empty<string>();
+            sections=ParseIni(raw);
+            _parsed[fileName]=sections;
+        }
+        return sections.Keys.OrderBy(x=>x,StringComparer.OrdinalIgnoreCase).ToArray();
+    }
+
     public Dictionary<string, List<string>>? GetSection(string fileName, string sectionName)
     {
         if (!_parsed.TryGetValue(fileName, out var sections))
