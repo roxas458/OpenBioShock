@@ -2,6 +2,13 @@ name: OpenBS iOS ARM64 experimental preview
 on:
   workflow_dispatch:
     inputs:
+      macos_runner:
+        description: macOS build machine (Intel alternative to ARM64 host)
+        type: choice
+        default: macos-26-intel
+        options:
+          - macos-26-intel
+          - macos-26
       bake_shaders:
         description: Attempt optional Metal shader baking (experimental)
         type: boolean
@@ -9,8 +16,30 @@ on:
 permissions:
   contents: read
 jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          global-json-file: global.json
+      - name: Source and packaging checks
+        run: |
+          python3 scripts/verify_upstream.py
+          python3 scripts/check-mobile-readiness.py
+          python3 scripts/test-ios-package.py
+          bash -n scripts/export-ios-project.sh
+          bash -n scripts/package-ios-unsigned.sh
+      - name: Compile desktop target and run pure tests
+        run: |
+          dotnet build OpenBioShock.sln -c Release
+          dotnet run --project tests/DeepSea.Tests/DeepSea.Tests.csproj -c Release --no-build
   package:
-    runs-on: macos-26
+    needs: validate
+    runs-on: ${{ inputs.macos_runner }}
     timeout-minutes: 90
     env:
       OPENBS_APPLE_TEAM_ID: ${{ vars.OPENBS_APPLE_TEAM_ID }}
@@ -27,18 +56,11 @@ jobs:
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
           dotnet --info
-          python3 scripts/verify_upstream.py
-          python3 scripts/check-mobile-readiness.py
-          python3 scripts/test-ios-package.py
-          bash -n scripts/export-ios-project.sh scripts/package-ios-unsigned.sh
+          uname -m
       - name: Restore iOS workload
         run: |
           dotnet workload install ios
           dotnet workload list
-      - name: Compile desktop target and run pure tests
-        run: |
-          dotnet build OpenBioShock.sln -c Release
-          dotnet run --project tests/DeepSea.Tests/DeepSea.Tests.csproj -c Release --no-build
       - name: Bootstrap pinned Godot iOS toolchain
         run: python3 scripts/bootstrap-ios.py
       - name: Export Xcode and build unsigned device package
