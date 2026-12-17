@@ -56,17 +56,20 @@ public struct UnrealReader
     public int ReadCompactIndex()
     {
         byte first = ReadByte();
-        int value = first & 0x3F;
+        long value = first & 0x3F;
         bool more = (first & 0x40) != 0;
         int shift = 6;
         for (int i = 0; i < 4 && more; i++)
         {
             byte next = ReadByte();
-            value |= (next & 0x7F) << shift;
+            value |= (long)(next & 0x7F) << shift;
             more = (next & 0x80) != 0;
             shift += 7;
         }
-        return (first & 0x80) != 0 ? -value : value;
+        long signed = (first & 0x80) != 0 ? -value : value;
+        if (more || signed < int.MinValue || signed > int.MaxValue)
+            throw new InvalidDataException("CompactIndex exceeds signed range or has excess continuation.");
+        return (int)signed;
     }
 
     /// <summary>BioShock UTF-16LE FString (positive CompactIndex = UTF-16 code units incl. NUL).</summary>

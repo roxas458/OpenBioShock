@@ -6,13 +6,15 @@ namespace DeepSea.Core;
 public static class QuickSaveStore
 {
     private const long MaxBytes = 64L * 1024 * 1024;
+    private static readonly object SaveGate = new();
     private static readonly QuickSaveJsonContext Context = new(new JsonSerializerOptions { WriteIndented = true });
 
     public static bool IsValid(PlayerSaveState? save) =>
         save is not null && !string.IsNullOrWhiteSpace(save.MapName) &&
         save.MapName.EndsWith(".bsm", StringComparison.OrdinalIgnoreCase) &&
         save.MapName.Length <= 255 && !save.MapName.Any(char.IsControl) &&
-        save.MapName.IndexOfAny(['/', '\\', ':']) < 0 &&
+        save.MapName.IndexOfAny(['/', '\\', ':', '<', '>', '"', '|', '?', '*']) < 0 &&
+        save.MapName == save.MapName.Trim() && save.MapName.Length > 4 &&
         float.IsFinite(save.PosX) && float.IsFinite(save.PosY) && float.IsFinite(save.PosZ) &&
         float.IsFinite(save.Yaw) && float.IsFinite(save.Pitch) &&
         float.IsFinite(save.Health) && float.IsFinite(save.Eve) &&
@@ -39,15 +41,23 @@ public static class QuickSaveStore
 
     public static PlayerSaveState? Read(string path, out bool recovered)
     {
-        recovered = false;
-        var save = ReadValid(path);
-        if (save is not null) return save;
-        save = ReadValid(path + ".bak");
-        recovered = save is not null;
-        return save;
+        lock (SaveGate)
+        {
+            recovered = false;
+            var save = ReadValid(path);
+            if (save is not null) return save;
+            save = ReadValid(path + ".bak");
+            recovered = save is not null;
+            return save;
+        }
     }
 
     public static void Write(string path, PlayerSaveState save)
+    {
+        lock (SaveGate) WriteLocked(path, save);
+    }
+
+    private static void WriteLocked(string path, PlayerSaveState save)
     {
         if (!IsValid(save)) throw new InvalidDataException("Invalid quicksave state.");
         path = Path.GetFullPath(path);

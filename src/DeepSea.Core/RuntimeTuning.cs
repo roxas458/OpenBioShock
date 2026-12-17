@@ -18,11 +18,12 @@ public readonly record struct RenderBudget(int ShadowedLights, int ReflectionSte
     public bool VolumetricFog => !VeryLow && !LimitedRenderer;
     public bool Bloom => !VeryLow;
     public static RenderBudget Current => ForBackend(Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE"),
-        Environment.GetEnvironmentVariable("OPENBIOSHOCK_ACTIVE_RENDERER"));
-    public static RenderBudget ForBackend(string? profile, string? renderer)
+        Environment.GetEnvironmentVariable("OPENBIOSHOCK_ACTIVE_RENDERER"),
+        Environment.GetEnvironmentVariable("OPENBIOSHOCK_SAFE_GRAPHICS") == "1");
+    public static RenderBudget ForBackend(string? profile, string? renderer, bool safeGraphics = false)
     {
         var budget = FromName(profile);
-        return MobileRenderingPolicy.LimitedBackend(renderer) ? budget with
+        return (safeGraphics || MobileRenderingPolicy.LimitedBackend(renderer)) ? budget with
         {
             AmbientOcclusion = false, ScreenIndirect = false, Reflections = false, GlobalIllumination = false,
             ShadowedLights = Math.Min(budget.ShadowedLights, 4), LimitedRenderer = true

@@ -4,11 +4,13 @@ namespace DeepSea.Core;
 public sealed class StreamingPreparation<T> where T : class
 {
     private Task<T>? _task;
-    public bool Busy => _task is not null;
+    private Task? _retired;
+    public bool Busy => _task is not null || _retired is { IsCompleted: false };
     public bool Ready => _task?.IsCompleted == true;
     public bool TryStart(Func<T> prepare)
     {
         if (Busy) return false;
+        _retired = null;
         _task = Task.Run(prepare);
         return true;
     }
@@ -23,9 +25,10 @@ public sealed class StreamingPreparation<T> where T : class
     {
         if (_task is not { } task) return;
         _task = null;
-        // Observe faults even when the owner leaves the scene. The worker has no scene references.
-        _ = task.ContinueWith(t => { _ = t.Exception; }, CancellationToken.None,
-            TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+        // Do not overlap a retired heavy worker with the next preparation.
+        // Observe exceptions and keep only its completion task, not the result.
+        _retired = task.ContinueWith(t => { if (t.IsFaulted) _ = t.Exception; }, CancellationToken.None,
+            TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
     }
 }
 

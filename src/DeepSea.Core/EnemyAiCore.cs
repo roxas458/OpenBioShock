@@ -161,8 +161,8 @@ public sealed class EnemyAiUnit
     {
         Id = id;
         Archetype = archetype;
-        Position = startPos;
-        YawRadians = startYaw;
+        Position = FinitePosition(startPos) ? startPos : Vector3.Zero;
+        YawRadians = float.IsFinite(startYaw) ? startYaw : 0f;
         _rng = new Random(seed);
 
         switch (archetype)
@@ -231,6 +231,7 @@ public sealed class EnemyAiUnit
 
     public void SetScriptedMoveGoal(Vector3 destination, bool shouldRun, bool shouldBeAggressive, string? goalName = null)
     {
+        if (!FinitePosition(destination)) return;
         _scriptedGoal = new ScriptedMoveGoal(destination, shouldRun, shouldBeAggressive, goalName);
         ResetNavigation();
     }
@@ -250,10 +251,14 @@ public sealed class EnemyAiUnit
         return new RootMotionInstance(Position, YawRadians, track, sequence.AnimationRate, sequence.Loop, sequence.HoldFinalPose);
     }
 
+    private static bool FinitePosition(Vector3 position) =>
+        float.IsFinite(position.X) && float.IsFinite(position.Y) && float.IsFinite(position.Z);
+
     public void Teleport(Vector3 position, float? yawRadians = null)
     {
+        if (!FinitePosition(position)) return;
         Position = position;
-        if (yawRadians is float yaw) YawRadians = yaw;
+        if (yawRadians is float yaw && float.IsFinite(yaw)) YawRadians = yaw;
         ResetNavigation();
     }
 

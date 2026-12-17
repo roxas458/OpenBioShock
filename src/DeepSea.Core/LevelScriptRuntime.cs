@@ -627,7 +627,7 @@ public sealed partial class LevelScriptRuntime
     }
 
     private void Schedule(double delay, int scriptRef, Guid token) =>
-        _timers.Enqueue((scriptRef, token), (Math.Min(double.MaxValue, TimeSeconds + delay), ++_serial));
+        _timers.Enqueue((scriptRef, token), (ScriptRuntimeGuards.DueTime(TimeSeconds, delay), ++_serial));
 
     private bool MatchesFilter(int filterRef, string senderLabel, IReadOnlyDictionary<string, object?> fields)
     {
@@ -1079,16 +1079,8 @@ public sealed partial class LevelScriptRuntime
         }
     }
 
-    private bool CanWaitFor(int parent, int child)
-    {
-        int? next = child;
-        while (next is int target)
-        {
-            if (target == parent) return false;
-            next = _active.GetValueOrDefault(target)?.WaitingOnScript;
-        }
-        return true;
-    }
+    private bool CanWaitFor(int parent, int child) =>
+        ScriptRuntimeGuards.CanWaitFor(parent, child, target => _active.GetValueOrDefault(target)?.WaitingOnScript);
 
     private int? ResolveScript(IReadOnlyDictionary<string, object?> args, params string[] keys)
     {

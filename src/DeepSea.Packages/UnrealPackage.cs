@@ -34,6 +34,9 @@ public sealed class UnrealPackage
     public const uint Magic = 0x9E2A83C1;
     public const uint FlagCompressed = 0x00020000;
     internal const int ChunkSize = 32768;
+    internal const int MaxTableEntries = 1_000_000;
+    internal const int MaxTableReadBytes = 128 * 1024 * 1024;
+    internal const int MaxCompressedChunkBytes = 1024 * 1024;
 
     private readonly PackageByteSource _source;
     public bool UsesFileBackedStorage => _source.IsFileBacked;
@@ -95,12 +98,19 @@ public sealed class UnrealPackage
         {
             if (_virtualStart > _source.Length - 4) throw new InvalidDataException("Missing chunk table.");
             int chunkCount = BinaryPrimitives.ReadInt32LittleEndian(_source.Read(_virtualStart, 4));
-            if (chunkCount <= 0 || chunkCount > (_source.Length - _virtualStart - 4) / 4)
+            if (chunkCount <= 0 || chunkCount > (_source.Length - _virtualStart - 4) / 4 ||
+                (long)_virtualStart + (long)(chunkCount - 1) * ChunkSize + 1 > int.MaxValue)
                 throw new InvalidDataException($"Invalid compressed chunk table ({chunkCount}) in {FilePath}");
             _chunkOffsets = new int[chunkCount];
             byte[] offsets = _source.Read(_virtualStart + 4, checked(chunkCount * 4));
+            int directoryEnd = _virtualStart + 4 + offsets.Length;
             for (int i = 0; i < chunkCount; i++)
-                _chunkOffsets[i] = BinaryPrimitives.ReadInt32LittleEndian(offsets.AsSpan(i * 4, 4));
+            {
+                int offset = BinaryPrimitives.ReadInt32LittleEndian(offsets.AsSpan(i * 4, 4));
+                if (offset < directoryEnd || offset > _source.Length - 4)
+                    throw new InvalidDataException("Invalid compressed chunk directory entry.");
+                _chunkOffsets[i] = offset;
+            }
             var lastChunk = GetDecompressedChunk(chunkCount - 1);
             long virtualLimit = (long)_virtualStart + (long)(chunkCount - 1) * ChunkSize + lastChunk.Length;
             if (virtualLimit > int.MaxValue) throw new InvalidDataException("Package virtual size exceeds reader limit.");
@@ -121,7 +131,7 @@ public sealed class UnrealPackage
 
         // Read Name, Import, Export tables from the virtual stream
         var names = new List<string>(nameCount);
-        var nameBytes = ReadVirtual(nameOffset, Math.Max(0, importOffset - nameOffset));
+        var nameBytes = ReadVirtual(nameOffset, TableReadLength(nameCount, Math.Max(0, importOffset - nameOffset), 8205));
         var nr = new UnrealReader(nameBytes);
         for (int i = 0; i < nameCount; i++)
         {
@@ -135,7 +145,7 @@ public sealed class UnrealPackage
         Names = names;
 
         var imports = new List<ImportEntry>(importCount);
-        var importBytes = ReadVirtual(importOffset, Math.Max(0, exportOffset - importOffset));
+        var importBytes = ReadVirtual(importOffset, TableReadLength(importCount, Math.Max(0, exportOffset - importOffset), 31));
         var ir = new UnrealReader(importBytes);
         for (int i = 0; i < importCount; i++)
         {
@@ -149,7 +159,7 @@ public sealed class UnrealPackage
 
         var exports = new List<ExportEntry>(exportCount);
         // Export table extends from exportOffset to end of table; read a generous slice up to _virtualLimit
-        int exportMaxLen = (int)Math.Min(_virtualLimit - exportOffset, Math.Max(65536L, (long)exportCount * 64));
+        int exportMaxLen = TableReadLength(exportCount, _virtualLimit - exportOffset, 64);
         var exportBytes = ReadVirtual(exportOffset, exportMaxLen);
         var er = new UnrealReader(exportBytes);
         for (int i = 0; i < exportCount; i++)
@@ -173,9 +183,16 @@ public sealed class UnrealPackage
 
     internal static void ValidateTable(int count, int offset, int minimumEntrySize, int limit)
     {
-        if (count < 0 || offset < 0 || offset > limit || minimumEntrySize <= 0 ||
+        if (count < 0 || count > MaxTableEntries || offset < 0 || offset > limit || minimumEntrySize <= 0 ||
             (long)count * minimumEntrySize > limit - offset)
             throw new InvalidDataException("Invalid package table bounds.");
+    }
+
+    internal static int TableReadLength(int count, int available, int maxEncodedEntryBytes)
+    {
+        if (count < 0 || count > MaxTableEntries || available < 0 || maxEncodedEntryBytes <= 0)
+            throw new InvalidDataException("Invalid table read budget.");
+        return (int)Math.Min(available, Math.Min(MaxTableReadBytes, (long)count * maxEncodedEntryBytes));
     }
 
     public byte[] ReadVirtual(int offset, int count)
@@ -226,7 +243,7 @@ public sealed class UnrealPackage
         if (physical < 0 || physical > _source.Length - 4)
             throw new InvalidDataException("Invalid compressed chunk offset.");
         int compressedSize = BinaryPrimitives.ReadInt32LittleEndian(_source.Read(physical, 4));
-        if (compressedSize <= 0 || compressedSize > _source.Length - physical - 4)
+        if (compressedSize <= 0 || compressedSize > MaxCompressedChunkBytes || compressedSize > _source.Length - physical - 4)
             throw new InvalidDataException("Invalid compressed chunk size.");
         using var ms = new MemoryStream(_source.Read(physical + 4, compressedSize), writable: false);
         using var zlib = new ZLibStream(ms, CompressionMode.Decompress);
