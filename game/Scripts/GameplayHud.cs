@@ -29,18 +29,11 @@ public partial class GameplayHud : Control
 
         _vitals = MakePanel("Vitals", MakeFrame());
         AddChild(_vitals);
-        _vitals.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft);
-        _vitals.GrowVertical = GrowDirection.Begin;
-        _vitals.OffsetLeft = 24;
-        _vitals.OffsetRight = 290;
-        _vitals.OffsetTop = _vitals.OffsetBottom = -24;
-        if (MobileRenderingPolicy.MobilePlatform(OS.GetName()) || System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_TOUCH_CONTROLS") == "1")
-        {
-            _vitals.SetAnchorsAndOffsetsPreset(LayoutPreset.TopLeft);
-            _vitals.GrowVertical = GrowDirection.End;
-            _vitals.OffsetLeft = 24; _vitals.OffsetRight = 290;
-            _vitals.OffsetTop = _vitals.OffsetBottom = 24;
-        }
+        // Classic PC HUD places health and EVE in the upper-left.
+        _vitals.SetAnchorsAndOffsetsPreset(LayoutPreset.TopLeft);
+        _vitals.GrowVertical = GrowDirection.End;
+        _vitals.OffsetLeft = 24; _vitals.OffsetRight = 310;
+        _vitals.OffsetTop = _vitals.OffsetBottom = 24;
         var meters = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         meters.AddThemeConstantOverride("separation", 2);
         _vitals.AddChild(meters);
@@ -126,7 +119,7 @@ public partial class GameplayHud : Control
         float opacity = _manualSubtitleRemaining < 0.25
             ? Math.Clamp((float)(_manualSubtitleRemaining / 0.25), 0f, 1f)
             : 1f;
-        _subtitle.Visible = true;
+        _subtitle.Visible = ClassicUiPreferences.Subtitles;
         _subtitle.Modulate = new Color(1f, 1f, 1f, opacity);
     }
 
@@ -173,7 +166,7 @@ public partial class GameplayHud : Control
         _manualSubtitleRemaining = clampedDuration;
         _subtitleText.Text = text.Trim();
         _subtitle.Modulate = Colors.White;
-        _subtitle.Visible = true;
+        _subtitle.Visible = ClassicUiPreferences.Subtitles;
     }
 
     public void UpdateCues(CutsceneHudSnapshot snapshot)
@@ -187,7 +180,7 @@ public partial class GameplayHud : Control
             _manualSubtitleRemaining = 0.0;
             _subtitleText.Text = subtitle.Text;
             _subtitle.Modulate = new Color(1, 1, 1, subtitle.Opacity);
-            _subtitle.Visible = true;
+            _subtitle.Visible = ClassicUiPreferences.Subtitles;
         }
         else if (_manualSubtitleRemaining <= 0.0)
         {
@@ -210,7 +203,7 @@ public partial class GameplayHud : Control
             SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter,
             CustomMinimumSize = new Vector2(76, 11)
         };
-        var track = new StyleBoxFlat { BgColor = new Color("334249"), CornerDetail = 1 };
+        var track = new StyleBoxFlat { BgColor = new Color("26363a"), BorderColor=Brass, BorderWidthLeft=1, BorderWidthRight=1, BorderWidthTop=1, BorderWidthBottom=1, CornerDetail = 1 };
         track.SetCornerRadiusAll(3);
         var face = (StyleBoxFlat)track.Duplicate();
         face.BgColor = fill;

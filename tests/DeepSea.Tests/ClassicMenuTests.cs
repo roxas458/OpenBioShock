@@ -6,6 +6,11 @@ internal static class ClassicMenuTests
 {
     internal static void Run(Action<string,bool,string?> check)
     {
+        check("obs_classic_volume_clamped",ClassicMenuPolicy.Volume(2f)==1f && ClassicMenuPolicy.Volume(-1f)==0f,null);
+        check("obs_classic_volume_nonfinite",ClassicMenuPolicy.Volume(float.NaN)==1f,null);
+        check("obs_classic_volume_scene_fade",ClassicMenuPolicy.EffectiveVolume(0.5f,0.5f)==0.25f,null);
+        check("obs_classic_menu_music_exact",ClassicMenuPolicy.IsMenuMusicName("MAIN_MENU_MUSIC"),null);
+        check("obs_classic_menu_music_no_guess",!ClassicMenuPolicy.IsMenuMusicName("unrelated_music"),null);
         string[] maps=["0-Lighthouse.bsm","1-Welcome.bsm"];
         var save=new PlayerSaveState("1-Welcome.bsm",1,2,3,0,0,75,50,1,2,3,4,0,0,
             nameof(ActiveWeaponKind.Wrench),[],[],[],[],null,null);

@@ -165,6 +165,7 @@ public partial class DeepSeaApp : Node3D
             string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE")))
             System.Environment.SetEnvironmentVariable("OPENBIOSHOCK_RENDER_PROFILE", "mobile-preview");
         GD.Print($"[OpenBS renderer] method={renderer} driver={RenderingServer.GetCurrentRenderingDriverName()} platform={OS.GetName()} safeGraphics={System.Environment.GetEnvironmentVariable("OPENBIOSHOCK_SAFE_GRAPHICS") == "1"}");
+        if (args.Length == 0) ClassicUiPreferences.Load();
         if (args.Length == 0 || args.SequenceEqual(new[] { "--launcher-smoke" }))
         {
             PlayerLauncher.Open(this, InitializeGame, smoke: args.Length != 0);
@@ -1162,6 +1163,8 @@ public partial class DeepSeaApp : Node3D
         _pauseMenu.QuitRequested += OnWindowCloseRequested;
         _pauseMenu.SaveRequested += SaveQuickSave;
         _pauseMenu.LoadRequested += LoadQuickSave;
+        _pauseMenu.MainMenuRequested += () => _ = ReturnToMainMenuAsync();
+        _pauseMenu.VolumeChanged += _ => _audio.RefreshUserVolume();
         AddChild(_pauseMenu);
 
         _bugReportPopup = new BugReportPopup { Name = "BugReportPopup" };
@@ -2242,6 +2245,32 @@ public partial class DeepSeaApp : Node3D
     }
 
     private void OnWindowCloseRequested() => _ = QuitAsync();
+
+    private async Task ReturnToMainMenuAsync()
+    {
+        if (_shuttingDown) return;
+        _shuttingDown=true;
+        _mapPreparation.Abandon();
+        _textureWarmup=null;
+        _preparingTransition=null;
+        _transitions.CancelPending();
+        var tree=GetTree();
+        ProcessMode=ProcessModeEnum.Disabled;
+        _pauseMenu.Hide();
+        tree.Paused=false;
+        Input.MouseMode=Input.MouseModeEnum.Visible;
+        try
+        {
+            if (_audio is not null) await _audio.StopPlaybackAsync();
+            await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+            if (tree.ReloadCurrentScene()!=Error.Ok) tree.Quit(1);
+        }
+        catch(Exception ex)
+        {
+            GD.PushError("Could not return to main menu: "+ex.Message);
+            tree.Quit(1);
+        }
+    }
 
     private async Task QuitAsync(int exitCode = 0)
     {

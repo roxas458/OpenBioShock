@@ -303,11 +303,15 @@ public partial class AudioManager : Node
         _audioDirector.StartVolumeOverrideFade(targetLinearVolume, durationSeconds);
     }
 
+    private float _sceneVolume = 1f;
+    public void RefreshUserVolume() => ApplyMasterLinearVolume(_sceneVolume);
+
     private void ApplyMasterLinearVolume(float linearVolume)
     {
         int masterIdx = AudioServer.GetBusIndex(MasterBusName);
         if (masterIdx < 0) return;
-        float clamped = float.IsFinite(linearVolume) ? Math.Clamp(linearVolume, 0f, 1f) : 1f;
+        _sceneVolume=ClassicMenuPolicy.Volume(linearVolume);
+        float clamped=ClassicMenuPolicy.EffectiveVolume(ClassicUiPreferences.Volume,_sceneVolume);
         float db = clamped <= 0.0001f ? -80f : Mathf.LinearToDb(clamped);
         AudioServer.SetBusVolumeDb(masterIdx, db);
     }
@@ -337,7 +341,7 @@ public partial class AudioManager : Node
         _acousticsUpdatedThisFrame = false;
 
         int masterIdx = AudioServer.GetBusIndex(MasterBusName);
-        if (masterIdx >= 0) AudioServer.SetBusVolumeDb(masterIdx, 0f);
+        if (masterIdx >= 0) ApplyMasterLinearVolume(1f);
 
         int reverbIdx = AudioServer.GetBusIndex(WorldReverbBusName);
         if (reverbIdx >= 0)
