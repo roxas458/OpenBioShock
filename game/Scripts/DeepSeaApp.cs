@@ -190,7 +190,7 @@ public partial class DeepSeaApp : Node3D
         }
     }
 
-    private void InitializeGame(string? selectedOriginal = null, string? selectedOverlay = null, bool scenery = false, ModPlan? mods = null)
+    private void InitializeGame(string? selectedOriginal = null, string? selectedOverlay = null, bool scenery = false, ModPlan? mods = null, PlayerSaveState? startupSave = null)
     {
         _modPlan = mods is not null && MobileRenderingPolicy.MobilePlatform(OS.GetName()) ? mods with { AllowScripts = false } : mods;
         if (selectedOriginal is null) ParseArgs();
@@ -252,6 +252,14 @@ public partial class DeepSeaApp : Node3D
         }
 
         _availableMaps = BsmLevelLoader.DiscoverCampaignMaps(_originalRoot);
+        if (selectedOriginal is not null)
+        {
+            if (startupSave is not null && !ClassicMenuPolicy.CanRestore(startupSave, _availableMaps,
+                CurrentModSignature, (_modPlan?.ActiveMods.Count ?? 0) > 0))
+                throw new InvalidDataException("The selected save is incompatible with the installation or active mods.");
+            _currentMap = ClassicMenuPolicy.FindMap(_availableMaps, startupSave?.MapName ?? ClassicMenuPolicy.NewGameMap)
+                ?? throw new InvalidDataException("The selected campaign map is unavailable.");
+        }
 
         _audio = new AudioManager { Name = "AudioManager" };
         AddChild(_audio);
@@ -297,7 +305,12 @@ public partial class DeepSeaApp : Node3D
             _uiLayer.AddChild(_touchOverlay);
         }
         MobilePreviewLog.Write("initial_map_start",Path.GetFileName(_currentMap));
-        try { LoadMap(_currentMap); MobilePreviewLog.Write("initial_map_loaded",Path.GetFileName(_currentMap)); }
+        try
+        {
+            LoadMap(_currentMap, pendingRestore: startupSave);
+            if (startupSave is not null) RunModMapScripts("save_loaded");
+            MobilePreviewLog.Write("initial_map_loaded",Path.GetFileName(_currentMap));
+        }
         catch (Exception ex) { MobilePreviewLog.Write("initial_map_failed",ex.GetType().Name); throw; }
 
         if (!IsTimedCapture && string.IsNullOrEmpty(_playtestScriptPath))

@@ -51,7 +51,13 @@ public partial class PlayerLauncher : CenterContainer
     private bool _preferOverlay;
     private bool _preferScenery;
     private bool _pickingOverlay;
-    private Action<string, string?, bool, ModPlan?> _start = null!;
+    private Action<string, string?, bool, ModPlan?, PlayerSaveState?> _start = null!;
+    private PanelContainer _setupPanel = null!;
+    private PanelContainer _mainPanel = null!;
+    private VBoxContainer _menuActions = null!;
+    private Label _menuStatus = null!;
+    private bool _starting;
+    private static string SavePath => ProjectSettings.GlobalizePath("user://saves/quicksave.json");
     private ModCatalog? _catalog;
     private readonly CheckButton _allowScripts = new() { Text = "Run trusted Lua scripts this session (experimental)" };
     private readonly List<string> _modOrder = new();
@@ -61,18 +67,18 @@ public partial class PlayerLauncher : CenterContainer
     private static string ModsRoot => ProjectSettings.GlobalizePath("user://mods");
     private bool _smoke;
 
-    public static void Open(Node game, Action<string, string?, bool, ModPlan?> start, bool smoke = false)
+    public static void Open(Node game, Action<string, string?, bool, ModPlan?, PlayerSaveState?> start, bool smoke = false)
     {
         var previousMode = game.ProcessMode;
         game.ProcessMode = ProcessModeEnum.Disabled;
         var launcher = new PlayerLauncher { Name = "PlayerLauncher", ProcessMode = ProcessModeEnum.Always };
         launcher._smoke = smoke;
-        launcher._start = (original, overlay, scenery, mods) =>
+        launcher._start = (original, overlay, scenery, mods, save) =>
         {
             game.ProcessMode = previousMode;
             try
             {
-                start(original, overlay, scenery, mods);
+                start(original, overlay, scenery, mods, save);
                 launcher.QueueFree();
             }
             catch (Exception ex)
@@ -82,7 +88,7 @@ public partial class PlayerLauncher : CenterContainer
                 GD.PushError($"Could not start the campaign: {ex}");
                 var dialog = new AcceptDialog
                 {
-                    Name = "LoadError", Title = "Could not load Welcome",
+                    Name = "LoadError", Title = "Could not load campaign",
                     DialogText = "Check your BioShock (2007) files, then choose the installation again.",
                     OkButtonText = "Return to launcher", Exclusive = true,
                 };
@@ -112,17 +118,18 @@ public partial class PlayerLauncher : CenterContainer
             ContentMarginLeft = 32, ContentMarginRight = 32, ContentMarginTop = 24, ContentMarginBottom = 24,
         });
         AddChild(panel);
+        _setupPanel = panel;
         var column = new VBoxContainer { CustomMaximumSize = new Vector2(676, -1), PropagateMaximumSize = true };
         column.AddThemeConstantOverride("separation", 7);
-        if (MobileRenderingPolicy.MobilePlatform(OS.GetName()))
+        if (!_smoke)
         {
             var scroll=new ScrollContainer { CustomMinimumSize=new Vector2(620,520), SizeFlagsHorizontal=SizeFlags.ExpandFill, SizeFlagsVertical=SizeFlags.ExpandFill };
             panel.AddChild(scroll);
             scroll.AddChild(column);
         }
         else panel.AddChild(column);
-        AddHeading(column, "OpenBioShock", 40);
-        column.AddChild(new Label { Text = "1.7.0 Alpha | Desktop stability", Modulate = Brass });
+        AddHeading(column, "Setup & Options", 32);
+        column.AddChild(new Label { Text = "OpenBioShock 1.8.0 Alpha", Modulate = Brass });
         var browseOriginal = AddFolder(column, "BioShock (2007) PC installation", false, _originalFolder, _originalStatus);
         if (MobileRenderingPolicy.MobilePlatform(OS.GetName()) && !_smoke)
             AddMobileImport(column);
@@ -157,7 +164,8 @@ public partial class PlayerLauncher : CenterContainer
         column.AddChild(actions);
         _play.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         actions.AddChild(_play);
-        _play.Pressed += Play;
+        _play.Text = "Return to main menu";
+        _play.Pressed += ShowMainMenu;
         var quit = new Button { Text = "Exit" };
         actions.AddChild(quit);
         quit.Pressed += () => GetTree().Quit();
@@ -172,13 +180,15 @@ public partial class PlayerLauncher : CenterContainer
             SaveSelection();
         };
         Refresh();
-        if (_play.Disabled) browseOriginal.GrabFocus();
-        else _play.GrabFocus();
+        BuildMainMenu();
+        if (!_smoke && !_play.Disabled) ShowMainMenu();
+        else browseOriginal.GrabFocus();
         if (_smoke)
         {
             bool ready = IsInsideTree() && _play.IsInsideTree() && _play.Disabled &&
                 _graphics.ItemCount == 5 && _scale.ItemCount == 6 && _fps.ItemCount == 5 && _useOverlay.Disabled &&
-                !_useOverlay.ButtonPressed && !_useScenery.ButtonPressed && _originalStatus.Text.Length > 0;
+                !_useOverlay.ButtonPressed && !_useScenery.ButtonPressed && _originalStatus.Text.Length > 0 &&
+                _mainPanel.IsInsideTree() && !_mainPanel.Visible && _menuActions.GetChildCount() >= 6;
             if (ready) GD.Print("OPENBS_LAUNCHER_SMOKE_OK");
             else GD.PushError("OPENBS_LAUNCHER_SMOKE_FAILED");
             GetTree().Quit(ready ? 0 : 1);
@@ -467,15 +477,152 @@ public partial class PlayerLauncher : CenterContainer
         _saveError.Visible = settings.Save(SettingsPath) != Error.Ok;
     }
 
-    private void Play()
+    private ModPlan? SelectedMods() => _catalog is null ? null :
+        _catalog.Resolve(_modOrder) with { AllowScripts = _allowScripts.ButtonPressed };
+
+    private bool CanRestore(PlayerSaveState? save)
     {
-        if (IsQueuedForDeletion()) return;
+        if (save is null || _play.Disabled) return false;
+        var plan = SelectedMods();
+        return ClassicMenuPolicy.CanRestore(save, BsmLevelLoader.DiscoverCampaignMaps(_original),
+            plan?.Signature ?? ModAssetRules.Signature([], false), (plan?.ActiveMods.Count ?? 0) > 0);
+    }
+
+    private Button AddMenuAction(string name, string title, Action run, bool disabled = false)
+    {
+        var button = ClassicMenuStyle.Action(name,title);
+        button.Disabled = disabled;
+        _menuActions.AddChild(button);
+        button.Pressed += run;
+        return button;
+    }
+
+    private void ClearActions()
+    {
+        foreach (Node child in _menuActions.GetChildren())
+        {
+            _menuActions.RemoveChild(child);
+            child.QueueFree();
+        }
+    }
+
+    private void FocusFirst()
+    {
+        foreach (Node child in _menuActions.GetChildren())
+            if (child is Button { Disabled: false } button) { button.GrabFocus(); break; }
+    }
+
+    private void BuildMainMenu()
+    {
+        _mainPanel = new PanelContainer { Name = "ClassicMainMenu", Visible = false };
+        _mainPanel.AddThemeStyleboxOverride("panel",ClassicMenuStyle.Frame());
+        AddChild(_mainPanel);
+        var layout = new HBoxContainer();
+        layout.AddThemeConstantOverride("separation",28);
+        _mainPanel.AddChild(layout);
+        var column = new VBoxContainer { CustomMinimumSize = new Vector2(340,0) };
+        column.AddThemeConstantOverride("separation",8);
+        layout.AddChild(column);
+        AddHeading(column,"OpenBioShock",44);
+        column.AddChild(new Label { Text="ORIGINAL CAMPAIGN  /  2007", Modulate=Brass });
+        column.AddChild(new HSeparator());
+        _menuActions=new VBoxContainer { Name="MenuActions" };
+        _menuActions.AddThemeConstantOverride("separation",6);
+        column.AddChild(_menuActions);
+        _menuStatus=new Label { AutowrapMode=TextServer.AutowrapMode.WordSmart,
+            CustomMaximumSize=new Vector2(340,-1), Modulate=Brass };
+        column.AddChild(_menuStatus);
+        if (!MobileRenderingPolicy.MobilePlatform(OS.GetName()))
+            layout.AddChild(new ClassicMenuBackdrop { Name="UnderwaterBackdrop" });
+        // Keep the smoke test independent of retail files.
+        PopulateMain();
+    }
+
+    private void PopulateMain()
+    {
+        ClearActions();
+        var save = _smoke ? null : QuickSaveStore.Read(SavePath,out _);
+        bool canContinue = CanRestore(save);
+        AddMenuAction("Continue","Continue",()=>StartCampaign(save),!canContinue);
+        AddMenuAction("NewGame","New Game",ShowDifficulty,_play.Disabled);
+        AddMenuAction("LoadGame","Load Game",ShowSaves,_play.Disabled);
+        AddMenuAction("Options","Options",ShowSetup);
+        AddMenuAction("Credits","Credits",ShowCredits);
+        AddMenuAction("Exit","Exit",()=>GetTree().Quit());
+        _menuStatus.Text=canContinue ? "Continue your saved campaign." : "Start a new campaign or configure your installation.";
+    }
+
+    private void ShowMainMenu()
+    {
         Refresh();
         if (_play.Disabled) return;
+        SaveSelection();
+        _setupPanel.Hide();
+        _mainPanel.Show();
+        PopulateMain();
+        FocusFirst();
+    }
+
+    private void ShowSetup()
+    {
+        _mainPanel.Hide();
+        _setupPanel.Show();
+        _graphics.GrabFocus();
+    }
+
+    private void ShowDifficulty()
+    {
+        ClearActions();
+        _menuStatus.Text="Difficulty: Medium is the current engine baseline. Easy and Hard await original configuration parity.";
+        AddMenuAction("Easy","Easy (not implemented)",()=>{},true);
+        AddMenuAction("Medium","Medium",()=>StartCampaign(null));
+        AddMenuAction("Hard","Hard (not implemented)",()=>{},true);
+        AddMenuAction("Back","Back",ShowMainMenu);
+        FocusFirst();
+    }
+
+    private void ShowSaves()
+    {
+        ClearActions();
+        var current=QuickSaveStore.ReadExact(SavePath);
+        var backup=QuickSaveStore.ReadExact(SavePath+".bak");
+        AddMenuAction("Quicksave",current is null ? "No valid quicksave" : "Quicksave — "+current.MapName,
+            ()=>StartCampaign(current),!CanRestore(current));
+        AddMenuAction("Backup",backup is null ? "No valid backup" : "Backup — "+backup.MapName,
+            ()=>StartCampaign(backup),!CanRestore(backup));
+        _menuStatus.Text="Only OpenBS quicksave and its backup are supported. Retail saves and additional slots are not yet implemented.";
+        AddMenuAction("Back","Back",ShowMainMenu);
+        FocusFirst();
+    }
+
+    private void ShowCredits()
+    {
+        ClearActions();
+        _menuStatus.Text="OpenBioShock — independent GPL-3.0-only project. Based on Deep Sea Runtime by FrostySL and contributors. Original BioShock: Irrational Games / 2K. Not affiliated with the original publisher.";
+        AddMenuAction("Back","Back",ShowMainMenu);
+        FocusFirst();
+    }
+
+    public override void _UnhandledInput(InputEvent input)
+    {
+        if (!_smoke && _mainPanel.Visible && input.IsActionPressed("ui_cancel"))
+        {
+            GetViewport().SetInputAsHandled();
+            PopulateMain();
+            FocusFirst();
+        }
+    }
+
+    private void StartCampaign(PlayerSaveState? save)
+    {
+        if (_starting || IsQueuedForDeletion()) return;
+        Refresh();
+        if (_play.Disabled || (save is not null && !CanRestore(save))) return;
+        _starting=true;
         SaveSelection();
         ApplySettings();
         Hide();
         MobilePreviewLog.Write("launcher_play");
-        _start(_original, _useOverlay.ButtonPressed ? _overlay : null, _useScenery.ButtonPressed, _catalog is null ? null : _catalog.Resolve(_modOrder) with { AllowScripts = _allowScripts.ButtonPressed });
+        _start(_original, _useOverlay.ButtonPressed ? _overlay : null, _useScenery.ButtonPressed, SelectedMods(), save);
     }
 }

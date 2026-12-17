@@ -39,6 +39,12 @@ public static class QuickSaveStore
         }
     }
 
+    /// <summary>Read one exact slot without silently substituting its backup.</summary>
+    public static PlayerSaveState? ReadExact(string path)
+    {
+        lock (SaveGate) return ReadValid(path);
+    }
+
     public static PlayerSaveState? Read(string path, out bool recovered)
     {
         lock (SaveGate)
