@@ -42,6 +42,27 @@ internal static class AdaptiveRenderingTests
         check("obs_lod_grid_reduction",ok && result.Indices.Length<original.Length,null);
         check("obs_lod_valid_indices",ok && result.Indices.All(i=>i>=0 && i<vertices.Length) && result.Indices.Length%3==0,null);
         check("obs_lod_preserves_input",original.SequenceEqual(snapshot),null);
+        static HashSet<(int,int)> BoundaryEdges(int[] faces)
+        {
+            var counts=new Dictionary<(int,int),int>();
+            for(int i=0;i<faces.Length;i+=3)
+                for(int j=0;j<3;j++)
+                {
+                    int a=faces[i+j],b=faces[i+(j+1)%3];
+                    var edge=(Math.Min(a,b),Math.Max(a,b));
+                    counts[edge]=counts.GetValueOrDefault(edge)+1;
+                }
+            return counts.Where(pair=>pair.Value==1).Select(pair=>pair.Key).ToHashSet();
+        }
+        check("obs_lod_boundary_preserved",ok && BoundaryEdges(original).SetEquals(BoundaryEdges(result.Indices)),null);
+        check("obs_lod_winding_preserved",ok && Enumerable.Range(0,result.Indices.Length/3).All(t=>
+        {
+            int k=t*3;
+            return Vector3.Cross(vertices[result.Indices[k+1]]-vertices[result.Indices[k]],
+                vertices[result.Indices[k+2]]-vertices[result.Indices[k]]).Z>0;
+        }),null);
+        check("obs_lod_deterministic",ok && StaticLodSimplifier.TrySimplify(vertices,normals,uv,original,0.16f,out var again) &&
+            result.Indices.SequenceEqual(again.Indices) && result.Error==again.Error,null);
         check("obs_lod_invalid_index",!StaticLodSimplifier.TrySimplify(vertices,normals,uv,original.Select((v,i)=>i==0?-1:v).ToArray(),0.16f,out _),null);
         check("obs_lod_small_surface",!StaticLodSimplifier.TrySimplify(vertices,normals,uv,new[]{0,1,2},0.16f,out _),null);
         check("obs_lod_invalid_cell",!StaticLodSimplifier.TrySimplify(vertices,normals,uv,original,float.NaN,out _),null);

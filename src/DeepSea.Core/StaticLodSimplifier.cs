@@ -44,34 +44,110 @@ public static class StaticLodSimplifier
         float extent = (max-min).Length();
         if (!float.IsFinite(extent) || extent <= 0.0001f) return false;
         float size = extent * relativeCell;
-        var groups = new Dictionary<(int,int,int),int>();
-        var remap = Enumerable.Range(0,positions.Length).ToArray();
+        // Collapse only an actual interior edge, one at a time. A rejected edge
+        // does not invalidate independent safe collapses elsewhere in the mesh.
+        var triangles = (int[])source.Clone();
+        var incident = new HashSet<int>[positions.Length];
+        for (int i=0;i<incident.Length;i++) incident[i]=new();
+        var alive = new bool[source.Length/3];
+        var originalCross = new Vector3[alive.Length];
+        for (int t=0;t<alive.Length;t++)
+        {
+            int k=t*3,a=source[k],b=source[k+1],c=source[k+2];
+            var cross=Vector3.Cross(positions[b]-positions[a],positions[c]-positions[a]);
+            if (!Finite(cross) || cross.LengthSquared()<1e-12f) return false;
+            originalCross[t]=cross;
+            alive[t]=true;
+            incident[a].Add(t); incident[b].Add(t); incident[c].Add(t);
+        }
+        (int,int,int) Cell(int i)
+        {
+            var p=(positions[i]-min)/size;
+            return ((int)p.X,(int)p.Y,(int)p.Z);
+        }
+        HashSet<int> Neighbors(int vertex)
+        {
+            var adjacent=new HashSet<int>();
+            foreach (int t in incident[vertex])
+                for (int k=t*3;k<t*3+3;k++)
+                    if (triangles[k]!=vertex) adjacent.Add(triangles[k]);
+            return adjacent;
+        }
         float error=0;
         foreach (int i in used.OrderBy(i=>i))
         {
-            if (boundary.Contains(i)) continue;
-            var p = (positions[i]-min)/size;
-            var key = ((int)p.X,(int)p.Y,(int)p.Z);
-            if (!groups.TryGetValue(key,out int anchor)) { groups[key]=i; continue; }
-            // Keep hard normal and UV discontinuities out of the cluster.
-            if (Vector3.Dot(normals[i],normals[anchor]) < 0.95f ||
-                Vector2.DistanceSquared(uvs[i],uvs[anchor]) > 0.04f) continue;
-            remap[i]=anchor;
-            error=MathF.Max(error,Vector3.Distance(positions[i],positions[anchor]));
+            // Fixed original boundary; bound work on unusually high-valence vertices.
+            if (boundary.Contains(i) || incident[i].Count is 0 or >128) continue;
+            var neighbors=Neighbors(i);
+            foreach (int anchor in neighbors.OrderBy(v=>v))
+            {
+                if (anchor>=i || boundary.Contains(anchor) || incident[anchor].Count>128 ||
+                    Cell(i)!=Cell(anchor) || Vector3.Dot(normals[i],normals[anchor])<0.95f ||
+                    Vector2.DistanceSquared(uvs[i],uvs[anchor])>0.04f) continue;
+                float displacement=Vector3.Distance(positions[i],positions[anchor]);
+                if (!float.IsFinite(displacement) || displacement<=0) continue;
+                var shared=incident[i].Where(incident[anchor].Contains).ToHashSet();
+                if (shared.Count!=2) continue;
+                var opposite=new HashSet<int>();
+                foreach (int t in shared)
+                    for (int k=t*3;k<t*3+3;k++)
+                        if (triangles[k]!=i && triangles[k]!=anchor) opposite.Add(triangles[k]);
+                var common=Neighbors(anchor);
+                common.IntersectWith(neighbors);
+                // Interior edge link condition: do not create nonmanifold edges.
+                if (opposite.Count!=2 || !common.SetEquals(opposite)) continue;
+
+                bool valid=true;
+                var affected=incident[i].ToArray();
+                var existing=new HashSet<(int,int,int)>();
+                static (int,int,int) FaceKey(int a,int b,int c)
+                {
+                    if(a>b) (a,b)=(b,a);
+                    if(b>c) (b,c)=(c,b);
+                    if(a>b) (a,b)=(b,a);
+                    return (a,b,c);
+                }
+                foreach (int t in incident[anchor])
+                {
+                    if (shared.Contains(t)) continue;
+                    int k=t*3;
+                    existing.Add(FaceKey(triangles[k],triangles[k+1],triangles[k+2]));
+                }
+                foreach (int t in affected)
+                {
+                    if (shared.Contains(t)) continue;
+                    int k=t*3,a=triangles[k],b=triangles[k+1],c=triangles[k+2];
+                    var previousCross=Vector3.Cross(positions[b]-positions[a],positions[c]-positions[a]);
+                    if (a==i) a=anchor;
+                    if (b==i) b=anchor;
+                    if (c==i) c=anchor;
+                    var cross=Vector3.Cross(positions[b]-positions[a],positions[c]-positions[a]);
+                    if (!Finite(cross) || cross.LengthSquared()<1e-12f ||
+                        Vector3.Dot(previousCross,cross)<=0 || Vector3.Dot(originalCross[t],cross)<=0 ||
+                        !existing.Add(FaceKey(a,b,c))) { valid=false; break; }
+                }
+                if (!valid) continue;
+                foreach (int t in affected)
+                {
+                    int k=t*3;
+                    for (int j=k;j<k+3;j++) incident[triangles[j]].Remove(t);
+                    if (shared.Contains(t)) { alive[t]=false; continue; }
+                    for (int j=k;j<k+3;j++)
+                    {
+                        if (triangles[j]==i) triangles[j]=anchor;
+                        incident[triangles[j]].Add(t);
+                    }
+                }
+                error=MathF.Max(error,displacement);
+                break;
+            }
         }
-        if (error <= 0) return false;
-        var output = new List<int>(source.Length);
-        for (int i=0;i<source.Length;i+=3)
-        {
-            int a=remap[source[i]], b=remap[source[i+1]], c=remap[source[i+2]];
-            if (a==b || b==c || a==c) continue;
-            Vector3 oldCross=Vector3.Cross(positions[source[i+1]]-positions[source[i]],positions[source[i+2]]-positions[source[i]]);
-            Vector3 newCross=Vector3.Cross(positions[b]-positions[a],positions[c]-positions[a]);
-            if (Vector3.Dot(oldCross,newCross)<=0 || newCross.LengthSquared()<1e-12f) return false;
-            output.Add(a); output.Add(b); output.Add(c);
-        }
-        if (output.Count < 12 || output.Count > source.Length * 0.85f) return false;
-        result = new(output.ToArray(),error);
+        if (error<=0) return false;
+        var output=new List<int>(source.Length);
+        for (int t=0;t<alive.Length;t++)
+            if (alive[t]) { int k=t*3; output.Add(triangles[k]); output.Add(triangles[k+1]); output.Add(triangles[k+2]); }
+        if (output.Count<12 || output.Count>source.Length*0.85f) return false;
+        result=new(output.ToArray(),error);
         return true;
     }
 }
