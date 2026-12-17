@@ -78,3 +78,6 @@ Desktop.ini
 /game-data/
 /build/
 /dist/
+
+# Native Rust workspace output
+/rust/target/

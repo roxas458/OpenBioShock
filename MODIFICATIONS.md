@@ -289,3 +289,7 @@ Manual iOS build pipeline and bootstrap, unsigned IPA validation, conservative M
 ## 1.6.2-alpha — 2026-12-16
 
 Manual iOS export hardening, IPA validation, optional shader baking, diagnostics and version. Original upstream notices retained.
+
+## 1.7.0 migration foundation (native workspace 0.1.0) — 2026-12-17
+
+Added independent Rust workspace, bounded original-package metadata inspection, read-only CLI, synthetic tests and manual Windows/Linux workflow. The existing C# implementation and root desktop/mobile version remain unchanged. Derived format behavior retains GPL-3.0-only and original upstream attribution.
