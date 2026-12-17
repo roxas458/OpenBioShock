@@ -124,7 +124,7 @@
     {
       "upstream": "game/DeepSea.Game.csproj",
       "destination": "game/DeepSea.Game.csproj",
-      "modified": false
+      "modified": true
     },
     {
       "upstream": "game/DeepSea.Game.sln",

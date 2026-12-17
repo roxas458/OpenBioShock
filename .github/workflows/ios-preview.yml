@@ -31,6 +31,7 @@ jobs:
           python3 scripts/verify_upstream.py
           python3 scripts/check-mobile-readiness.py
           python3 scripts/test-ios-package.py
+          python3 -m py_compile scripts/prepare-ios-icons.py
           bash -n scripts/export-ios-project.sh
           bash -n scripts/package-ios-unsigned.sh
       - name: Compile desktop target and run pure tests
@@ -82,7 +83,10 @@ jobs:
         with:
           name: ios-xcode-project-and-diagnostics
           path: |
-            artifacts/mobile/ios-project/
+            artifacts/mobile/ios-project/**/*.log
+            artifacts/mobile/ios-project/**/*.txt
+            artifacts/mobile/ios-project/**/*.csv
+            artifacts/mobile/ios-project/**/*.binlog
             artifacts/mobile/*.log
             artifacts/mobile/*.json
           if-no-files-found: warn

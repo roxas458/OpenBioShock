@@ -7,6 +7,16 @@ version="$(tr -d '\r\n' < VERSION)"
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]] || exit 1
 # Godot requires a team field for project export. A placeholder is for unsigned compile only.
 export OPENBS_APPLE_TEAM_ID="${OPENBS_APPLE_TEAM_ID:-0000000000}"
+# Keep the project snapshot until Xcode has finished linking.
+cleanup_source() {
+    if [[ -f "$PWD/tmp/ios-export-source.txt" ]]; then
+        local source
+        source="$(cat "$PWD/tmp/ios-export-source.txt")"
+        case "$source" in "$PWD"/tmp/ios.*) rm -rf "$source";; esac
+        rm -f "$PWD/tmp/ios-export-source.txt"
+    fi
+}
+trap cleanup_source EXIT
 bash scripts/export-ios-project.sh
 out="$PWD/artifacts/mobile"
 project="$(find "$out/ios-project" -name '*.xcodeproj' -type d -print -quit)"
@@ -32,7 +42,7 @@ lipo -verify_arch arm64 "$app/$exe"
 xcrun vtool -show-build "$app/$exe" | tee "$out/ios-platform.log"
 grep -Eq 'platform IOS( |$)' "$out/ios-platform.log"
 stage="$(mktemp -d "$PWD/tmp/ios-ipa.XXXXXXXX")"
-trap 'rm -rf "$stage"' EXIT
+trap 'rm -rf "$stage"; cleanup_source' EXIT
 mkdir "$stage/Payload"
 ditto "$app" "$stage/Payload/OpenBioShock.app"
 name="OpenBioShock-$version-ios-arm64-unsigned.ipa"
