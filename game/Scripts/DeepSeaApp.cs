@@ -18,7 +18,8 @@ namespace DeepSea.Game;
 /// <summary>Loads a campaign map, connects the player controls and runs the level simulation.</summary>
 public partial class DeepSeaApp : Node3D
 {
-    private static string QuickSavePath => ProjectSettings.GlobalizePath("user://saves/quicksave.json");
+    private static string SaveDirectory => ProjectSettings.GlobalizePath("user://saves");
+    private static string QuickSavePath => ClassicSaveSlots.FilePath(SaveDirectory,0);
 
     private ModPlan? _modPlan;
     private string _originalRoot = "";
@@ -1168,8 +1169,8 @@ public partial class DeepSeaApp : Node3D
 
         _pauseMenu = new PauseMenu { Name = "PauseMenu" };
         _pauseMenu.QuitRequested += OnWindowCloseRequested;
-        _pauseMenu.SaveRequested += SaveQuickSave;
-        _pauseMenu.LoadRequested += LoadQuickSave;
+        _pauseMenu.SaveRequested += SaveSlot;
+        _pauseMenu.LoadRequested += LoadSlot;
         _pauseMenu.MainMenuRequested += () => _ = ReturnToMainMenuAsync();
         _pauseMenu.VolumeChanged += _ => _audio.RefreshUserVolume();
         AddChild(_pauseMenu);
@@ -1751,9 +1752,12 @@ public partial class DeepSeaApp : Node3D
 
     private string CurrentModSignature => _modPlan?.Signature ?? ModAssetRules.Signature([], false);
 
-    private void SaveQuickSave()
+    private void SaveQuickSave() => SaveSlot(0);
+
+    private void SaveSlot(int slot)
     {
         if (_worldRuntime is null) return;
+        if (MapPreparationBusy) { ShowToast("Map preparation in progress."); return; }
         if (_worldRuntime.CutsceneDirector.IsQuickSaveBlocked)
         {
             ShowToast("Saving is disabled during this sequence");
@@ -1762,9 +1766,9 @@ public partial class DeepSeaApp : Node3D
         try
         {
             var save = _worldRuntime.CaptureSave(_currentMap, _player.GlobalPosition, _player.Yaw, _player.Pitch, _enemyManager?.GetDefeatedIds());
-            QuickSaveStore.Write(QuickSavePath, save with { OpenBsModSignature = CurrentModSignature });
+            ClassicSaveSlots.Write(SaveDirectory,slot,save with { OpenBsModSignature = CurrentModSignature });
             _audio.PlaySfx("save");
-            ShowToast($"Quicksave written ({_currentMap})");
+            ShowToast($"Saved {(slot==0?"Quicksave":$"Slot {slot}")} ({_currentMap})");
         }
         catch (Exception ex)
         {
@@ -1772,17 +1776,20 @@ public partial class DeepSeaApp : Node3D
         }
     }
 
-    private void LoadQuickSave()
+    private void LoadQuickSave() => LoadSlot(0);
+
+    private void LoadSlot(int slot)
     {
         if (MapPreparationBusy) { ShowToast("Map preparation in progress."); return; }
-        if (!File.Exists(QuickSavePath) && !File.Exists(QuickSavePath + ".bak"))
+        string path=ClassicSaveSlots.FilePath(SaveDirectory,slot);
+        if (!File.Exists(path) && !File.Exists(path + ".bak"))
         {
-            ShowToast("No Quicksave found yet (press F8 to save)");
+            ShowToast("This save slot is empty.");
             return;
         }
         try
         {
-            var save = QuickSaveStore.Read(QuickSavePath, out bool recovered);
+            var save = QuickSaveStore.Read(path, out bool recovered);
             if (save is null) { ShowToast("Quicksave and backup are unreadable."); return; }
             if (save.OpenBsModSignature is string signature && signature != CurrentModSignature)
             {

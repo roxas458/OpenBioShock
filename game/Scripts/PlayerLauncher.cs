@@ -58,7 +58,7 @@ public partial class PlayerLauncher : CenterContainer
     private Label _menuStatus = null!;
     private bool _starting;
     private ClassicMenuMusic? _menuMusic;
-    private static string SavePath => ProjectSettings.GlobalizePath("user://saves/quicksave.json");
+    private static string SaveDirectory => ProjectSettings.GlobalizePath("user://saves");
     private ModCatalog? _catalog;
     private readonly CheckButton _allowScripts = new() { Text = "Run trusted Lua scripts this session (experimental)" };
     private readonly List<string> _modOrder = new();
@@ -555,9 +555,14 @@ public partial class PlayerLauncher : CenterContainer
     private void PopulateMain()
     {
         ClearActions();
-        var save = _smoke ? null : QuickSaveStore.Read(SavePath,out _);
-        bool canContinue = CanRestore(save);
-        AddMenuAction("Continue","Continue",()=>StartCampaign(save),!canContinue);
+        ClassicSaveEntry? latest=null;
+        if (!_smoke && !_play.Disabled)
+            latest=ClassicSaveSlots.List(SaveDirectory).FirstOrDefault(e=>CanRestore(ClassicSaveSlots.Read(SaveDirectory,e.Slot,e.Backup)));
+        bool canContinue=latest is not null;
+        AddMenuAction("Continue","Continue",()=>
+        {
+            if(latest is not null) StartSelectedSave(latest.Slot,latest.Backup);
+        },!canContinue);
         AddMenuAction("NewGame","New Game",ShowDifficulty,_play.Disabled);
         AddMenuAction("LoadGame","Load Game",ShowSaves,_play.Disabled);
         AddMenuAction("Options","Options",ShowSetup);
@@ -600,13 +605,20 @@ public partial class PlayerLauncher : CenterContainer
     private void ShowSaves()
     {
         ClearActions();
-        var current=QuickSaveStore.ReadExact(SavePath);
-        var backup=QuickSaveStore.ReadExact(SavePath+".bak");
-        AddMenuAction("Quicksave",current is null ? "No valid quicksave" : "Quicksave — "+current.MapName,
-            ()=>StartCampaign(current),!CanRestore(current));
-        AddMenuAction("Backup",backup is null ? "No valid backup" : "Backup — "+backup.MapName,
-            ()=>StartCampaign(backup),!CanRestore(backup));
-        _menuStatus.Text="Only OpenBS quicksave and its backup are supported. Retail saves and additional slots are not yet implemented.";
+        for(int i=0;i<=ClassicSaveSlots.ManualCount;i++)
+        {
+            int slot=i;
+            var current=ClassicSaveSlots.Read(SaveDirectory,slot);
+            var backup=ClassicSaveSlots.Read(SaveDirectory,slot,true);
+            bool useBackup=current is null && backup is not null;
+            var selected=current ?? backup;
+            string title=slot==0?"Quicksave":$"Slot {slot}";
+            AddMenuAction("Slot"+slot,title+" — "+(selected?.MapName??"Empty")+(useBackup?" (backup)":""),
+                ()=>StartSelectedSave(slot,useBackup),!CanRestore(selected));
+        }
+        var quickBackup=ClassicSaveSlots.Read(SaveDirectory,0,true);
+        AddMenuAction("Backup","Quicksave backup",()=>StartSelectedSave(0,true),!CanRestore(quickBackup));
+        _menuStatus.Text="OpenBS save slots. A valid backup is offered when a slot is unreadable. Retail saves are not supported.";
         AddMenuAction("Back","Back",ShowMainMenu);
         FocusFirst();
     }
@@ -627,6 +639,13 @@ public partial class PlayerLauncher : CenterContainer
             PopulateMain();
             FocusFirst();
         }
+    }
+
+    private void StartSelectedSave(int slot,bool backup)
+    {
+        var save=ClassicSaveSlots.Read(SaveDirectory,slot,backup);
+        if (!CanRestore(save)) { _menuStatus.Text="The selected save is no longer available or compatible."; return; }
+        StartCampaign(save);
     }
 
     private void StartCampaign(PlayerSaveState? save)

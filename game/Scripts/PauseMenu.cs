@@ -1,5 +1,6 @@
 // Modified by OpenBioShock, 2026-12-14: interface and campaign reliability.
 using Godot;
+using DeepSea.Core;
 
 namespace DeepSea.Game;
 
@@ -11,10 +12,14 @@ public partial class PauseMenu : CanvasLayer
     private VBoxContainer _actions = null!;
     private VBoxContainer _options = null!;
     private Button _optionsButton = null!;
+    private VBoxContainer _slots = null!;
+    private Button? _slotOrigin;
+    private ConfirmationDialog _overwrite = null!;
+    private int _pendingSlot;
 
     public event Action? QuitRequested;
-    public event Action? SaveRequested;
-    public event Action? LoadRequested;
+    public event Action<int>? SaveRequested;
+    public event Action<int>? LoadRequested;
     public event Action? MainMenuRequested;
     public event Action<float>? VolumeChanged;
 
@@ -58,10 +63,10 @@ public partial class PauseMenu : CanvasLayer
         _resume.Pressed += Resume;
         var save = ClassicMenuStyle.Action("Save","Save Game");
         actions.AddChild(save);
-        save.Pressed += () => { Resume(); SaveRequested?.Invoke(); };
+        save.Pressed += () => ShowSlots(true,save);
         var load = ClassicMenuStyle.Action("Load","Load Game");
         actions.AddChild(load);
-        load.Pressed += () => { Resume(); LoadRequested?.Invoke(); };
+        load.Pressed += () => ShowSlots(false,load);
         _optionsButton=ClassicMenuStyle.Action("Options","Options");
         actions.AddChild(_optionsButton);
         _optionsButton.Pressed+=ShowOptions;
@@ -80,6 +85,51 @@ public partial class PauseMenu : CanvasLayer
         var back=ClassicMenuStyle.Action("Back","Back");
         _options.AddChild(back);
         back.Pressed+=CloseOptions;
+        _slots=new VBoxContainer { Visible=false,CustomMinimumSize=new Vector2(330,0) };
+        stack.AddChild(_slots);
+        _overwrite=new ConfirmationDialog { Title="Overwrite save",DialogText="Replace this save slot?" };
+        AddChild(_overwrite);
+        _overwrite.Confirmed+=()=>{Resume();SaveRequested?.Invoke(_pendingSlot);};
+    }
+
+    private void ShowSlots(bool writing,Button origin)
+    {
+        _slotOrigin=origin;
+        _actions.Hide(); _slots.Show();
+        foreach(Node child in _slots.GetChildren()){_slots.RemoveChild(child);child.QueueFree();}
+        string root=ProjectSettings.GlobalizePath("user://saves");
+        var entries=ClassicSaveSlots.List(root);
+        for(int i=0;i<=ClassicSaveSlots.ManualCount;i++)
+        {
+            int slot=i;
+            var entry=entries.FirstOrDefault(e=>e.Slot==slot);
+            string label=(slot==0?"Quicksave":$"Slot {slot}")+" — "+(entry?.Map??"Empty");
+            var button=ClassicMenuStyle.Action("Slot"+slot,label);
+            button.Disabled=!writing && entry is null;
+            _slots.AddChild(button);
+            button.Pressed+=()=>
+            {
+                if(writing && (File.Exists(ClassicSaveSlots.FilePath(root,slot)) ||
+                    File.Exists(ClassicSaveSlots.FilePath(root,slot)+".bak")))
+                {
+                    _pendingSlot=slot;
+                    _overwrite.PopupCentered();
+                    return;
+                }
+                Resume();
+                if(writing) SaveRequested?.Invoke(slot); else LoadRequested?.Invoke(slot);
+            };
+        }
+        var back=ClassicMenuStyle.Action("Back","Back");
+        _slots.AddChild(back);
+        back.Pressed+=CloseSlots;
+        foreach(Node child in _slots.GetChildren())
+            if(child is Button { Disabled:false } button){button.GrabFocus();break;}
+    }
+
+    private void CloseSlots()
+    {
+        _slots.Hide(); _actions.Show(); _slotOrigin?.GrabFocus();
     }
 
     private void ShowOptions()
@@ -97,7 +147,7 @@ public partial class PauseMenu : CanvasLayer
     public void Open()
     {
         if (Visible) return;
-        _options.Hide(); _actions.Show();
+        _options.Hide(); _slots.Hide(); _actions.Show();
         _previousMouseMode = Input.MouseMode;
         GetTree().Paused = true;
         Input.MouseMode = Input.MouseModeEnum.Visible;
@@ -111,6 +161,7 @@ public partial class PauseMenu : CanvasLayer
         {
             GetViewport().SetInputAsHandled();
             if (_options.Visible) CloseOptions();
+            else if (_slots.Visible) CloseSlots();
             else Resume();
         }
     }

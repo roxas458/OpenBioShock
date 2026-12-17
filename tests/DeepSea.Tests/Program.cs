@@ -225,6 +225,7 @@ internal static class Program
         IosPreviewPolicyTests.Run(Check);
         DesktopAuditTests.Run(Check);
         ClassicMenuTests.Run(Check);
+        ClassicSlotTests.Run(Check);
         EngineAuditTests.Run(Check);
         ModCatalogTests.Run(Check);
         AdvancedModTests.Run(Check);
