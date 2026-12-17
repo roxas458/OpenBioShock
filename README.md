@@ -4,10 +4,6 @@ An independent open-source BioShock (2007) engine project, maintained by [roxas4
 
 **1.6.2-alpha — First iOS Compilation Preparation.** This is an experimental engine, not a complete recreation of the campaign.
 
-## Native Rust migration
-
-The project is beginning an independent Rust engine in [rust/](rust/README.md), without Godot or .NET in the future native runtime. The current C# / Godot player remains intact as the desktop reference. See the [migration roadmap](docs/RUST_MIGRATION.md). The initial native CLI reads original package headers and uncompressed metadata only; it is not a playable engine yet.
-
 ## Performance
 
 1.6.1 prepares a manual macOS iOS ARM64 pipeline for Xcode export and unsigned IPA packaging, with conservative iOS adaptive rendering defaults and backend guards. See [iOS preview](docs/IOS_PREVIEW_1_6_1.md). No build has been dispatched; Apple signing is required for device installation.

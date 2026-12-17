@@ -9,5 +9,3 @@ The full 337-file snapshot was imported unchanged in [0.3.0](https://github.com/
 The [source lock](third_party/upstream-lock.json) and [layout map](third_party/upstream-layout.json) document every moved file; modified files are recorded in [MODIFICATIONS.md](MODIFICATIONS.md). The root LICENSE is the exact upstream GPL license. See [AUTHORS.md](AUTHORS.md). Internal namespaces retain upstream identities.
 
 MoonSharp 2.0.0 — Marco Mastropaolo and contributors, BSD 3-Clause. Pinned NuGet dependency for restricted Lua evaluation; source https://github.com/moonsharp-devs/moonsharp/tree/v2.0.0.0, package https://www.nuget.org/packages/MoonSharp/2.0.0. Original license retained in [licenses/MoonSharp.txt](licenses/MoonSharp.txt) and packaged notices. No upstream Git history imported.
-
-The native Rust workspace derives original package format behavior from the existing GPL-3.0-only Deep Sea Runtime / OpenBioShock C# readers. Original attribution and license remain applicable. The initial Rust workspace has no external Cargo dependencies.
